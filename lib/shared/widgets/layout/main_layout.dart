@@ -79,7 +79,7 @@ class _MainLayoutState extends State<MainLayout> {
     setState(() => _serverUrl = serverUrl.replaceFirst(RegExp(r'/$'), ''));
   }
 
-  void _onMenuSelected(String route) {
+  void _onMenuSelected(String route) { 
     if (route == 'logout') return;
     if (!AppPermissionGate.canAccessRoute(route)) {
       ScaffoldMessenger.of(context).showSnackBar(

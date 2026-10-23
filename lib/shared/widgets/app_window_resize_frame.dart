@@ -20,9 +20,7 @@ class AppWindowResizeFrame extends StatelessWidget {
         ? const Color(0xFF233246)
         : const Color(0xFFD5DEE9);
     final borderRadius = BorderRadius.circular(_cornerRadius);
-    final content = showWindowFrame
-        ? ClipRRect(borderRadius: borderRadius, child: child)
-        : child;
+    final content = ClipRRect(borderRadius: borderRadius, child: child);
 
     return Stack(
       fit: StackFit.expand,

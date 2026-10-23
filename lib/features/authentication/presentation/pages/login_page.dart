@@ -142,13 +142,29 @@ class _LoginPageState extends State<LoginPage> {
           },
           builder: (context, state) {
             final isSubmitting = state is ForgotPasswordLoading;
+            final isDark = Theme.of(context).brightness == Brightness.dark;
+            final dialogColor = isDark
+                ? AppColors.cardDark
+                : AppColors.systemGroupedBackgroundLight;
+            final textColor = isDark
+                ? AppColors.textWhite
+                : AppColors.textColorLight;
+            final secondaryColor = isDark
+                ? AppColors.textGrey
+                : AppColors.secondaryTextColorLight;
+            final inputColor = isDark
+                ? AppColors.backgroundDark
+                : Theme.of(context).colorScheme.surfaceContainer;
+            final borderColor = isDark
+                ? AppColors.textGrey.withValues(alpha: 0.2)
+                : AppColors.separatorLight;
 
             return Dialog(
-              backgroundColor: AppColors.cardDark,
+              backgroundColor: dialogColor,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
                 side: BorderSide(
-                  color: AppColors.textGrey.withValues(alpha: 0.2),
+                  color: borderColor,
                   width: 1,
                 ),
               ),
@@ -178,11 +194,11 @@ class _LoginPageState extends State<LoginPage> {
                             ),
                           ),
                           const SizedBox(width: 16),
-                          const Expanded(
+                          Expanded(
                             child: Text(
                               'Reset Password',
                               style: TextStyle(
-                                color: AppColors.textWhite,
+                                color: textColor,
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -192,10 +208,10 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       const SizedBox(height: 16),
 
-                      const Text(
+                      Text(
                         'Enter your username. A new password will be sent to the email address registered to your account.',
                         style: TextStyle(
-                          color: AppColors.textGrey,
+                          color: secondaryColor,
                           fontSize: 14,
                           height: 1.5,
                           fontWeight: FontWeight.normal,
@@ -203,10 +219,10 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       const SizedBox(height: 32),
 
-                      const Text(
+                      Text(
                         "USERNAME",
                         style: TextStyle(
-                          color: AppColors.textGrey,
+                          color: secondaryColor,
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                         ),
@@ -225,24 +241,24 @@ class _LoginPageState extends State<LoginPage> {
                         autofocus: true,
                         enabled: !isSubmitting,
                         textInputAction: TextInputAction.done,
-                        style: const TextStyle(
-                          color: AppColors.textWhite,
+                        style: TextStyle(
+                          color: textColor,
                           fontSize: 14,
                         ),
                         decoration: InputDecoration(
                           counterText: '',
                           hintText: "username",
                           hintStyle: TextStyle(
-                            color: AppColors.textGrey.withValues(alpha: 0.5),
+                            color: secondaryColor.withValues(alpha: 0.65),
                             fontSize: 14,
                           ),
-                          prefixIcon: const Icon(
+                          prefixIcon: Icon(
                             Icons.person_outline,
-                            color: AppColors.textGrey,
+                            color: secondaryColor,
                             size: 20,
                           ),
                           filled: true,
-                          fillColor: AppColors.backgroundDark,
+                          fillColor: inputColor,
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 16,
                             vertical: 16,
@@ -286,10 +302,10 @@ class _LoginPageState extends State<LoginPage> {
                                 borderRadius: BorderRadius.circular(8),
                               ),
                             ),
-                            child: const Text(
+                            child: Text(
                               'Cancel',
                               style: TextStyle(
-                                color: AppColors.textGrey,
+                                color: secondaryColor,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),

@@ -47,7 +47,9 @@ class ManageCsTableWidget extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 270),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
             decoration: BoxDecoration(
-              color: success ? const Color(0xFF123C37) : const Color(0xFF4A2028),
+              color: success
+                  ? const Color(0xFF123C37)
+                  : const Color(0xFF4A2028),
               borderRadius: BorderRadius.circular(9),
               border: Border.all(
                 color: success
@@ -149,10 +151,7 @@ class ManageCsTableWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildDataTable(
-    BuildContext context,
-    List<ManageCsUser> dataList,
-  ) {
+  Widget _buildDataTable(BuildContext context, List<ManageCsUser> dataList) {
     final List<TrinaColumn> columns = [
       TrinaColumn(
         frozen: TrinaColumnFrozen.start,
@@ -325,28 +324,22 @@ class ManageCsTableWidget extends StatelessWidget {
             itemBuilder: (BuildContext context) {
               final textColor = Theme.of(context).textTheme.bodyLarge?.color;
               return <PopupMenuEntry<String>>[
-              PopupMenuItem<String>(
-                value: 'Edit',
-                child: Text(
-                  'Edit',
-                  style: TextStyle(color: textColor),
+                PopupMenuItem<String>(
+                  value: 'Edit',
+                  child: Text('Edit', style: TextStyle(color: textColor)),
                 ),
-              ),
-              PopupMenuItem<String>(
-                value: 'Delete',
-                child: Text(
-                  'Delete',
-                  style: TextStyle(color: textColor),
+                PopupMenuItem<String>(
+                  value: 'Delete',
+                  child: Text('Delete', style: TextStyle(color: textColor)),
                 ),
-              ),
-              PopupMenuItem<String>(
-                value: 'Reset',
-                child: Text(
-                  'Reset Password',
-                  style: TextStyle(color: textColor),
+                PopupMenuItem<String>(
+                  value: 'Reset',
+                  child: Text(
+                    'Reset Password',
+                    style: TextStyle(color: textColor),
+                  ),
                 ),
-              ),
-            ];
+              ];
             },
           );
         },
@@ -397,96 +390,113 @@ class ManageCsTableWidget extends StatelessWidget {
   void _showDeleteDialog(BuildContext context, String loginId) {
     showDialog(
       context: context,
-      builder: (ctx) => Dialog(
-        backgroundColor: AppColors.systemGroupedBackgroundDark,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        child: Container(
-          width: 450,
-          padding: const EdgeInsets.all(32.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.warning_amber_rounded,
-                color: Colors.amber,
-                size: 64,
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Delete Customer Service Account',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Are you sure want to delete customer service account $loginId?',
-                style: const TextStyle(color: AppColors.secondaryTextColorDark),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  OutlinedButton(
-                    onPressed: () => Navigator.pop(ctx),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.textColorDark,
-                      side: const BorderSide(color: AppColors.separatorDark),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 12,
-                      ),
-                    ),
-                    child: const Text('Cancel'),
-                  ),
-                  const SizedBox(width: 16),
-                  ElevatedButton(
-                    onPressed: () {
-                      final deletedBy = locator<SessionService>().read(
-                        SessionKey.loginId,
-                      );
-                      if (deletedBy.isEmpty) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'The active CS Login ID was not found. Please log in again.',
-                            ),
-                          ),
-                        );
-                        return;
-                      }
-                      context.read<ManageCsBloc>().add(
-                        DeleteCsUser(loginId: loginId, deletedBy: deletedBy),
-                      );
-                      Navigator.pop(ctx);
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF06B6D4),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 12,
-                      ),
-                    ),
-                    child: const Text(
-                      'Confirm',
-                      style: TextStyle(color: Colors.white),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+      builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        final textColor = isDark
+            ? AppColors.textColorDark
+            : AppColors.textColorLight;
+        final secondaryTextColor = isDark
+            ? AppColors.secondaryTextColorDark
+            : AppColors.secondaryTextColorLight;
+        final surfaceColor = isDark
+            ? AppColors.systemGroupedBackgroundDark
+            : AppColors.systemGroupedBackgroundLight;
+        final separatorColor = isDark
+            ? AppColors.separatorDark
+            : AppColors.separatorLight;
+        return Dialog(
+          backgroundColor: surfaceColor,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
           ),
-        ),
-      ),
+          child: Container(
+            width: 450,
+            padding: const EdgeInsets.all(32.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.warning_amber_rounded,
+                  color: AppColors.systemOrangeDark,
+                  size: 64,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Delete Customer Service Account',
+                  style: TextStyle(
+                    color: textColor,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Are you sure want to delete customer service account $loginId?',
+                  style: TextStyle(color: secondaryTextColor),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    OutlinedButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: textColor,
+                        side: BorderSide(color: separatorColor),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 12,
+                        ),
+                      ),
+                      child: const Text('Cancel'),
+                    ),
+                    const SizedBox(width: 16),
+                    ElevatedButton(
+                      onPressed: () {
+                        final deletedBy = locator<SessionService>().read(
+                          SessionKey.loginId,
+                        );
+                        if (deletedBy.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'The active CS Login ID was not found. Please log in again.',
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+                        context.read<ManageCsBloc>().add(
+                          DeleteCsUser(loginId: loginId, deletedBy: deletedBy),
+                        );
+                        Navigator.pop(ctx);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primaryColor,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 12,
+                        ),
+                      ),
+                      child: const Text(
+                        'Confirm',
+                        style: TextStyle(color: AppColors.textWhite),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -500,6 +510,16 @@ class ManageCsTableWidget extends StatelessWidget {
     showDialog(
       context: context,
       builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
+        final textColor = isDark
+            ? AppColors.textColorDark
+            : AppColors.textColorLight;
+        final surfaceColor = isDark
+            ? AppColors.systemGroupedBackgroundDark
+            : AppColors.systemGroupedBackgroundLight;
+        final separatorColor = isDark
+            ? AppColors.separatorDark
+            : AppColors.separatorLight;
         final permissionValues = List<bool>.generate(
           9,
           (index) => (user.permissions & (1 << index)) != 0,
@@ -509,7 +529,7 @@ class ManageCsTableWidget extends StatelessWidget {
         return StatefulBuilder(
           builder: (stateContext, setState) {
             return Dialog(
-              backgroundColor: AppColors.systemGroupedBackgroundDark,
+              backgroundColor: surfaceColor,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -525,12 +545,12 @@ class ManageCsTableWidget extends StatelessWidget {
                       Stack(
                         alignment: Alignment.center,
                         children: [
-                          const Align(
+                          Align(
                             alignment: Alignment.center,
                             child: Text(
                               'Edit user',
                               style: TextStyle(
-                                color: Colors.white,
+                                color: textColor,
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -551,18 +571,21 @@ class ManageCsTableWidget extends StatelessWidget {
                       const SizedBox(height: 32),
 
                       _buildFormRow(
+                        ctx,
                         'Login Id',
                         Text(
                           user.loginId,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: textColor,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
                       _buildFormRow(
+                        ctx,
                         'Employee Id',
                         _buildTextField(
+                          ctx,
                           '',
                           controller: cEmployeeId,
                           maxLength: 32,
@@ -579,8 +602,10 @@ class ManageCsTableWidget extends StatelessWidget {
                         ),
                       ),
                       _buildFormRow(
+                        ctx,
                         'Email',
                         _buildTextField(
+                          ctx,
                           '',
                           controller: cEmail,
                           maxLength: 100,
@@ -589,8 +614,10 @@ class ManageCsTableWidget extends StatelessWidget {
                         ),
                       ),
                       _buildFormRow(
+                        ctx,
                         'Retype Email',
                         _buildTextField(
+                          ctx,
                           '',
                           controller: cRetypeEmail,
                           hint: 'Retype Email',
@@ -607,6 +634,7 @@ class ManageCsTableWidget extends StatelessWidget {
                       ),
 
                       _buildFormRow(
+                        ctx,
                         'Permissions',
                         Wrap(
                           spacing: 12,
@@ -627,10 +655,12 @@ class ManageCsTableWidget extends StatelessWidget {
                             return SizedBox(
                               width: 210,
                               child: _buildCheckboxRow(
+                                ctx,
                                 labels[index],
                                 permissionValues[index],
                                 (value) => setState(
-                                  () => permissionValues[index] = value ?? false,
+                                  () =>
+                                      permissionValues[index] = value ?? false,
                                 ),
                               ),
                             );
@@ -638,8 +668,10 @@ class ManageCsTableWidget extends StatelessWidget {
                         ),
                       ),
                       _buildFormRow(
+                        ctx,
                         'Status',
                         _buildCheckboxRow(
+                          ctx,
                           'Suspended',
                           suspended,
                           (val) => setState(() => suspended = val!),
@@ -652,10 +684,8 @@ class ManageCsTableWidget extends StatelessWidget {
                           OutlinedButton(
                             onPressed: () => Navigator.pop(ctx),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.textColorDark,
-                              side: const BorderSide(
-                                color: AppColors.separatorDark,
-                              ),
+                              foregroundColor: textColor,
+                              side: BorderSide(color: separatorColor),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(8),
                               ),
@@ -703,7 +733,7 @@ class ManageCsTableWidget extends StatelessWidget {
                             },
 
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF06B6D4),
+                              backgroundColor: AppColors.primaryColor,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(8),
                               ),
@@ -715,7 +745,7 @@ class ManageCsTableWidget extends StatelessWidget {
                             child: const Text(
                               'Save',
                               style: TextStyle(
-                                color: Colors.white,
+                                color: AppColors.textWhite,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -733,7 +763,10 @@ class ManageCsTableWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildFormRow(String label, Widget content) {
+  Widget _buildFormRow(BuildContext context, String label, Widget content) {
+    final textColor = Theme.of(context).brightness == Brightness.dark
+        ? AppColors.textColorDark
+        : AppColors.textColorLight;
     return Padding(
       padding: const EdgeInsets.only(bottom: 20.0),
       child: Row(
@@ -745,7 +778,7 @@ class ManageCsTableWidget extends StatelessWidget {
               width: 140,
               child: Text(
                 label,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: TextStyle(color: textColor, fontSize: 13),
               ),
             ),
           ),
@@ -756,6 +789,7 @@ class ManageCsTableWidget extends StatelessWidget {
   }
 
   Widget _buildTextField(
+    BuildContext context,
     String initialValue, {
     TextEditingController? controller,
     String? hint,
@@ -765,9 +799,22 @@ class ManageCsTableWidget extends StatelessWidget {
     List<TextInputFormatter>? inputFormatters,
     TextInputType? keyboardType,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textColor = isDark
+        ? AppColors.textColorDark
+        : AppColors.textColorLight;
+    final surfaceColor = isDark
+        ? AppColors.systemBackgroundDark
+        : AppColors.systemBackgroundLight;
+    final separatorColor = isDark
+        ? AppColors.separatorDark
+        : AppColors.separatorLight;
+    final hintColor = isDark
+        ? AppColors.secondaryTextColorDark
+        : AppColors.secondaryTextColorLight;
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.systemBackgroundDark,
+        color: surfaceColor,
         borderRadius: BorderRadius.circular(6),
       ),
       child: TextFormField(
@@ -778,23 +825,23 @@ class ManageCsTableWidget extends StatelessWidget {
         maxLength: maxLength,
         inputFormatters: inputFormatters,
         keyboardType: keyboardType,
-        style: const TextStyle(color: Colors.white, fontSize: 13),
+        style: TextStyle(color: textColor, fontSize: 13),
         textAlignVertical: TextAlignVertical.center,
         autovalidateMode: AutovalidateMode.onUserInteraction,
         decoration: InputDecoration(
           isDense: true,
           hintText: hint,
           counterText: '',
-          hintStyle: const TextStyle(color: Colors.grey, fontSize: 13),
+          hintStyle: TextStyle(color: hintColor, fontSize: 13),
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 12,
             vertical: 12,
           ),
-          border: const OutlineInputBorder(
-            borderSide: BorderSide(color: AppColors.separatorDark),
+          border: OutlineInputBorder(
+            borderSide: BorderSide(color: separatorColor),
           ),
-          enabledBorder: const OutlineInputBorder(
-            borderSide: BorderSide(color: AppColors.separatorDark),
+          enabledBorder: OutlineInputBorder(
+            borderSide: BorderSide(color: separatorColor),
           ),
           errorStyle: const TextStyle(
             color: AppColors.destructiveRedDark,
@@ -806,10 +853,18 @@ class ManageCsTableWidget extends StatelessWidget {
   }
 
   Widget _buildCheckboxRow(
+    BuildContext context,
     String label,
     bool value,
     Function(bool?) onChanged,
   ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textColor = isDark
+        ? AppColors.textColorDark
+        : AppColors.textColorLight;
+    final separatorColor = isDark
+        ? AppColors.separatorDark
+        : AppColors.separatorLight;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -819,13 +874,13 @@ class ManageCsTableWidget extends StatelessWidget {
           child: Checkbox(
             value: value,
             onChanged: onChanged,
-            activeColor: const Color(0xFF06B6D4),
-            checkColor: Colors.white,
-            side: const BorderSide(color: Colors.grey),
+            activeColor: AppColors.primaryColor,
+            checkColor: AppColors.textWhite,
+            side: BorderSide(color: separatorColor),
           ),
         ),
         const SizedBox(width: 10),
-        Text(label, style: const TextStyle(color: Colors.white, fontSize: 13)),
+        Text(label, style: TextStyle(color: textColor, fontSize: 13)),
       ],
     );
   }
@@ -863,6 +918,19 @@ class ManageCsTableWidget extends StatelessWidget {
     showDialog(
       context: context,
       builder: (dialogContext) {
+        final isDark = Theme.of(dialogContext).brightness == Brightness.dark;
+        final textColor = isDark
+            ? AppColors.textColorDark
+            : AppColors.textColorLight;
+        final secondaryTextColor = isDark
+            ? AppColors.secondaryTextColorDark
+            : AppColors.secondaryTextColorLight;
+        final surfaceColor = isDark
+            ? AppColors.systemGroupedBackgroundDark
+            : AppColors.systemGroupedBackgroundLight;
+        final separatorColor = isDark
+            ? AppColors.separatorDark
+            : AppColors.separatorLight;
         return BlocProvider.value(
           value: bloc,
           child: BlocListener<ManageCsBloc, ManageCsState>(
@@ -888,204 +956,212 @@ class ManageCsTableWidget extends StatelessWidget {
               }
             },
             child: Dialog(
-            backgroundColor: AppColors.systemGroupedBackgroundDark,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Container(
-              width: 600,
-              padding: const EdgeInsets.all(28.0),
-              child: Form(
-                key: formKey,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        const Align(
-                          alignment: Alignment.center,
-                          child: Text(
-                            'Reset Password',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
+              backgroundColor: surfaceColor,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Container(
+                width: 600,
+                padding: const EdgeInsets.all(28.0),
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Align(
+                            alignment: Alignment.center,
+                            child: Text(
+                              'Reset Password',
+                              style: TextStyle(
+                                color: textColor,
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
-                        ),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: InkWell(
-                            onTap: () => Navigator.pop(dialogContext),
-                            child: const Icon(
-                              Icons.close,
-                              color: AppColors.destructiveRedDark,
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: InkWell(
+                              onTap: () => Navigator.pop(dialogContext),
+                              child: const Icon(
+                                Icons.close,
+                                color: AppColors.destructiveRedDark,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 32),
-                    _buildFormRow(
-                      'Login Id',
-                      Text(
-                        user.loginId,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        ],
                       ),
-                    ),
-                    _buildFormRow(
-                      'Email',
-                      Text(
-                        user.email,
-                        style: const TextStyle(color: Colors.white),
-                      ),
-                    ),
-
-                    _buildFormRow(
-                      'Retype Email',
-                      _buildTextField(
-                        '',
-                        controller: cRetypeEmail,
-                        hint: 'Retype Email',
-                        maxLength: 100,
-                        keyboardType: TextInputType.emailAddress,
-                        validator: (val) =>
-                            val != user.email ? 'Email does not match' : null,
-                      ),
-                    ),
-
-                    _buildFormRow(
-                      'New Password',
-                      _buildTextField(
-                        '',
-                        controller: cNewPassword,
-                        hint: 'Insert Password',
-                        isPassword: true,
-                        maxLength: 64,
-                        validator: (val) {
-                          if (val == null || val.length < 6) {
-                            return 'Password must be at least 6 characters';
-                          }
-                          if (!RegExp(
-                            r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$',
-                          ).hasMatch(val)) {
-                            return 'Must combine upper, lower case, and numbers';
-                          }
-                          return null;
-                        },
-                      ),
-                    ),
-
-                    _buildFormRow(
-                      'Retype Password',
-                      _buildTextField(
-                        '',
-                        controller: cRetypePassword,
-                        hint: 'Insert Password',
-                        isPassword: true,
-                        maxLength: 64,
-                        validator: (val) => val != cNewPassword.text
-                            ? 'Password does not match'
-                            : null,
-                      ),
-                    ),
-
-                    _buildFormRow(
-                      '',
-                      const Text(
-                        '*note\nPassword must be at least 6 characters.\nPassword must be combination upper and lower case.\nPassword must be at least have a number.',
-                        style: TextStyle(
-                          color: AppColors.secondaryTextColorDark,
-                          fontSize: 12,
-                          height: 1.5,
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 24),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        OutlinedButton(
-                          onPressed: () => Navigator.pop(dialogContext),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.textColorDark,
-                            side: const BorderSide(
-                              color: AppColors.separatorDark,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
+                      const SizedBox(height: 32),
+                      _buildFormRow(
+                        dialogContext,
+                        'Login Id',
+                        Text(
+                          user.loginId,
+                          style: TextStyle(
+                            color: textColor,
+                            fontWeight: FontWeight.bold,
                           ),
-                          child: const Text('Close'),
                         ),
-                        const SizedBox(width: 12),
-                        BlocBuilder<ManageCsBloc, ManageCsState>(
-                          builder: (context, state) => ElevatedButton(
-                          onPressed: state.isLoading ? null : () {
-                            if (formKey.currentState!.validate()) {
-                              final modifiedBy = locator<SessionService>()
-                                  .read(SessionKey.loginId);
-                              if (modifiedBy.isEmpty) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      'The active CS Login ID was not found. Please log in again.',
-                                    ),
-                                  ),
-                                );
-                                return;
-                              }
-                              final payload = {
-                                'LoginId': user.loginId,
-                                'Password': cRetypePassword.text,
-                                'ModifiedBy': modifiedBy,
-                              };
-                              bloc.add(ResetPasswordCsUser(payload));
+                      ),
+                      _buildFormRow(
+                        dialogContext,
+                        'Email',
+                        Text(user.email, style: TextStyle(color: textColor)),
+                      ),
+
+                      _buildFormRow(
+                        dialogContext,
+                        'Retype Email',
+                        _buildTextField(
+                          dialogContext,
+                          '',
+                          controller: cRetypeEmail,
+                          hint: 'Retype Email',
+                          maxLength: 100,
+                          keyboardType: TextInputType.emailAddress,
+                          validator: (val) =>
+                              val != user.email ? 'Email does not match' : null,
+                        ),
+                      ),
+
+                      _buildFormRow(
+                        dialogContext,
+                        'New Password',
+                        _buildTextField(
+                          dialogContext,
+                          '',
+                          controller: cNewPassword,
+                          hint: 'Insert Password',
+                          isPassword: true,
+                          maxLength: 64,
+                          validator: (val) {
+                            if (val == null || val.length < 6) {
+                              return 'Password must be at least 6 characters';
                             }
+                            if (!RegExp(
+                              r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$',
+                            ).hasMatch(val)) {
+                              return 'Must combine upper, lower case, and numbers';
+                            }
+                            return null;
                           },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(
-                              0xFF06B6D4,
+                        ),
+                      ),
+
+                      _buildFormRow(
+                        dialogContext,
+                        'Retype Password',
+                        _buildTextField(
+                          dialogContext,
+                          '',
+                          controller: cRetypePassword,
+                          hint: 'Insert Password',
+                          isPassword: true,
+                          maxLength: 64,
+                          validator: (val) => val != cNewPassword.text
+                              ? 'Password does not match'
+                              : null,
+                        ),
+                      ),
+
+                      _buildFormRow(
+                        dialogContext,
+                        '',
+                        Text(
+                          '*note\nPassword must be at least 6 characters.\nPassword must be combination upper and lower case.\nPassword must be at least have a number.',
+                          style: TextStyle(
+                            color: secondaryTextColor,
+                            fontSize: 12,
+                            height: 1.5,
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 24),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          OutlinedButton(
+                            onPressed: () => Navigator.pop(dialogContext),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: textColor,
+                              side: BorderSide(color: separatorColor),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
                             ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 24,
-                              vertical: 12,
+                            child: const Text('Close'),
+                          ),
+                          const SizedBox(width: 12),
+                          BlocBuilder<ManageCsBloc, ManageCsState>(
+                            builder: (context, state) => ElevatedButton(
+                              onPressed: state.isLoading
+                                  ? null
+                                  : () {
+                                      if (formKey.currentState!.validate()) {
+                                        final modifiedBy =
+                                            locator<SessionService>().read(
+                                              SessionKey.loginId,
+                                            );
+                                        if (modifiedBy.isEmpty) {
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            const SnackBar(
+                                              content: Text(
+                                                'The active CS Login ID was not found. Please log in again.',
+                                              ),
+                                            ),
+                                          );
+                                          return;
+                                        }
+                                        final payload = {
+                                          'LoginId': user.loginId,
+                                          'Password': cRetypePassword.text,
+                                          'ModifiedBy': modifiedBy,
+                                        };
+                                        bloc.add(ResetPasswordCsUser(payload));
+                                      }
+                                    },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primaryColor,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 24,
+                                  vertical: 12,
+                                ),
+                              ),
+                              child: state.isLoading
+                                  ? const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: AppColors.textWhite,
+                                      ),
+                                    )
+                                  : const Text(
+                                      'Save',
+                                      style: TextStyle(
+                                        color: AppColors.textWhite,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
                             ),
                           ),
-                          child: state.isLoading
-                              ? const SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
-                                  ),
-                                )
-                              : const Text(
-                                  'Save',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                        ),
-                        ),
-                      ],
-                    ),
-                  ],
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
           ),
         );
       },

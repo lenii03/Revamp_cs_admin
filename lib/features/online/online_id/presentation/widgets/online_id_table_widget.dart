@@ -95,6 +95,14 @@ class _OnlineIdTableWidgetState extends State<OnlineIdTableWidget> {
               showDialog(
                 context: context,
                 builder: (context) {
+                  final isDark =
+                      Theme.of(context).brightness == Brightness.dark;
+                  final textColor = isDark
+                      ? AppColors.textColorDark
+                      : AppColors.textColorLight;
+                  final secondaryTextColor = isDark
+                      ? AppColors.secondaryTextColorDark
+                      : AppColors.secondaryTextColorLight;
                   return Dialog(
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -109,25 +117,25 @@ class _OnlineIdTableWidgetState extends State<OnlineIdTableWidget> {
                         children: [
                           const Icon(
                             Icons.warning_rounded,
-                            color: Colors.amber,
+                            color: AppColors.systemOrangeDark,
                             size: 72,
                           ),
                           const SizedBox(height: 16),
-                          const Text(
+                          Text(
                             'Notice',
                             style: TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                              color: textColor,
                             ),
                           ),
                           const SizedBox(height: 12),
                           Text(
                             cleanMessage,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
-                              color: Colors.white70,
+                              color: secondaryTextColor,
                               height: 1.5,
                             ),
                           ),
@@ -135,7 +143,7 @@ class _OnlineIdTableWidgetState extends State<OnlineIdTableWidget> {
                           ElevatedButton(
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primaryColor,
-                              foregroundColor: Colors.white,
+                              foregroundColor: AppColors.textWhite,
                               padding: const EdgeInsets.symmetric(
                                 vertical: 14,
                                 horizontal: 48,
@@ -340,7 +348,7 @@ class _OnlineIdTableWidgetState extends State<OnlineIdTableWidget> {
         type: TrinaColumnType.text(),
         width: 110,
         renderer: permissionRenderer,
-        readOnly: true, 
+        readOnly: true,
       ),
       TrinaColumn(
         title: 'Delayed',

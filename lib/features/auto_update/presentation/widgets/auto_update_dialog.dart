@@ -11,6 +11,13 @@ class AutoUpdateDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<AutoUpdateBloc, AutoUpdateState>(
       builder: (context, state) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        final textColor = isDark
+            ? AppColors.textColorDark
+            : AppColors.textColorLight;
+        final secondaryTextColor = isDark
+            ? AppColors.secondaryTextColorDark
+            : AppColors.secondaryTextColorLight;
         double progressValue = 0.0;
         String statusText = "Preparing update...";
         String detailText = "";
@@ -30,7 +37,9 @@ class AutoUpdateDialog extends StatelessWidget {
         }
 
         return Dialog(
-          backgroundColor: AppColors.cardDark,
+          backgroundColor: isDark
+              ? AppColors.cardDark
+              : AppColors.systemGroupedBackgroundLight,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -47,8 +56,8 @@ class AutoUpdateDialog extends StatelessWidget {
                 const SizedBox(height: 24),
                 Text(
                   statusText,
-                  style: const TextStyle(
-                    color: AppColors.textWhite,
+                  style: TextStyle(
+                    color: textColor,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -56,10 +65,7 @@ class AutoUpdateDialog extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   detailText,
-                  style: const TextStyle(
-                    color: AppColors.textGrey,
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(color: secondaryTextColor, fontSize: 14),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),
@@ -71,7 +77,9 @@ class AutoUpdateDialog extends StatelessWidget {
                       value: state is AutoUpdateDownloading
                           ? progressValue
                           : null,
-                      backgroundColor: AppColors.backgroundDark,
+                      backgroundColor: isDark
+                          ? AppColors.backgroundDark
+                          : AppColors.separatorLight,
                       color: AppColors.primaryColor,
                       minHeight: 8,
                     ),
@@ -87,7 +95,7 @@ class AutoUpdateDialog extends StatelessWidget {
                     child: const Text(
                       "Close",
                       style: TextStyle(
-                        color: Colors.white,
+                        color: AppColors.textWhite,
                         fontWeight: FontWeight.bold,
                       ),
                     ),

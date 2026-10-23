@@ -131,11 +131,23 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final dialogColor = isDark
+        ? const Color(0xFF0F1A24)
+        : AppColors.systemGroupedBackgroundLight;
+    final textColor = isDark ? AppColors.textWhite : AppColors.textColorLight;
+    final secondaryColor = isDark
+        ? AppColors.textGrey
+        : AppColors.secondaryTextColorLight;
+    final borderColor = isDark
+        ? Colors.white.withValues(alpha: 0.1)
+        : AppColors.separatorLight;
+
     return Dialog(
-      backgroundColor: const Color(0xFF0F1A24),
+      backgroundColor: dialogColor,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: Colors.white.withValues(alpha: 0.1), width: 1),
+        side: BorderSide(color: borderColor, width: 1),
       ),
       child: Container(
         width: 380,
@@ -144,19 +156,19 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               "Server Configuration",
               style: TextStyle(
-                color: Colors.white,
+                color: textColor,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 20),
-            const Text(
+            Text(
               "Host / IP Address",
               style: TextStyle(
-                color: AppColors.textGrey,
+                color: secondaryColor,
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
               ),
@@ -169,10 +181,10 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
               maxLength: 253,
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               "Port",
               style: TextStyle(
-                color: AppColors.textGrey,
+                color: secondaryColor,
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
               ),
@@ -247,7 +259,7 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
                         ? null
                         : () => Navigator.of(context).pop(false),
                     style: TextButton.styleFrom(
-                      foregroundColor: AppColors.textGrey,
+                      foregroundColor: secondaryColor,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 12,
