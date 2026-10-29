@@ -1,11 +1,16 @@
 import 'package:dartz/dartz.dart';
+import '../../../../data/local/session_service.dart';
 import '../../../../data/repositories/login_repository.dart';
 import 'auth_repository.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   final LoginRepository loginRepository;
+  final SessionService sessionService;
 
-  AuthRepositoryImpl({required this.loginRepository});
+  AuthRepositoryImpl({
+    required this.loginRepository,
+    required this.sessionService,
+  });
 
   @override
   Future<Either<String, LoginUserModel>> login(
@@ -16,7 +21,12 @@ class AuthRepositoryImpl implements AuthRepository {
       "LoginId": username,
       "Password": password,
     };
-    return await loginRepository.login(form);
+    final result = await loginRepository.login(form);
+    // Same as the old app: Manage CS sends this password for new CS accounts.
+    if (result.isRight()) {
+      await sessionService.write(SessionKey.password, password);
+    }
+    return result;
   }
 
   @override

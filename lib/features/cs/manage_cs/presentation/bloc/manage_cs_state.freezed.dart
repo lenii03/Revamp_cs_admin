@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ManageCsState {
 
- ManageCsStatus get status; List<ManageCsUser> get allUsers; List<ManageCsUser> get csUsers; String get query; int get page; int get pageSize; String get errorMessage;
+ ManageCsStatus get status; List<ManageCsUser> get csUsers; List<CsUserSuggestion> get suggestions; String get query; int get page; int get pageSize; int get totalItems; int get totalPages; String get errorMessage; ManageCsAction? get action; ManageCsActionStatus get actionStatus; String get actionTarget; String get actionError;
 /// Create a copy of ManageCsState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -26,16 +26,16 @@ $ManageCsStateCopyWith<ManageCsState> get copyWith => _$ManageCsStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ManageCsState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.allUsers, allUsers)&&const DeepCollectionEquality().equals(other.csUsers, csUsers)&&(identical(other.query, query) || other.query == query)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageSize, pageSize) || other.pageSize == pageSize)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ManageCsState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.csUsers, csUsers)&&const DeepCollectionEquality().equals(other.suggestions, suggestions)&&(identical(other.query, query) || other.query == query)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageSize, pageSize) || other.pageSize == pageSize)&&(identical(other.totalItems, totalItems) || other.totalItems == totalItems)&&(identical(other.totalPages, totalPages) || other.totalPages == totalPages)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.action, action) || other.action == action)&&(identical(other.actionStatus, actionStatus) || other.actionStatus == actionStatus)&&(identical(other.actionTarget, actionTarget) || other.actionTarget == actionTarget)&&(identical(other.actionError, actionError) || other.actionError == actionError));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(allUsers),const DeepCollectionEquality().hash(csUsers),query,page,pageSize,errorMessage);
+int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(csUsers),const DeepCollectionEquality().hash(suggestions),query,page,pageSize,totalItems,totalPages,errorMessage,action,actionStatus,actionTarget,actionError);
 
 @override
 String toString() {
-  return 'ManageCsState(status: $status, allUsers: $allUsers, csUsers: $csUsers, query: $query, page: $page, pageSize: $pageSize, errorMessage: $errorMessage)';
+  return 'ManageCsState(status: $status, csUsers: $csUsers, suggestions: $suggestions, query: $query, page: $page, pageSize: $pageSize, totalItems: $totalItems, totalPages: $totalPages, errorMessage: $errorMessage, action: $action, actionStatus: $actionStatus, actionTarget: $actionTarget, actionError: $actionError)';
 }
 
 
@@ -46,7 +46,7 @@ abstract mixin class $ManageCsStateCopyWith<$Res>  {
   factory $ManageCsStateCopyWith(ManageCsState value, $Res Function(ManageCsState) _then) = _$ManageCsStateCopyWithImpl;
 @useResult
 $Res call({
- ManageCsStatus status, List<ManageCsUser> allUsers, List<ManageCsUser> csUsers, String query, int page, int pageSize, String errorMessage
+ ManageCsStatus status, List<ManageCsUser> csUsers, List<CsUserSuggestion> suggestions, String query, int page, int pageSize, int totalItems, int totalPages, String errorMessage, ManageCsAction? action, ManageCsActionStatus actionStatus, String actionTarget, String actionError
 });
 
 
@@ -63,15 +63,21 @@ class _$ManageCsStateCopyWithImpl<$Res>
 
 /// Create a copy of ManageCsState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? allUsers = null,Object? csUsers = null,Object? query = null,Object? page = null,Object? pageSize = null,Object? errorMessage = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? csUsers = null,Object? suggestions = null,Object? query = null,Object? page = null,Object? pageSize = null,Object? totalItems = null,Object? totalPages = null,Object? errorMessage = null,Object? action = freezed,Object? actionStatus = null,Object? actionTarget = null,Object? actionError = null,}) {
   return _then(ManageCsState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as ManageCsStatus,allUsers: null == allUsers ? _self.allUsers : allUsers // ignore: cast_nullable_to_non_nullable
-as List<ManageCsUser>,csUsers: null == csUsers ? _self.csUsers : csUsers // ignore: cast_nullable_to_non_nullable
-as List<ManageCsUser>,query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
+as ManageCsStatus,csUsers: null == csUsers ? _self.csUsers : csUsers // ignore: cast_nullable_to_non_nullable
+as List<ManageCsUser>,suggestions: null == suggestions ? _self.suggestions : suggestions // ignore: cast_nullable_to_non_nullable
+as List<CsUserSuggestion>,query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
 as int,pageSize: null == pageSize ? _self.pageSize : pageSize // ignore: cast_nullable_to_non_nullable
+as int,totalItems: null == totalItems ? _self.totalItems : totalItems // ignore: cast_nullable_to_non_nullable
+as int,totalPages: null == totalPages ? _self.totalPages : totalPages // ignore: cast_nullable_to_non_nullable
 as int,errorMessage: null == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
+as String,action: freezed == action ? _self.action : action // ignore: cast_nullable_to_non_nullable
+as ManageCsAction?,actionStatus: null == actionStatus ? _self.actionStatus : actionStatus // ignore: cast_nullable_to_non_nullable
+as ManageCsActionStatus,actionTarget: null == actionTarget ? _self.actionTarget : actionTarget // ignore: cast_nullable_to_non_nullable
+as String,actionError: null == actionError ? _self.actionError : actionError // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
@@ -157,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ManageCsStatus status,  List<ManageCsUser> allUsers,  List<ManageCsUser> csUsers,  String query,  int page,  int pageSize,  String errorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ManageCsStatus status,  List<ManageCsUser> csUsers,  List<CsUserSuggestion> suggestions,  String query,  int page,  int pageSize,  int totalItems,  int totalPages,  String errorMessage,  ManageCsAction? action,  ManageCsActionStatus actionStatus,  String actionTarget,  String actionError)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ManageCsState() when $default != null:
-return $default(_that.status,_that.allUsers,_that.csUsers,_that.query,_that.page,_that.pageSize,_that.errorMessage);case _:
+return $default(_that.status,_that.csUsers,_that.suggestions,_that.query,_that.page,_that.pageSize,_that.totalItems,_that.totalPages,_that.errorMessage,_that.action,_that.actionStatus,_that.actionTarget,_that.actionError);case _:
   return orElse();
 
 }
@@ -178,10 +184,10 @@ return $default(_that.status,_that.allUsers,_that.csUsers,_that.query,_that.page
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ManageCsStatus status,  List<ManageCsUser> allUsers,  List<ManageCsUser> csUsers,  String query,  int page,  int pageSize,  String errorMessage)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ManageCsStatus status,  List<ManageCsUser> csUsers,  List<CsUserSuggestion> suggestions,  String query,  int page,  int pageSize,  int totalItems,  int totalPages,  String errorMessage,  ManageCsAction? action,  ManageCsActionStatus actionStatus,  String actionTarget,  String actionError)  $default,) {final _that = this;
 switch (_that) {
 case _ManageCsState():
-return $default(_that.status,_that.allUsers,_that.csUsers,_that.query,_that.page,_that.pageSize,_that.errorMessage);case _:
+return $default(_that.status,_that.csUsers,_that.suggestions,_that.query,_that.page,_that.pageSize,_that.totalItems,_that.totalPages,_that.errorMessage,_that.action,_that.actionStatus,_that.actionTarget,_that.actionError);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +204,10 @@ return $default(_that.status,_that.allUsers,_that.csUsers,_that.query,_that.page
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ManageCsStatus status,  List<ManageCsUser> allUsers,  List<ManageCsUser> csUsers,  String query,  int page,  int pageSize,  String errorMessage)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ManageCsStatus status,  List<ManageCsUser> csUsers,  List<CsUserSuggestion> suggestions,  String query,  int page,  int pageSize,  int totalItems,  int totalPages,  String errorMessage,  ManageCsAction? action,  ManageCsActionStatus actionStatus,  String actionTarget,  String actionError)?  $default,) {final _that = this;
 switch (_that) {
 case _ManageCsState() when $default != null:
-return $default(_that.status,_that.allUsers,_that.csUsers,_that.query,_that.page,_that.pageSize,_that.errorMessage);case _:
+return $default(_that.status,_that.csUsers,_that.suggestions,_that.query,_that.page,_that.pageSize,_that.totalItems,_that.totalPages,_that.errorMessage,_that.action,_that.actionStatus,_that.actionTarget,_that.actionError);case _:
   return null;
 
 }
@@ -213,17 +219,10 @@ return $default(_that.status,_that.allUsers,_that.csUsers,_that.query,_that.page
 
 
 class _ManageCsState extends ManageCsState {
-  const _ManageCsState({this.status = ManageCsStatus.initial,  List<ManageCsUser> allUsers = const <ManageCsUser>[],  List<ManageCsUser> csUsers = const <ManageCsUser>[], this.query = '', this.page = 1, this.pageSize = 30, this.errorMessage = ''}): _allUsers = allUsers,_csUsers = csUsers,super._();
+  const _ManageCsState({this.status = ManageCsStatus.initial,  List<ManageCsUser> csUsers = const <ManageCsUser>[],  List<CsUserSuggestion> suggestions = const <CsUserSuggestion>[], this.query = '', this.page = 1, this.pageSize = 30, this.totalItems = 0, this.totalPages = 0, this.errorMessage = '', this.action, this.actionStatus = ManageCsActionStatus.idle, this.actionTarget = '', this.actionError = ''}): _csUsers = csUsers,_suggestions = suggestions,super._();
   
 
 @override@JsonKey() final  ManageCsStatus status;
- final  List<ManageCsUser> _allUsers;
-@override@JsonKey() List<ManageCsUser> get allUsers {
-  if (_allUsers is EqualUnmodifiableListView) return _allUsers;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_allUsers);
-}
-
  final  List<ManageCsUser> _csUsers;
 @override@JsonKey() List<ManageCsUser> get csUsers {
   if (_csUsers is EqualUnmodifiableListView) return _csUsers;
@@ -231,10 +230,23 @@ class _ManageCsState extends ManageCsState {
   return EqualUnmodifiableListView(_csUsers);
 }
 
+ final  List<CsUserSuggestion> _suggestions;
+@override@JsonKey() List<CsUserSuggestion> get suggestions {
+  if (_suggestions is EqualUnmodifiableListView) return _suggestions;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_suggestions);
+}
+
 @override@JsonKey() final  String query;
 @override@JsonKey() final  int page;
 @override@JsonKey() final  int pageSize;
+@override@JsonKey() final  int totalItems;
+@override@JsonKey() final  int totalPages;
 @override@JsonKey() final  String errorMessage;
+@override final  ManageCsAction? action;
+@override@JsonKey() final  ManageCsActionStatus actionStatus;
+@override@JsonKey() final  String actionTarget;
+@override@JsonKey() final  String actionError;
 
 /// Create a copy of ManageCsState
 /// with the given fields replaced by the non-null parameter values.
@@ -246,16 +258,16 @@ _$ManageCsStateCopyWith<_ManageCsState> get copyWith => __$ManageCsStateCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ManageCsState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other._allUsers, _allUsers)&&const DeepCollectionEquality().equals(other._csUsers, _csUsers)&&(identical(other.query, query) || other.query == query)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageSize, pageSize) || other.pageSize == pageSize)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ManageCsState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other._csUsers, _csUsers)&&const DeepCollectionEquality().equals(other._suggestions, _suggestions)&&(identical(other.query, query) || other.query == query)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageSize, pageSize) || other.pageSize == pageSize)&&(identical(other.totalItems, totalItems) || other.totalItems == totalItems)&&(identical(other.totalPages, totalPages) || other.totalPages == totalPages)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.action, action) || other.action == action)&&(identical(other.actionStatus, actionStatus) || other.actionStatus == actionStatus)&&(identical(other.actionTarget, actionTarget) || other.actionTarget == actionTarget)&&(identical(other.actionError, actionError) || other.actionError == actionError));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_allUsers),const DeepCollectionEquality().hash(_csUsers),query,page,pageSize,errorMessage);
+int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_csUsers),const DeepCollectionEquality().hash(_suggestions),query,page,pageSize,totalItems,totalPages,errorMessage,action,actionStatus,actionTarget,actionError);
 
 @override
 String toString() {
-  return 'ManageCsState(status: $status, allUsers: $allUsers, csUsers: $csUsers, query: $query, page: $page, pageSize: $pageSize, errorMessage: $errorMessage)';
+  return 'ManageCsState(status: $status, csUsers: $csUsers, suggestions: $suggestions, query: $query, page: $page, pageSize: $pageSize, totalItems: $totalItems, totalPages: $totalPages, errorMessage: $errorMessage, action: $action, actionStatus: $actionStatus, actionTarget: $actionTarget, actionError: $actionError)';
 }
 
 
@@ -266,7 +278,7 @@ abstract mixin class _$ManageCsStateCopyWith<$Res> implements $ManageCsStateCopy
   factory _$ManageCsStateCopyWith(_ManageCsState value, $Res Function(_ManageCsState) _then) = __$ManageCsStateCopyWithImpl;
 @override @useResult
 $Res call({
- ManageCsStatus status, List<ManageCsUser> allUsers, List<ManageCsUser> csUsers, String query, int page, int pageSize, String errorMessage
+ ManageCsStatus status, List<ManageCsUser> csUsers, List<CsUserSuggestion> suggestions, String query, int page, int pageSize, int totalItems, int totalPages, String errorMessage, ManageCsAction? action, ManageCsActionStatus actionStatus, String actionTarget, String actionError
 });
 
 
@@ -283,15 +295,21 @@ class __$ManageCsStateCopyWithImpl<$Res>
 
 /// Create a copy of ManageCsState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? allUsers = null,Object? csUsers = null,Object? query = null,Object? page = null,Object? pageSize = null,Object? errorMessage = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? csUsers = null,Object? suggestions = null,Object? query = null,Object? page = null,Object? pageSize = null,Object? totalItems = null,Object? totalPages = null,Object? errorMessage = null,Object? action = freezed,Object? actionStatus = null,Object? actionTarget = null,Object? actionError = null,}) {
   return _then(_ManageCsState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as ManageCsStatus,allUsers: null == allUsers ? _self._allUsers : allUsers // ignore: cast_nullable_to_non_nullable
-as List<ManageCsUser>,csUsers: null == csUsers ? _self._csUsers : csUsers // ignore: cast_nullable_to_non_nullable
-as List<ManageCsUser>,query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
+as ManageCsStatus,csUsers: null == csUsers ? _self._csUsers : csUsers // ignore: cast_nullable_to_non_nullable
+as List<ManageCsUser>,suggestions: null == suggestions ? _self._suggestions : suggestions // ignore: cast_nullable_to_non_nullable
+as List<CsUserSuggestion>,query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
 as int,pageSize: null == pageSize ? _self.pageSize : pageSize // ignore: cast_nullable_to_non_nullable
+as int,totalItems: null == totalItems ? _self.totalItems : totalItems // ignore: cast_nullable_to_non_nullable
+as int,totalPages: null == totalPages ? _self.totalPages : totalPages // ignore: cast_nullable_to_non_nullable
 as int,errorMessage: null == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
+as String,action: freezed == action ? _self.action : action // ignore: cast_nullable_to_non_nullable
+as ManageCsAction?,actionStatus: null == actionStatus ? _self.actionStatus : actionStatus // ignore: cast_nullable_to_non_nullable
+as ManageCsActionStatus,actionTarget: null == actionTarget ? _self.actionTarget : actionTarget // ignore: cast_nullable_to_non_nullable
+as String,actionError: null == actionError ? _self.actionError : actionError // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

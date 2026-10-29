@@ -8,7 +8,7 @@ import '../bloc/manage_cs_event.dart';
 class ManageCsPaginationWidget extends StatelessWidget {
   const ManageCsPaginationWidget({super.key});
 
-  static const List<int> _perPageOptions = [10, 20, 30, 50];
+  static const List<int> _perPageOptions = [30, 50, 75, 100];
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +24,7 @@ class ManageCsPaginationWidget extends StatelessWidget {
     final separatorColor = isDark
         ? AppColors.separatorDark
         : AppColors.separatorLight;
+    final canNavigate = !state.isLoading;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 8.0),
@@ -44,7 +45,9 @@ class ManageCsPaginationWidget extends StatelessWidget {
                 ),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<int>(
-                    value: state.pageSize,
+                    value: _perPageOptions.contains(state.pageSize)
+                        ? state.pageSize
+                        : _perPageOptions.first,
                     dropdownColor: containerColor,
                     icon: Icon(Icons.arrow_drop_down, color: textColor),
                     style: TextStyle(
@@ -58,19 +61,21 @@ class ManageCsPaginationWidget extends StatelessWidget {
                         child: Text("$value"),
                       );
                     }).toList(),
-                    onChanged: (newValue) {
-                      if (newValue != null) {
-                        context.read<ManageCsBloc>().add(
-                          ChangeCsPageSize(newValue),
-                        );
-                      }
-                    },
+                    onChanged: canNavigate
+                        ? (newValue) {
+                            if (newValue != null) {
+                              context.read<ManageCsBloc>().add(
+                                ChangeCsPageSize(newValue),
+                              );
+                            }
+                          }
+                        : null,
                   ),
                 ),
               ),
               const SizedBox(width: 12),
               Text(
-                '${state.csUsers.length} entries',
+                '${state.firstEntry} - ${state.lastEntry} of ${state.totalItems} entries',
                 style: TextStyle(
                   color: AppColors.secondaryTextColorDark,
                   fontSize: 13,
@@ -84,7 +89,7 @@ class ManageCsPaginationWidget extends StatelessWidget {
               _buildNavButton(
                 context: context,
                 icon: Icons.first_page_rounded,
-                isEnabled: state.canGoPrevious,
+                isEnabled: canNavigate && state.canGoPrevious,
                 onTap: () {
                   context.read<ManageCsBloc>().add(const ChangeCsPage(1));
                 },
@@ -93,7 +98,7 @@ class ManageCsPaginationWidget extends StatelessWidget {
               _buildNavButton(
                 context: context,
                 icon: Icons.keyboard_arrow_left_rounded,
-                isEnabled: state.canGoPrevious,
+                isEnabled: canNavigate && state.canGoPrevious,
                 onTap: () {
                   context.read<ManageCsBloc>().add(
                     ChangeCsPage(state.page - 1),
@@ -111,7 +116,7 @@ class ManageCsPaginationWidget extends StatelessWidget {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  'Page ${state.page}',
+                  '${state.totalPages == 0 ? 0 : state.page} of ${state.totalPages}',
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 13,
@@ -123,7 +128,7 @@ class ManageCsPaginationWidget extends StatelessWidget {
               _buildNavButton(
                 context: context,
                 icon: Icons.keyboard_arrow_right_rounded,
-                isEnabled: state.canGoNext,
+                isEnabled: canNavigate && state.canGoNext,
                 onTap: () {
                   context.read<ManageCsBloc>().add(
                     ChangeCsPage(state.page + 1),
@@ -134,8 +139,12 @@ class ManageCsPaginationWidget extends StatelessWidget {
               _buildNavButton(
                 context: context,
                 icon: Icons.last_page_rounded,
-                isEnabled: false,
-                onTap: () {},
+                isEnabled: canNavigate && state.canGoNext,
+                onTap: () {
+                  context.read<ManageCsBloc>().add(
+                    ChangeCsPage(state.totalPages),
+                  );
+                },
               ),
             ],
           ),

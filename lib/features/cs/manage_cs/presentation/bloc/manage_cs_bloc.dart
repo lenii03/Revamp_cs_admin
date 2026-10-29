@@ -1,5 +1,6 @@
+import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../domain/entities/manage_cs_user.dart';
+import '../../domain/entities/manage_cs_params.dart';
 import '../../domain/usecases/manage_cs_usecases.dart';
 import 'manage_cs_event.dart';
 import 'manage_cs_state.dart';
@@ -7,116 +8,177 @@ import 'manage_cs_state.dart';
 class ManageCsBloc extends Bloc<ManageCsEvent, ManageCsState> {
   ManageCsBloc({
     required GetManageCsUsersUseCase getUsers,
+    required GetCsUserSuggestionsUseCase getSuggestions,
     required AddManageCsUserUseCase addUser,
     required EditManageCsUserUseCase editUser,
     required DeleteManageCsUserUseCase deleteUser,
     required ResetManageCsPasswordUseCase resetPassword,
   }) : _getUsers = getUsers,
+       _getSuggestions = getSuggestions,
        _addUser = addUser,
        _editUser = editUser,
        _deleteUser = deleteUser,
        _resetPassword = resetPassword,
        super(const ManageCsState()) {
     on<FetchCsList>(_onFetchUsers);
+    on<LoadCsSuggestions>(_onLoadSuggestions);
     on<SearchCsUser>(_onSearchUsers);
     on<ChangeCsPage>(_onChangePage);
     on<ChangeCsPageSize>(_onChangePageSize);
-    on<AddCsUser>((event, emit) => _onMutation(
-      emit,
-      () => _addUser(event.requestData),
-      failurePrefix: 'Failed to save data',
-    ));
-    on<EditCsUser>((event, emit) => _onMutation(
-      emit,
-      () => _editUser(event.requestData),
-      failurePrefix: 'Failed to update data',
-    ));
-    on<DeleteCsUser>((event, emit) => _onMutation(
-      emit,
-      () => _deleteUser(loginId: event.loginId, deletedBy: event.deletedBy),
-      failurePrefix: 'Failed to delete data',
-    ));
-    on<ResetPasswordCsUser>((event, emit) => _onMutation(
-      emit,
-      () => _resetPassword(event.requestData),
-      failurePrefix: 'Failed to reset password',
-    ));
+    on<AddCsUser>(
+      (event, emit) => _onAction(
+        emit,
+        ManageCsAction.add,
+        target: event.params.loginId,
+        run: () => _addUser(event.params),
+        refreshSuggestions: true,
+      ),
+    );
+    on<EditCsUser>(
+      (event, emit) => _onAction(
+        emit,
+        ManageCsAction.edit,
+        target: event.params.loginId,
+        run: () => _editUser(event.params),
+        refreshSuggestions: true,
+      ),
+    );
+    on<DeleteCsUser>(
+      (event, emit) => _onAction(
+        emit,
+        ManageCsAction.delete,
+        target: event.loginId,
+        run: () => _deleteUser(event.loginId),
+        refreshSuggestions: true,
+      ),
+    );
+    on<ResetPasswordCsUser>(
+      (event, emit) => _onAction(
+        emit,
+        ManageCsAction.resetPassword,
+        target: event.params.loginId,
+        run: () => _resetPassword(event.params),
+      ),
+    );
   }
 
   final GetManageCsUsersUseCase _getUsers;
+  final GetCsUserSuggestionsUseCase _getSuggestions;
   final AddManageCsUserUseCase _addUser;
   final EditManageCsUserUseCase _editUser;
   final DeleteManageCsUserUseCase _deleteUser;
   final ResetManageCsPasswordUseCase _resetPassword;
 
+  int _latestFetch = 0;
+
   Future<void> _onFetchUsers(
     FetchCsList event,
     Emitter<ManageCsState> emit,
   ) async {
+    final page = event.page ?? state.page;
+    final pageSize = event.pageSize ?? state.pageSize;
+    final fetchId = ++_latestFetch;
+
     emit(state.copyWith(status: ManageCsStatus.loading, errorMessage: ''));
-    final result = await _getUsers(page: event.page, pageSize: event.pageSize);
+    final result = await _getUsers(
+      CsUserQuery.fromSearch(state.query, page: page, size: pageSize),
+    );
+    if (fetchId != _latestFetch) return;
+
     result.fold(
-      (error) => emit(state.copyWith(
-        status: ManageCsStatus.failure,
-        errorMessage: error,
-      )),
-      (users) => emit(state.copyWith(
-        status: ManageCsStatus.success,
-        allUsers: users,
-        csUsers: _filterUsers(users, state.query),
-        page: event.page,
-        pageSize: event.pageSize,
-        errorMessage: '',
-      )),
+      (error) => emit(
+        state.copyWith(
+          status: ManageCsStatus.failure,
+          csUsers: const [],
+          errorMessage: error,
+        ),
+      ),
+      (result) {
+        // The last row of the last page was deleted: show the new last page.
+        if (result.items.isEmpty &&
+            result.totalPages > 0 &&
+            page > result.totalPages) {
+          add(FetchCsList(page: result.totalPages, pageSize: pageSize));
+          return;
+        }
+        emit(
+          state.copyWith(
+            status: ManageCsStatus.success,
+            csUsers: result.items,
+            page: result.currentPage < 1 ? 1 : result.currentPage,
+            pageSize: pageSize,
+            totalItems: result.totalItems,
+            totalPages: result.totalPages,
+            errorMessage: '',
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _onLoadSuggestions(
+    LoadCsSuggestions event,
+    Emitter<ManageCsState> emit,
+  ) async {
+    final result = await _getSuggestions();
+    result.fold(
+      (_) {},
+      (suggestions) => emit(state.copyWith(suggestions: suggestions)),
     );
   }
 
   void _onSearchUsers(SearchCsUser event, Emitter<ManageCsState> emit) {
-    final query = event.query.trim();
-    emit(state.copyWith(
-      status: ManageCsStatus.success,
-      query: query,
-      csUsers: _filterUsers(state.allUsers, query),
-      errorMessage: '',
-    ));
+    emit(state.copyWith(query: event.query.trim()));
+    add(const FetchCsList(page: 1));
   }
 
   void _onChangePage(ChangeCsPage event, Emitter<ManageCsState> emit) {
-    if (event.page >= 1) {
-      add(FetchCsList(page: event.page, pageSize: state.pageSize));
-    }
+    if (event.page < 1 || event.page == state.page) return;
+    if (state.totalPages > 0 && event.page > state.totalPages) return;
+    add(FetchCsList(page: event.page));
   }
 
   void _onChangePageSize(
     ChangeCsPageSize event,
     Emitter<ManageCsState> emit,
   ) {
-    add(FetchCsList(page: 1, pageSize: event.pageSize));
+    final newTotalPages = (state.totalItems / event.pageSize).ceil();
+    var page = state.page;
+    if (page > newTotalPages) page = newTotalPages;
+    if (page < 1) page = 1;
+    add(FetchCsList(page: page, pageSize: event.pageSize));
   }
 
-  Future<void> _onMutation(
+  Future<void> _onAction(
     Emitter<ManageCsState> emit,
-    Future<dynamic> Function() action, {
-    required String failurePrefix,
+    ManageCsAction action, {
+    required String target,
+    required Future<Either<String, void>> Function() run,
+    bool refreshSuggestions = false,
   }) async {
-    emit(state.copyWith(status: ManageCsStatus.loading, errorMessage: ''));
-    final result = await action();
-    result.fold(
-      (error) => emit(state.copyWith(
-        status: ManageCsStatus.failure,
-        errorMessage: '$failurePrefix: $error',
-      )),
-      (_) => add(FetchCsList(page: state.page, pageSize: state.pageSize)),
+    if (state.isActionInProgress) return;
+    emit(
+      state.copyWith(
+        action: action,
+        actionStatus: ManageCsActionStatus.inProgress,
+        actionTarget: target,
+        actionError: '',
+      ),
     );
-  }
 
-  List<ManageCsUser> _filterUsers(List<ManageCsUser> users, String query) {
-    if (query.isEmpty) return users;
-    final normalizedQuery = query.toLowerCase();
-    return users.where((user) {
-      return user.loginId.toLowerCase().contains(normalizedQuery) ||
-          user.employeeId.toLowerCase().contains(normalizedQuery) ||
-          user.email.toLowerCase().contains(normalizedQuery);
-    }).toList();
+    final result = await run();
+    result.fold(
+      (error) => emit(
+        state.copyWith(
+          actionStatus: ManageCsActionStatus.failure,
+          actionError: error,
+        ),
+      ),
+      (_) {
+        emit(state.copyWith(actionStatus: ManageCsActionStatus.success));
+        add(const FetchCsList());
+        if (refreshSuggestions) add(const LoadCsSuggestions());
+      },
+    );
   }
 }

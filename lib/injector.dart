@@ -36,6 +36,7 @@ import 'data/repositories/login_repository.dart';
 import 'features/authentication/domain/repositories/auth_repository.dart';
 import 'features/authentication/domain/repositories/auth_repository_impl.dart';
 import 'features/authentication/presentation/bloc/authentication_bloc.dart';
+import 'features/cs/manage_cs/data/datasources/manage_cs_local_data_source.dart';
 import 'features/cs/manage_cs/data/datasources/manage_cs_remote_data_source.dart';
 import 'features/cs/manage_cs/data/repositories/manage_cs_repository_impl.dart';
 import 'features/cs/manage_cs/domain/repositories/manage_cs_repository.dart';
@@ -91,7 +92,10 @@ Future<void> setupLocator() async {
 
   locator.registerLazySingleton<LoginRepository>(() => LoginRepository());
   locator.registerLazySingleton<AuthRepository>(
-    () => AuthRepositoryImpl(loginRepository: locator<LoginRepository>()),
+    () => AuthRepositoryImpl(
+      loginRepository: locator<LoginRepository>(),
+      sessionService: locator<SessionService>(),
+    ),
   );
 
   locator.registerFactory<AuthenticationBloc>(
@@ -116,11 +120,20 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<ManageCsRemoteDataSource>(
     () => locator<ManageCsRemoteDataSourceImpl>(),
   );
+  locator.registerLazySingleton<ManageCsLocalDataSource>(
+    () => ManageCsLocalDataSourceImpl(locator<SessionService>()),
+  );
   locator.registerLazySingleton<ManageCsRepository>(
-    () => ManageCsRepositoryImpl(locator<ManageCsRemoteDataSource>()),
+    () => ManageCsRepositoryImpl(
+      locator<ManageCsRemoteDataSource>(),
+      locator<ManageCsLocalDataSource>(),
+    ),
   );
   locator.registerLazySingleton(
     () => GetManageCsUsersUseCase(locator<ManageCsRepository>()),
+  );
+  locator.registerLazySingleton(
+    () => GetCsUserSuggestionsUseCase(locator<ManageCsRepository>()),
   );
   locator.registerLazySingleton(
     () => AddManageCsUserUseCase(locator<ManageCsRepository>()),
@@ -137,6 +150,7 @@ Future<void> setupLocator() async {
   locator.registerFactory<ManageCsBloc>(
     () => ManageCsBloc(
       getUsers: locator<GetManageCsUsersUseCase>(),
+      getSuggestions: locator<GetCsUserSuggestionsUseCase>(),
       addUser: locator<AddManageCsUserUseCase>(),
       editUser: locator<EditManageCsUserUseCase>(),
       deleteUser: locator<DeleteManageCsUserUseCase>(),
