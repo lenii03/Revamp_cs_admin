@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CsLogsState {
 
- CsLogsStatus get status; List<CsLog> get logs; String get loginId; String get targetId; int get logType; int get page; int get pageSize; String get errorMessage;
+ CsLogsStatus get status; List<CsLog> get logs; List<CsLoginSuggestion> get suggestions; CsLogFilter get filter; int get page; int get pageSize; int get totalItems; int get totalPages; String get errorMessage;
 /// Create a copy of CsLogsState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -26,16 +26,16 @@ $CsLogsStateCopyWith<CsLogsState> get copyWith => _$CsLogsStateCopyWithImpl<CsLo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CsLogsState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.logs, logs)&&(identical(other.loginId, loginId) || other.loginId == loginId)&&(identical(other.targetId, targetId) || other.targetId == targetId)&&(identical(other.logType, logType) || other.logType == logType)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageSize, pageSize) || other.pageSize == pageSize)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CsLogsState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.logs, logs)&&const DeepCollectionEquality().equals(other.suggestions, suggestions)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageSize, pageSize) || other.pageSize == pageSize)&&(identical(other.totalItems, totalItems) || other.totalItems == totalItems)&&(identical(other.totalPages, totalPages) || other.totalPages == totalPages)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(logs),loginId,targetId,logType,page,pageSize,errorMessage);
+int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(logs),const DeepCollectionEquality().hash(suggestions),filter,page,pageSize,totalItems,totalPages,errorMessage);
 
 @override
 String toString() {
-  return 'CsLogsState(status: $status, logs: $logs, loginId: $loginId, targetId: $targetId, logType: $logType, page: $page, pageSize: $pageSize, errorMessage: $errorMessage)';
+  return 'CsLogsState(status: $status, logs: $logs, suggestions: $suggestions, filter: $filter, page: $page, pageSize: $pageSize, totalItems: $totalItems, totalPages: $totalPages, errorMessage: $errorMessage)';
 }
 
 
@@ -46,7 +46,7 @@ abstract mixin class $CsLogsStateCopyWith<$Res>  {
   factory $CsLogsStateCopyWith(CsLogsState value, $Res Function(CsLogsState) _then) = _$CsLogsStateCopyWithImpl;
 @useResult
 $Res call({
- CsLogsStatus status, List<CsLog> logs, String loginId, String targetId, int logType, int page, int pageSize, String errorMessage
+ CsLogsStatus status, List<CsLog> logs, List<CsLoginSuggestion> suggestions, CsLogFilter filter, int page, int pageSize, int totalItems, int totalPages, String errorMessage
 });
 
 
@@ -63,15 +63,16 @@ class _$CsLogsStateCopyWithImpl<$Res>
 
 /// Create a copy of CsLogsState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? logs = null,Object? loginId = null,Object? targetId = null,Object? logType = null,Object? page = null,Object? pageSize = null,Object? errorMessage = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? logs = null,Object? suggestions = null,Object? filter = null,Object? page = null,Object? pageSize = null,Object? totalItems = null,Object? totalPages = null,Object? errorMessage = null,}) {
   return _then(CsLogsState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as CsLogsStatus,logs: null == logs ? _self.logs : logs // ignore: cast_nullable_to_non_nullable
-as List<CsLog>,loginId: null == loginId ? _self.loginId : loginId // ignore: cast_nullable_to_non_nullable
-as String,targetId: null == targetId ? _self.targetId : targetId // ignore: cast_nullable_to_non_nullable
-as String,logType: null == logType ? _self.logType : logType // ignore: cast_nullable_to_non_nullable
-as int,page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
+as List<CsLog>,suggestions: null == suggestions ? _self.suggestions : suggestions // ignore: cast_nullable_to_non_nullable
+as List<CsLoginSuggestion>,filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
+as CsLogFilter,page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
 as int,pageSize: null == pageSize ? _self.pageSize : pageSize // ignore: cast_nullable_to_non_nullable
+as int,totalItems: null == totalItems ? _self.totalItems : totalItems // ignore: cast_nullable_to_non_nullable
+as int,totalPages: null == totalPages ? _self.totalPages : totalPages // ignore: cast_nullable_to_non_nullable
 as int,errorMessage: null == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
 as String,
   ));
@@ -158,10 +159,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( CsLogsStatus status,  List<CsLog> logs,  String loginId,  String targetId,  int logType,  int page,  int pageSize,  String errorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( CsLogsStatus status,  List<CsLog> logs,  List<CsLoginSuggestion> suggestions,  CsLogFilter filter,  int page,  int pageSize,  int totalItems,  int totalPages,  String errorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CsLogsState() when $default != null:
-return $default(_that.status,_that.logs,_that.loginId,_that.targetId,_that.logType,_that.page,_that.pageSize,_that.errorMessage);case _:
+return $default(_that.status,_that.logs,_that.suggestions,_that.filter,_that.page,_that.pageSize,_that.totalItems,_that.totalPages,_that.errorMessage);case _:
   return orElse();
 
 }
@@ -179,10 +180,10 @@ return $default(_that.status,_that.logs,_that.loginId,_that.targetId,_that.logTy
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( CsLogsStatus status,  List<CsLog> logs,  String loginId,  String targetId,  int logType,  int page,  int pageSize,  String errorMessage)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( CsLogsStatus status,  List<CsLog> logs,  List<CsLoginSuggestion> suggestions,  CsLogFilter filter,  int page,  int pageSize,  int totalItems,  int totalPages,  String errorMessage)  $default,) {final _that = this;
 switch (_that) {
 case _CsLogsState():
-return $default(_that.status,_that.logs,_that.loginId,_that.targetId,_that.logType,_that.page,_that.pageSize,_that.errorMessage);case _:
+return $default(_that.status,_that.logs,_that.suggestions,_that.filter,_that.page,_that.pageSize,_that.totalItems,_that.totalPages,_that.errorMessage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -199,10 +200,10 @@ return $default(_that.status,_that.logs,_that.loginId,_that.targetId,_that.logTy
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( CsLogsStatus status,  List<CsLog> logs,  String loginId,  String targetId,  int logType,  int page,  int pageSize,  String errorMessage)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( CsLogsStatus status,  List<CsLog> logs,  List<CsLoginSuggestion> suggestions,  CsLogFilter filter,  int page,  int pageSize,  int totalItems,  int totalPages,  String errorMessage)?  $default,) {final _that = this;
 switch (_that) {
 case _CsLogsState() when $default != null:
-return $default(_that.status,_that.logs,_that.loginId,_that.targetId,_that.logType,_that.page,_that.pageSize,_that.errorMessage);case _:
+return $default(_that.status,_that.logs,_that.suggestions,_that.filter,_that.page,_that.pageSize,_that.totalItems,_that.totalPages,_that.errorMessage);case _:
   return null;
 
 }
@@ -214,7 +215,7 @@ return $default(_that.status,_that.logs,_that.loginId,_that.targetId,_that.logTy
 
 
 class _CsLogsState extends CsLogsState {
-  const _CsLogsState({this.status = CsLogsStatus.initial,  List<CsLog> logs = const <CsLog>[], this.loginId = '', this.targetId = '', this.logType = -1, this.page = 1, this.pageSize = 30, this.errorMessage = ''}): _logs = logs,super._();
+  const _CsLogsState({this.status = CsLogsStatus.initial,  List<CsLog> logs = const <CsLog>[],  List<CsLoginSuggestion> suggestions = const <CsLoginSuggestion>[], this.filter = const CsLogFilter(), this.page = 1, this.pageSize = 30, this.totalItems = 0, this.totalPages = 0, this.errorMessage = ''}): _logs = logs,_suggestions = suggestions,super._();
   
 
 @override@JsonKey() final  CsLogsStatus status;
@@ -225,11 +226,18 @@ class _CsLogsState extends CsLogsState {
   return EqualUnmodifiableListView(_logs);
 }
 
-@override@JsonKey() final  String loginId;
-@override@JsonKey() final  String targetId;
-@override@JsonKey() final  int logType;
+ final  List<CsLoginSuggestion> _suggestions;
+@override@JsonKey() List<CsLoginSuggestion> get suggestions {
+  if (_suggestions is EqualUnmodifiableListView) return _suggestions;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_suggestions);
+}
+
+@override@JsonKey() final  CsLogFilter filter;
 @override@JsonKey() final  int page;
 @override@JsonKey() final  int pageSize;
+@override@JsonKey() final  int totalItems;
+@override@JsonKey() final  int totalPages;
 @override@JsonKey() final  String errorMessage;
 
 /// Create a copy of CsLogsState
@@ -242,16 +250,16 @@ _$CsLogsStateCopyWith<_CsLogsState> get copyWith => __$CsLogsStateCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CsLogsState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other._logs, _logs)&&(identical(other.loginId, loginId) || other.loginId == loginId)&&(identical(other.targetId, targetId) || other.targetId == targetId)&&(identical(other.logType, logType) || other.logType == logType)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageSize, pageSize) || other.pageSize == pageSize)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CsLogsState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other._logs, _logs)&&const DeepCollectionEquality().equals(other._suggestions, _suggestions)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageSize, pageSize) || other.pageSize == pageSize)&&(identical(other.totalItems, totalItems) || other.totalItems == totalItems)&&(identical(other.totalPages, totalPages) || other.totalPages == totalPages)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_logs),loginId,targetId,logType,page,pageSize,errorMessage);
+int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_logs),const DeepCollectionEquality().hash(_suggestions),filter,page,pageSize,totalItems,totalPages,errorMessage);
 
 @override
 String toString() {
-  return 'CsLogsState(status: $status, logs: $logs, loginId: $loginId, targetId: $targetId, logType: $logType, page: $page, pageSize: $pageSize, errorMessage: $errorMessage)';
+  return 'CsLogsState(status: $status, logs: $logs, suggestions: $suggestions, filter: $filter, page: $page, pageSize: $pageSize, totalItems: $totalItems, totalPages: $totalPages, errorMessage: $errorMessage)';
 }
 
 
@@ -262,7 +270,7 @@ abstract mixin class _$CsLogsStateCopyWith<$Res> implements $CsLogsStateCopyWith
   factory _$CsLogsStateCopyWith(_CsLogsState value, $Res Function(_CsLogsState) _then) = __$CsLogsStateCopyWithImpl;
 @override @useResult
 $Res call({
- CsLogsStatus status, List<CsLog> logs, String loginId, String targetId, int logType, int page, int pageSize, String errorMessage
+ CsLogsStatus status, List<CsLog> logs, List<CsLoginSuggestion> suggestions, CsLogFilter filter, int page, int pageSize, int totalItems, int totalPages, String errorMessage
 });
 
 
@@ -279,15 +287,16 @@ class __$CsLogsStateCopyWithImpl<$Res>
 
 /// Create a copy of CsLogsState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? logs = null,Object? loginId = null,Object? targetId = null,Object? logType = null,Object? page = null,Object? pageSize = null,Object? errorMessage = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? logs = null,Object? suggestions = null,Object? filter = null,Object? page = null,Object? pageSize = null,Object? totalItems = null,Object? totalPages = null,Object? errorMessage = null,}) {
   return _then(_CsLogsState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as CsLogsStatus,logs: null == logs ? _self._logs : logs // ignore: cast_nullable_to_non_nullable
-as List<CsLog>,loginId: null == loginId ? _self.loginId : loginId // ignore: cast_nullable_to_non_nullable
-as String,targetId: null == targetId ? _self.targetId : targetId // ignore: cast_nullable_to_non_nullable
-as String,logType: null == logType ? _self.logType : logType // ignore: cast_nullable_to_non_nullable
-as int,page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
+as List<CsLog>,suggestions: null == suggestions ? _self._suggestions : suggestions // ignore: cast_nullable_to_non_nullable
+as List<CsLoginSuggestion>,filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
+as CsLogFilter,page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
 as int,pageSize: null == pageSize ? _self.pageSize : pageSize // ignore: cast_nullable_to_non_nullable
+as int,totalItems: null == totalItems ? _self.totalItems : totalItems // ignore: cast_nullable_to_non_nullable
+as int,totalPages: null == totalPages ? _self.totalPages : totalPages // ignore: cast_nullable_to_non_nullable
 as int,errorMessage: null == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
 as String,
   ));

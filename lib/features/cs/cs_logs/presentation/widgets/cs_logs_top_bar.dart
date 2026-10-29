@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/theme/src/app_colors.dart';
-import '../../../../../core/theme/theme.dart';  
+import '../../../../../core/theme/theme.dart';
+import '../../../../../shared/widgets/app_suggestion_field.dart';
+import '../../domain/entities/cs_log_query.dart';
+import '../../domain/entities/cs_log_type.dart';
+import '../../domain/entities/cs_login_suggestion.dart';
 import '../bloc/cs_logs_bloc.dart';
 import '../bloc/cs_logs_event.dart';
 
@@ -13,36 +17,27 @@ class CsLogsTopBar extends StatefulWidget {
 }
 
 class _CsLogsTopBarState extends State<CsLogsTopBar> {
-  final TextEditingController _loginIdController = TextEditingController();
   final TextEditingController _targetIdController = TextEditingController();
-  String _selectedOption = 'Show All';
+  String _csLoginId = '';
+  int _logType = CsLogType.showAll;
 
-  final List<String> _logTypeOptions = [
-    'Show All',
-    'CS Login Failed',
-    'CS Succeeded Login',
-    'CS Logout',
-    'Create New CS Id',
-    'Edit CS Id',
-    'Delete CS Id',
-    'Create New Online Id',
-    'Edit Online Id',
-    'Delete Online Id',
-    'Approve Online Id',
-    'Reject Online Id',
-    'Reset PIN',
-    'Reset Password',
-    'Reset PIN and Password',
-    'Sent Opening Account Approval Email',
-    'Link Account',
-    'Approve Link Account',
-    'Send Online User Disclaimer',
-    'Send Email Customer Ratio',
-    'Approve Unlink Account',
-    'Unlink Account',
-    'Send Email Opening Account',
-    'Send Email Forget PIN and Password',
-  ];
+  @override
+  void dispose() {
+    _targetIdController.dispose();
+    super.dispose();
+  }
+
+  void _search() {
+    context.read<CsLogsBloc>().add(
+      SearchCsLogs(
+        CsLogFilter(
+          csLoginId: _csLoginId.trim(),
+          targetId: _targetIdController.text.trim(),
+          logType: _logType,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,59 +53,69 @@ class _CsLogsTopBarState extends State<CsLogsTopBar> {
       context,
     ).extension<ThemeColors>()?.unselectedLabel;
 
+    BoxDecoration fieldBox() => BoxDecoration(
+      color: containerColor,
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: separatorColor),
+    );
+
+    InputDecoration fieldDecoration(String hint, {Widget? suffixIcon}) =>
+        InputDecoration(
+          hintText: hint,
+          hintStyle: TextStyle(color: hintColor),
+          suffixIcon: suffixIcon,
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(
+            vertical: 12,
+            horizontal: 16,
+          ),
+        );
+
     return Row(
-      children: [ 
+      children: [
         Expanded(
           flex: 2,
-          child: Container(
-            height: 45,
-            decoration: BoxDecoration(
-              color: containerColor,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: separatorColor),
-            ),
-            child: TextField(
-              controller: _loginIdController,
-              style: TextStyle(color: textColor, fontSize: 14),
-              decoration: InputDecoration(
-                hintText: 'CS Login ID',
-                hintStyle: TextStyle(color: hintColor),
-                suffixIcon: Icon(Icons.search, color: hintColor, size: 20),
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(
-                  vertical: 12,
-                  horizontal: 16,
+          child: LayoutBuilder(
+            builder: (context, constraints) => Container(
+              height: 45,
+              decoration: fieldBox(),
+              child: AppSuggestionField<CsLoginSuggestion>(
+                optionsMaxWidth: constraints.maxWidth,
+                options: (query) => context
+                    .read<CsLogsBloc>()
+                    .state
+                    .suggestions
+                    .where((item) => item.matches(query))
+                    .take(50),
+                optionLabel: (option) => option.label,
+                selectedText: (option) => option.loginId,
+                onSelected: (option) => _csLoginId = option.loginId,
+                onChanged: (value) => _csLoginId = value,
+                onSubmitted: (value) {
+                  _csLoginId = value;
+                  _search();
+                },
+                decoration: fieldDecoration(
+                  'CS Login ID',
+                  suffixIcon: Icon(Icons.search, color: hintColor, size: 20),
                 ),
               ),
             ),
           ),
         ),
-        const SizedBox(width: 16), 
+        const SizedBox(width: 16),
         Expanded(
           flex: 2,
           child: Container(
             height: 45,
-            decoration: BoxDecoration(
-              color: containerColor,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: separatorColor),
-            ),
+            decoration: fieldBox(),
             child: TextField(
               controller: _targetIdController,
               style: TextStyle(color: textColor, fontSize: 14),
-              decoration: InputDecoration(
-                hintText: 'Target ID',
-                hintStyle: TextStyle(color: hintColor),
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(
-                  vertical: 12,
-                  horizontal: 16,
-                ),
-              ),
+              onSubmitted: (_) => _search(),
+              decoration: fieldDecoration('Target ID'),
             ),
           ),
         ),
@@ -120,49 +125,40 @@ class _CsLogsTopBarState extends State<CsLogsTopBar> {
           child: Container(
             height: 45,
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: BoxDecoration(
-              color: containerColor,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: separatorColor),
-            ),
+            decoration: fieldBox(),
             child: DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                value: _selectedOption,
+              child: DropdownButton<int>(
+                value: _logType,
                 isExpanded: true,
                 menuMaxHeight: 400,
                 dropdownColor: containerColor,
                 icon: Icon(Icons.arrow_drop_down, color: textColor),
                 style: TextStyle(color: textColor, fontSize: 14),
-                items: _logTypeOptions.map((String value) {
-                  return DropdownMenuItem<String>(
-                    value: value,
-                    child: Text(value, overflow: TextOverflow.ellipsis),
-                  );
-                }).toList(),
-                onChanged: (newValue) {
-                  setState(() => _selectedOption = newValue!);
-                },
+                items: [
+                  const DropdownMenuItem<int>(
+                    value: CsLogType.showAll,
+                    child: Text('Show All'),
+                  ),
+                  for (var type = 0; type < CsLogType.names.length; type++)
+                    DropdownMenuItem<int>(
+                      value: type,
+                      child: Text(
+                        CsLogType.names[type],
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                ],
+                onChanged: (value) =>
+                    setState(() => _logType = value ?? CsLogType.showAll),
               ),
             ),
           ),
         ),
         const SizedBox(width: 16),
         ElevatedButton(
-          onPressed: () {
-            int selectedIndex = _logTypeOptions.indexOf(_selectedOption);
-            int apiLogType = selectedIndex - 1;
-            context.read<CsLogsBloc>().add(
-              FetchCsLogsEvent(
-                loginId: _loginIdController.text,
-                targetId: _targetIdController.text,
-                logType: apiLogType,
-                page: 1,
-                pageSize: context.read<CsLogsBloc>().state.pageSize,
-              ),
-            );
-          },
+          onPressed: _search,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primaryColor, 
+            backgroundColor: AppColors.primaryColor,
             padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
@@ -170,10 +166,7 @@ class _CsLogsTopBarState extends State<CsLogsTopBar> {
           ),
           child: const Text(
             "Search",
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              color: Colors.white,  
-            ),
+            style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
           ),
         ),
       ],

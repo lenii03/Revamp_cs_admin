@@ -13,7 +13,9 @@ class ShowCsLogsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => locator<CsLogsBloc>()..add(const FetchCsLogsEvent()),
+      create: (context) => locator<CsLogsBloc>()
+        ..add(const FetchCsLogsEvent())
+        ..add(const LoadCsLoginSuggestions()),
       child: const Padding(
         padding: EdgeInsets.all(32.0),
         child: Column(

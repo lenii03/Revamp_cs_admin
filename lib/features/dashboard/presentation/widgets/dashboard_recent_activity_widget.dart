@@ -154,7 +154,7 @@ class DashboardRecentActivityWidget extends StatelessWidget {
                             ),
                           ),
                           subtitle: Text(
-                            logData.descriptions,
+                            logData.description,
                             style: TextStyle(color: subTextColor),
                           ),
                           trailing: Tooltip(

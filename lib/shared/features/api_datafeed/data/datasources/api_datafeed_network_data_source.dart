@@ -539,16 +539,14 @@ class ApiDatafeedNetworkDataSourceMockImpl
         onlineLoginId: 'R1534',
         logTime: '16-03-2026 13:57:16',
         approvalId: '10500',
-        logType: '6',
-        descriptions: 'Create New Online Id',
+        logType: 6,
       ),
       CsLogModel(
         csLoginId: 'dimas2',
         onlineLoginId: 'R1534',
         logTime: '16-03-2026 13:57:16',
         approvalId: '10500',
-        logType: '16',
-        descriptions: 'Approve Link Account',
+        logType: 16,
       ),
     ];
   }

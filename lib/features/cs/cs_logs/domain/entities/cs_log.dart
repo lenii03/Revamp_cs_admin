@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import 'cs_log_type.dart';
+
 class CsLog extends Equatable {
   const CsLog({
     required this.csLoginId,
@@ -7,15 +9,15 @@ class CsLog extends Equatable {
     required this.logTime,
     required this.approvalId,
     required this.logType,
-    required this.descriptions,
   });
 
   final String csLoginId;
   final String onlineLoginId;
   final String logTime;
   final String approvalId;
-  final String logType;
-  final String descriptions;
+  final int logType;
+
+  String get description => CsLogType.description(logType);
 
   @override
   List<Object> get props => [
@@ -24,6 +26,5 @@ class CsLog extends Equatable {
     logTime,
     approvalId,
     logType,
-    descriptions,
   ];
 }

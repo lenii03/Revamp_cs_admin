@@ -56,11 +56,13 @@ extension CsLogsEventPatterns on CsLogsEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( FetchCsLogsEvent value)?  fetchCsLogs,TResult Function( ChangeCsLogsPage value)?  changeCsLogsPage,TResult Function( ChangeCsLogsPageSize value)?  changeCsLogsPageSize,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( FetchCsLogsEvent value)?  fetchCsLogs,TResult Function( SearchCsLogs value)?  searchCsLogs,TResult Function( LoadCsLoginSuggestions value)?  loadCsLoginSuggestions,TResult Function( ChangeCsLogsPage value)?  changeCsLogsPage,TResult Function( ChangeCsLogsPageSize value)?  changeCsLogsPageSize,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case FetchCsLogsEvent() when fetchCsLogs != null:
-return fetchCsLogs(_that);case ChangeCsLogsPage() when changeCsLogsPage != null:
+return fetchCsLogs(_that);case SearchCsLogs() when searchCsLogs != null:
+return searchCsLogs(_that);case LoadCsLoginSuggestions() when loadCsLoginSuggestions != null:
+return loadCsLoginSuggestions(_that);case ChangeCsLogsPage() when changeCsLogsPage != null:
 return changeCsLogsPage(_that);case ChangeCsLogsPageSize() when changeCsLogsPageSize != null:
 return changeCsLogsPageSize(_that);case _:
   return orElse();
@@ -80,11 +82,13 @@ return changeCsLogsPageSize(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( FetchCsLogsEvent value)  fetchCsLogs,required TResult Function( ChangeCsLogsPage value)  changeCsLogsPage,required TResult Function( ChangeCsLogsPageSize value)  changeCsLogsPageSize,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( FetchCsLogsEvent value)  fetchCsLogs,required TResult Function( SearchCsLogs value)  searchCsLogs,required TResult Function( LoadCsLoginSuggestions value)  loadCsLoginSuggestions,required TResult Function( ChangeCsLogsPage value)  changeCsLogsPage,required TResult Function( ChangeCsLogsPageSize value)  changeCsLogsPageSize,}){
 final _that = this;
 switch (_that) {
 case FetchCsLogsEvent():
-return fetchCsLogs(_that);case ChangeCsLogsPage():
+return fetchCsLogs(_that);case SearchCsLogs():
+return searchCsLogs(_that);case LoadCsLoginSuggestions():
+return loadCsLoginSuggestions(_that);case ChangeCsLogsPage():
 return changeCsLogsPage(_that);case ChangeCsLogsPageSize():
 return changeCsLogsPageSize(_that);case _:
   throw StateError('Unexpected subclass');
@@ -103,11 +107,13 @@ return changeCsLogsPageSize(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( FetchCsLogsEvent value)?  fetchCsLogs,TResult? Function( ChangeCsLogsPage value)?  changeCsLogsPage,TResult? Function( ChangeCsLogsPageSize value)?  changeCsLogsPageSize,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( FetchCsLogsEvent value)?  fetchCsLogs,TResult? Function( SearchCsLogs value)?  searchCsLogs,TResult? Function( LoadCsLoginSuggestions value)?  loadCsLoginSuggestions,TResult? Function( ChangeCsLogsPage value)?  changeCsLogsPage,TResult? Function( ChangeCsLogsPageSize value)?  changeCsLogsPageSize,}){
 final _that = this;
 switch (_that) {
 case FetchCsLogsEvent() when fetchCsLogs != null:
-return fetchCsLogs(_that);case ChangeCsLogsPage() when changeCsLogsPage != null:
+return fetchCsLogs(_that);case SearchCsLogs() when searchCsLogs != null:
+return searchCsLogs(_that);case LoadCsLoginSuggestions() when loadCsLoginSuggestions != null:
+return loadCsLoginSuggestions(_that);case ChangeCsLogsPage() when changeCsLogsPage != null:
 return changeCsLogsPage(_that);case ChangeCsLogsPageSize() when changeCsLogsPageSize != null:
 return changeCsLogsPageSize(_that);case _:
   return null;
@@ -126,10 +132,12 @@ return changeCsLogsPageSize(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String? loginId,  String? targetId,  int? logType,  int page,  int pageSize)?  fetchCsLogs,TResult Function( int page)?  changeCsLogsPage,TResult Function( int pageSize)?  changeCsLogsPageSize,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int? page,  int? pageSize)?  fetchCsLogs,TResult Function( CsLogFilter filter)?  searchCsLogs,TResult Function()?  loadCsLoginSuggestions,TResult Function( int page)?  changeCsLogsPage,TResult Function( int pageSize)?  changeCsLogsPageSize,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case FetchCsLogsEvent() when fetchCsLogs != null:
-return fetchCsLogs(_that.loginId,_that.targetId,_that.logType,_that.page,_that.pageSize);case ChangeCsLogsPage() when changeCsLogsPage != null:
+return fetchCsLogs(_that.page,_that.pageSize);case SearchCsLogs() when searchCsLogs != null:
+return searchCsLogs(_that.filter);case LoadCsLoginSuggestions() when loadCsLoginSuggestions != null:
+return loadCsLoginSuggestions();case ChangeCsLogsPage() when changeCsLogsPage != null:
 return changeCsLogsPage(_that.page);case ChangeCsLogsPageSize() when changeCsLogsPageSize != null:
 return changeCsLogsPageSize(_that.pageSize);case _:
   return orElse();
@@ -149,10 +157,12 @@ return changeCsLogsPageSize(_that.pageSize);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String? loginId,  String? targetId,  int? logType,  int page,  int pageSize)  fetchCsLogs,required TResult Function( int page)  changeCsLogsPage,required TResult Function( int pageSize)  changeCsLogsPageSize,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int? page,  int? pageSize)  fetchCsLogs,required TResult Function( CsLogFilter filter)  searchCsLogs,required TResult Function()  loadCsLoginSuggestions,required TResult Function( int page)  changeCsLogsPage,required TResult Function( int pageSize)  changeCsLogsPageSize,}) {final _that = this;
 switch (_that) {
 case FetchCsLogsEvent():
-return fetchCsLogs(_that.loginId,_that.targetId,_that.logType,_that.page,_that.pageSize);case ChangeCsLogsPage():
+return fetchCsLogs(_that.page,_that.pageSize);case SearchCsLogs():
+return searchCsLogs(_that.filter);case LoadCsLoginSuggestions():
+return loadCsLoginSuggestions();case ChangeCsLogsPage():
 return changeCsLogsPage(_that.page);case ChangeCsLogsPageSize():
 return changeCsLogsPageSize(_that.pageSize);case _:
   throw StateError('Unexpected subclass');
@@ -171,10 +181,12 @@ return changeCsLogsPageSize(_that.pageSize);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String? loginId,  String? targetId,  int? logType,  int page,  int pageSize)?  fetchCsLogs,TResult? Function( int page)?  changeCsLogsPage,TResult? Function( int pageSize)?  changeCsLogsPageSize,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int? page,  int? pageSize)?  fetchCsLogs,TResult? Function( CsLogFilter filter)?  searchCsLogs,TResult? Function()?  loadCsLoginSuggestions,TResult? Function( int page)?  changeCsLogsPage,TResult? Function( int pageSize)?  changeCsLogsPageSize,}) {final _that = this;
 switch (_that) {
 case FetchCsLogsEvent() when fetchCsLogs != null:
-return fetchCsLogs(_that.loginId,_that.targetId,_that.logType,_that.page,_that.pageSize);case ChangeCsLogsPage() when changeCsLogsPage != null:
+return fetchCsLogs(_that.page,_that.pageSize);case SearchCsLogs() when searchCsLogs != null:
+return searchCsLogs(_that.filter);case LoadCsLoginSuggestions() when loadCsLoginSuggestions != null:
+return loadCsLoginSuggestions();case ChangeCsLogsPage() when changeCsLogsPage != null:
 return changeCsLogsPage(_that.page);case ChangeCsLogsPageSize() when changeCsLogsPageSize != null:
 return changeCsLogsPageSize(_that.pageSize);case _:
   return null;
@@ -188,14 +200,11 @@ return changeCsLogsPageSize(_that.pageSize);case _:
 
 
 class FetchCsLogsEvent implements CsLogsEvent {
-  const FetchCsLogsEvent({this.loginId, this.targetId, this.logType, this.page = 1, this.pageSize = 30});
+  const FetchCsLogsEvent({this.page, this.pageSize});
   
 
- final  String? loginId;
- final  String? targetId;
- final  int? logType;
-@JsonKey() final  int page;
-@JsonKey() final  int pageSize;
+ final  int? page;
+ final  int? pageSize;
 
 /// Create a copy of CsLogsEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -207,16 +216,16 @@ $FetchCsLogsEventCopyWith<FetchCsLogsEvent> get copyWith => _$FetchCsLogsEventCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FetchCsLogsEvent&&(identical(other.loginId, loginId) || other.loginId == loginId)&&(identical(other.targetId, targetId) || other.targetId == targetId)&&(identical(other.logType, logType) || other.logType == logType)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageSize, pageSize) || other.pageSize == pageSize));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FetchCsLogsEvent&&(identical(other.page, page) || other.page == page)&&(identical(other.pageSize, pageSize) || other.pageSize == pageSize));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,loginId,targetId,logType,page,pageSize);
+int get hashCode => Object.hash(runtimeType,page,pageSize);
 
 @override
 String toString() {
-  return 'CsLogsEvent.fetchCsLogs(loginId: $loginId, targetId: $targetId, logType: $logType, page: $page, pageSize: $pageSize)';
+  return 'CsLogsEvent.fetchCsLogs(page: $page, pageSize: $pageSize)';
 }
 
 
@@ -227,7 +236,7 @@ abstract mixin class $FetchCsLogsEventCopyWith<$Res> implements $CsLogsEventCopy
   factory $FetchCsLogsEventCopyWith(FetchCsLogsEvent value, $Res Function(FetchCsLogsEvent) _then) = _$FetchCsLogsEventCopyWithImpl;
 @useResult
 $Res call({
- String? loginId, String? targetId, int? logType, int page, int pageSize
+ int? page, int? pageSize
 });
 
 
@@ -244,19 +253,114 @@ class _$FetchCsLogsEventCopyWithImpl<$Res>
 
 /// Create a copy of CsLogsEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? loginId = freezed,Object? targetId = freezed,Object? logType = freezed,Object? page = null,Object? pageSize = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? page = freezed,Object? pageSize = freezed,}) {
   return _then(FetchCsLogsEvent(
-loginId: freezed == loginId ? _self.loginId : loginId // ignore: cast_nullable_to_non_nullable
-as String?,targetId: freezed == targetId ? _self.targetId : targetId // ignore: cast_nullable_to_non_nullable
-as String?,logType: freezed == logType ? _self.logType : logType // ignore: cast_nullable_to_non_nullable
-as int?,page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
-as int,pageSize: null == pageSize ? _self.pageSize : pageSize // ignore: cast_nullable_to_non_nullable
-as int,
+page: freezed == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
+as int?,pageSize: freezed == pageSize ? _self.pageSize : pageSize // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 
 
 }
+
+/// @nodoc
+
+
+class SearchCsLogs implements CsLogsEvent {
+  const SearchCsLogs(this.filter);
+  
+
+ final  CsLogFilter filter;
+
+/// Create a copy of CsLogsEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SearchCsLogsCopyWith<SearchCsLogs> get copyWith => _$SearchCsLogsCopyWithImpl<SearchCsLogs>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SearchCsLogs&&(identical(other.filter, filter) || other.filter == filter));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,filter);
+
+@override
+String toString() {
+  return 'CsLogsEvent.searchCsLogs(filter: $filter)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SearchCsLogsCopyWith<$Res> implements $CsLogsEventCopyWith<$Res> {
+  factory $SearchCsLogsCopyWith(SearchCsLogs value, $Res Function(SearchCsLogs) _then) = _$SearchCsLogsCopyWithImpl;
+@useResult
+$Res call({
+ CsLogFilter filter
+});
+
+
+
+
+}
+/// @nodoc
+class _$SearchCsLogsCopyWithImpl<$Res>
+    implements $SearchCsLogsCopyWith<$Res> {
+  _$SearchCsLogsCopyWithImpl(this._self, this._then);
+
+  final SearchCsLogs _self;
+  final $Res Function(SearchCsLogs) _then;
+
+/// Create a copy of CsLogsEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? filter = null,}) {
+  return _then(SearchCsLogs(
+null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
+as CsLogFilter,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class LoadCsLoginSuggestions implements CsLogsEvent {
+  const LoadCsLoginSuggestions();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoadCsLoginSuggestions);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'CsLogsEvent.loadCsLoginSuggestions()';
+}
+
+
+}
+
+
+
 
 /// @nodoc
 

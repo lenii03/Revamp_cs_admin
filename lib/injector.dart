@@ -167,8 +167,14 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(
     () => GetCsLogsUseCase(locator<CsLogsRepository>()),
   );
+  locator.registerLazySingleton(
+    () => GetCsLoginSuggestionsUseCase(locator<CsLogsRepository>()),
+  );
   locator.registerFactory<CsLogsBloc>(
-    () => CsLogsBloc(getLogs: locator<GetCsLogsUseCase>()),
+    () => CsLogsBloc(
+      getLogs: locator<GetCsLogsUseCase>(),
+      getSuggestions: locator<GetCsLoginSuggestionsUseCase>(),
+    ),
   );
 
   locator.registerLazySingleton<OnlineIdRepository>(
