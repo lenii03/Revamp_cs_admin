@@ -15,30 +15,73 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$OnlineIdState {
 
-
+ OnlineIdStatus get status; List<OnlineUser> get users; List<OnlineUserSuggestion> get suggestions; String get query; int get page; int get pageSize; int get totalItems; int get totalPages; OnlineUser? get selectedUser; String get errorMessage;/// Set when an add/edit/delete/reset request fails; the list stays.
+ String get actionError; int get actionErrorId;
+/// Create a copy of OnlineIdState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$OnlineIdStateCopyWith<OnlineIdState> get copyWith => _$OnlineIdStateCopyWithImpl<OnlineIdState>(this as OnlineIdState, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnlineIdState);
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnlineIdState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.users, users)&&const DeepCollectionEquality().equals(other.suggestions, suggestions)&&(identical(other.query, query) || other.query == query)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageSize, pageSize) || other.pageSize == pageSize)&&(identical(other.totalItems, totalItems) || other.totalItems == totalItems)&&(identical(other.totalPages, totalPages) || other.totalPages == totalPages)&&(identical(other.selectedUser, selectedUser) || other.selectedUser == selectedUser)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.actionError, actionError) || other.actionError == actionError)&&(identical(other.actionErrorId, actionErrorId) || other.actionErrorId == actionErrorId));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(users),const DeepCollectionEquality().hash(suggestions),query,page,pageSize,totalItems,totalPages,selectedUser,errorMessage,actionError,actionErrorId);
 
 @override
 String toString() {
-  return 'OnlineIdState()';
+  return 'OnlineIdState(status: $status, users: $users, suggestions: $suggestions, query: $query, page: $page, pageSize: $pageSize, totalItems: $totalItems, totalPages: $totalPages, selectedUser: $selectedUser, errorMessage: $errorMessage, actionError: $actionError, actionErrorId: $actionErrorId)';
 }
 
 
 }
 
 /// @nodoc
-class $OnlineIdStateCopyWith<$Res>  {
-$OnlineIdStateCopyWith(OnlineIdState _, $Res Function(OnlineIdState) __);
+abstract mixin class $OnlineIdStateCopyWith<$Res>  {
+  factory $OnlineIdStateCopyWith(OnlineIdState value, $Res Function(OnlineIdState) _then) = _$OnlineIdStateCopyWithImpl;
+@useResult
+$Res call({
+ OnlineIdStatus status, List<OnlineUser> users, List<OnlineUserSuggestion> suggestions, String query, int page, int pageSize, int totalItems, int totalPages, OnlineUser? selectedUser, String errorMessage, String actionError, int actionErrorId
+});
+
+
+
+
+}
+/// @nodoc
+class _$OnlineIdStateCopyWithImpl<$Res>
+    implements $OnlineIdStateCopyWith<$Res> {
+  _$OnlineIdStateCopyWithImpl(this._self, this._then);
+
+  final OnlineIdState _self;
+  final $Res Function(OnlineIdState) _then;
+
+/// Create a copy of OnlineIdState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? users = null,Object? suggestions = null,Object? query = null,Object? page = null,Object? pageSize = null,Object? totalItems = null,Object? totalPages = null,Object? selectedUser = freezed,Object? errorMessage = null,Object? actionError = null,Object? actionErrorId = null,}) {
+  return _then(OnlineIdState(
+status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as OnlineIdStatus,users: null == users ? _self.users : users // ignore: cast_nullable_to_non_nullable
+as List<OnlineUser>,suggestions: null == suggestions ? _self.suggestions : suggestions // ignore: cast_nullable_to_non_nullable
+as List<OnlineUserSuggestion>,query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
+as String,page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
+as int,pageSize: null == pageSize ? _self.pageSize : pageSize // ignore: cast_nullable_to_non_nullable
+as int,totalItems: null == totalItems ? _self.totalItems : totalItems // ignore: cast_nullable_to_non_nullable
+as int,totalPages: null == totalPages ? _self.totalPages : totalPages // ignore: cast_nullable_to_non_nullable
+as int,selectedUser: freezed == selectedUser ? _self.selectedUser : selectedUser // ignore: cast_nullable_to_non_nullable
+as OnlineUser?,errorMessage: null == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
+as String,actionError: null == actionError ? _self.actionError : actionError // ignore: cast_nullable_to_non_nullable
+as String,actionErrorId: null == actionErrorId ? _self.actionErrorId : actionErrorId // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
 }
 
 
@@ -56,14 +99,11 @@ extension OnlineIdStatePatterns on OnlineIdState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _Initial value)?  initial,TResult Function( _Loading value)?  loading,TResult Function( _Loaded value)?  loaded,TResult Function( _Error value)?  error,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _OnlineIdState value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _Initial() when initial != null:
-return initial(_that);case _Loading() when loading != null:
-return loading(_that);case _Loaded() when loaded != null:
-return loaded(_that);case _Error() when error != null:
-return error(_that);case _:
+case _OnlineIdState() when $default != null:
+return $default(_that);case _:
   return orElse();
 
 }
@@ -81,14 +121,11 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _Initial value)  initial,required TResult Function( _Loading value)  loading,required TResult Function( _Loaded value)  loaded,required TResult Function( _Error value)  error,}){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _OnlineIdState value)  $default,){
 final _that = this;
 switch (_that) {
-case _Initial():
-return initial(_that);case _Loading():
-return loading(_that);case _Loaded():
-return loaded(_that);case _Error():
-return error(_that);case _:
+case _OnlineIdState():
+return $default(_that);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -105,14 +142,11 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _Initial value)?  initial,TResult? Function( _Loading value)?  loading,TResult? Function( _Loaded value)?  loaded,TResult? Function( _Error value)?  error,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _OnlineIdState value)?  $default,){
 final _that = this;
 switch (_that) {
-case _Initial() when initial != null:
-return initial(_that);case _Loading() when loading != null:
-return loading(_that);case _Loaded() when loaded != null:
-return loaded(_that);case _Error() when error != null:
-return error(_that);case _:
+case _OnlineIdState() when $default != null:
+return $default(_that);case _:
   return null;
 
 }
@@ -129,13 +163,10 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( List<OnlineIdModel> data,  OnlineIdModel? selectedUser,  bool isLoadingMore,  bool hasReachedEnd)?  loaded,TResult Function( String message)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( OnlineIdStatus status,  List<OnlineUser> users,  List<OnlineUserSuggestion> suggestions,  String query,  int page,  int pageSize,  int totalItems,  int totalPages,  OnlineUser? selectedUser,  String errorMessage,  String actionError,  int actionErrorId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _Initial() when initial != null:
-return initial();case _Loading() when loading != null:
-return loading();case _Loaded() when loaded != null:
-return loaded(_that.data,_that.selectedUser,_that.isLoadingMore,_that.hasReachedEnd);case _Error() when error != null:
-return error(_that.message);case _:
+case _OnlineIdState() when $default != null:
+return $default(_that.status,_that.users,_that.suggestions,_that.query,_that.page,_that.pageSize,_that.totalItems,_that.totalPages,_that.selectedUser,_that.errorMessage,_that.actionError,_that.actionErrorId);case _:
   return orElse();
 
 }
@@ -153,13 +184,10 @@ return error(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( List<OnlineIdModel> data,  OnlineIdModel? selectedUser,  bool isLoadingMore,  bool hasReachedEnd)  loaded,required TResult Function( String message)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( OnlineIdStatus status,  List<OnlineUser> users,  List<OnlineUserSuggestion> suggestions,  String query,  int page,  int pageSize,  int totalItems,  int totalPages,  OnlineUser? selectedUser,  String errorMessage,  String actionError,  int actionErrorId)  $default,) {final _that = this;
 switch (_that) {
-case _Initial():
-return initial();case _Loading():
-return loading();case _Loaded():
-return loaded(_that.data,_that.selectedUser,_that.isLoadingMore,_that.hasReachedEnd);case _Error():
-return error(_that.message);case _:
+case _OnlineIdState():
+return $default(_that.status,_that.users,_that.suggestions,_that.query,_that.page,_that.pageSize,_that.totalItems,_that.totalPages,_that.selectedUser,_that.errorMessage,_that.actionError,_that.actionErrorId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -176,13 +204,10 @@ return error(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( List<OnlineIdModel> data,  OnlineIdModel? selectedUser,  bool isLoadingMore,  bool hasReachedEnd)?  loaded,TResult? Function( String message)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( OnlineIdStatus status,  List<OnlineUser> users,  List<OnlineUserSuggestion> suggestions,  String query,  int page,  int pageSize,  int totalItems,  int totalPages,  OnlineUser? selectedUser,  String errorMessage,  String actionError,  int actionErrorId)?  $default,) {final _that = this;
 switch (_that) {
-case _Initial() when initial != null:
-return initial();case _Loading() when loading != null:
-return loading();case _Loaded() when loaded != null:
-return loaded(_that.data,_that.selectedUser,_that.isLoadingMore,_that.hasReachedEnd);case _Error() when error != null:
-return error(_that.message);case _:
+case _OnlineIdState() when $default != null:
+return $default(_that.status,_that.users,_that.suggestions,_that.query,_that.page,_that.pageSize,_that.totalItems,_that.totalPages,_that.selectedUser,_that.errorMessage,_that.actionError,_that.actionErrorId);case _:
   return null;
 
 }
@@ -193,116 +218,67 @@ return error(_that.message);case _:
 /// @nodoc
 
 
-class _Initial implements OnlineIdState {
-  const _Initial();
+class _OnlineIdState extends OnlineIdState {
+  const _OnlineIdState({this.status = OnlineIdStatus.initial,  List<OnlineUser> users = const <OnlineUser>[],  List<OnlineUserSuggestion> suggestions = const <OnlineUserSuggestion>[], this.query = '', this.page = 1, this.pageSize = 30, this.totalItems = 0, this.totalPages = 0, this.selectedUser, this.errorMessage = '', this.actionError = '', this.actionErrorId = 0}): _users = users,_suggestions = suggestions,super._();
   
 
-
-
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Initial);
-}
-
-
-@override
-int get hashCode => runtimeType.hashCode;
-
-@override
-String toString() {
-  return 'OnlineIdState.initial()';
-}
-
-
-}
-
-
-
-
-/// @nodoc
-
-
-class _Loading implements OnlineIdState {
-  const _Loading();
-  
-
-
-
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Loading);
-}
-
-
-@override
-int get hashCode => runtimeType.hashCode;
-
-@override
-String toString() {
-  return 'OnlineIdState.loading()';
-}
-
-
-}
-
-
-
-
-/// @nodoc
-
-
-class _Loaded implements OnlineIdState {
-  const _Loaded({required  List<OnlineIdModel> data, this.selectedUser, this.isLoadingMore = false, this.hasReachedEnd = false}): _data = data;
-  
-
- final  List<OnlineIdModel> _data;
- List<OnlineIdModel> get data {
-  if (_data is EqualUnmodifiableListView) return _data;
+@override@JsonKey() final  OnlineIdStatus status;
+ final  List<OnlineUser> _users;
+@override@JsonKey() List<OnlineUser> get users {
+  if (_users is EqualUnmodifiableListView) return _users;
   // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_data);
+  return EqualUnmodifiableListView(_users);
 }
 
- final  OnlineIdModel? selectedUser;
-@JsonKey() final  bool isLoadingMore;
-@JsonKey() final  bool hasReachedEnd;
+ final  List<OnlineUserSuggestion> _suggestions;
+@override@JsonKey() List<OnlineUserSuggestion> get suggestions {
+  if (_suggestions is EqualUnmodifiableListView) return _suggestions;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_suggestions);
+}
+
+@override@JsonKey() final  String query;
+@override@JsonKey() final  int page;
+@override@JsonKey() final  int pageSize;
+@override@JsonKey() final  int totalItems;
+@override@JsonKey() final  int totalPages;
+@override final  OnlineUser? selectedUser;
+@override@JsonKey() final  String errorMessage;
+/// Set when an add/edit/delete/reset request fails; the list stays.
+@override@JsonKey() final  String actionError;
+@override@JsonKey() final  int actionErrorId;
 
 /// Create a copy of OnlineIdState
 /// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
+@override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$LoadedCopyWith<_Loaded> get copyWith => __$LoadedCopyWithImpl<_Loaded>(this, _$identity);
+_$OnlineIdStateCopyWith<_OnlineIdState> get copyWith => __$OnlineIdStateCopyWithImpl<_OnlineIdState>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Loaded&&const DeepCollectionEquality().equals(other._data, _data)&&(identical(other.selectedUser, selectedUser) || other.selectedUser == selectedUser)&&(identical(other.isLoadingMore, isLoadingMore) || other.isLoadingMore == isLoadingMore)&&(identical(other.hasReachedEnd, hasReachedEnd) || other.hasReachedEnd == hasReachedEnd));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _OnlineIdState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other._users, _users)&&const DeepCollectionEquality().equals(other._suggestions, _suggestions)&&(identical(other.query, query) || other.query == query)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageSize, pageSize) || other.pageSize == pageSize)&&(identical(other.totalItems, totalItems) || other.totalItems == totalItems)&&(identical(other.totalPages, totalPages) || other.totalPages == totalPages)&&(identical(other.selectedUser, selectedUser) || other.selectedUser == selectedUser)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.actionError, actionError) || other.actionError == actionError)&&(identical(other.actionErrorId, actionErrorId) || other.actionErrorId == actionErrorId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_data),selectedUser,isLoadingMore,hasReachedEnd);
+int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_users),const DeepCollectionEquality().hash(_suggestions),query,page,pageSize,totalItems,totalPages,selectedUser,errorMessage,actionError,actionErrorId);
 
 @override
 String toString() {
-  return 'OnlineIdState.loaded(data: $data, selectedUser: $selectedUser, isLoadingMore: $isLoadingMore, hasReachedEnd: $hasReachedEnd)';
+  return 'OnlineIdState(status: $status, users: $users, suggestions: $suggestions, query: $query, page: $page, pageSize: $pageSize, totalItems: $totalItems, totalPages: $totalPages, selectedUser: $selectedUser, errorMessage: $errorMessage, actionError: $actionError, actionErrorId: $actionErrorId)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$LoadedCopyWith<$Res> implements $OnlineIdStateCopyWith<$Res> {
-  factory _$LoadedCopyWith(_Loaded value, $Res Function(_Loaded) _then) = __$LoadedCopyWithImpl;
-@useResult
+abstract mixin class _$OnlineIdStateCopyWith<$Res> implements $OnlineIdStateCopyWith<$Res> {
+  factory _$OnlineIdStateCopyWith(_OnlineIdState value, $Res Function(_OnlineIdState) _then) = __$OnlineIdStateCopyWithImpl;
+@override @useResult
 $Res call({
- List<OnlineIdModel> data, OnlineIdModel? selectedUser, bool isLoadingMore, bool hasReachedEnd
+ OnlineIdStatus status, List<OnlineUser> users, List<OnlineUserSuggestion> suggestions, String query, int page, int pageSize, int totalItems, int totalPages, OnlineUser? selectedUser, String errorMessage, String actionError, int actionErrorId
 });
 
 
@@ -310,88 +286,30 @@ $Res call({
 
 }
 /// @nodoc
-class __$LoadedCopyWithImpl<$Res>
-    implements _$LoadedCopyWith<$Res> {
-  __$LoadedCopyWithImpl(this._self, this._then);
+class __$OnlineIdStateCopyWithImpl<$Res>
+    implements _$OnlineIdStateCopyWith<$Res> {
+  __$OnlineIdStateCopyWithImpl(this._self, this._then);
 
-  final _Loaded _self;
-  final $Res Function(_Loaded) _then;
-
-/// Create a copy of OnlineIdState
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? data = null,Object? selectedUser = freezed,Object? isLoadingMore = null,Object? hasReachedEnd = null,}) {
-  return _then(_Loaded(
-data: null == data ? _self._data : data // ignore: cast_nullable_to_non_nullable
-as List<OnlineIdModel>,selectedUser: freezed == selectedUser ? _self.selectedUser : selectedUser // ignore: cast_nullable_to_non_nullable
-as OnlineIdModel?,isLoadingMore: null == isLoadingMore ? _self.isLoadingMore : isLoadingMore // ignore: cast_nullable_to_non_nullable
-as bool,hasReachedEnd: null == hasReachedEnd ? _self.hasReachedEnd : hasReachedEnd // ignore: cast_nullable_to_non_nullable
-as bool,
-  ));
-}
-
-
-}
-
-/// @nodoc
-
-
-class _Error implements OnlineIdState {
-  const _Error(this.message);
-  
-
- final  String message;
+  final _OnlineIdState _self;
+  final $Res Function(_OnlineIdState) _then;
 
 /// Create a copy of OnlineIdState
 /// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$ErrorCopyWith<_Error> get copyWith => __$ErrorCopyWithImpl<_Error>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Error&&(identical(other.message, message) || other.message == message));
-}
-
-
-@override
-int get hashCode => Object.hash(runtimeType,message);
-
-@override
-String toString() {
-  return 'OnlineIdState.error(message: $message)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$ErrorCopyWith<$Res> implements $OnlineIdStateCopyWith<$Res> {
-  factory _$ErrorCopyWith(_Error value, $Res Function(_Error) _then) = __$ErrorCopyWithImpl;
-@useResult
-$Res call({
- String message
-});
-
-
-
-
-}
-/// @nodoc
-class __$ErrorCopyWithImpl<$Res>
-    implements _$ErrorCopyWith<$Res> {
-  __$ErrorCopyWithImpl(this._self, this._then);
-
-  final _Error _self;
-  final $Res Function(_Error) _then;
-
-/// Create a copy of OnlineIdState
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? message = null,}) {
-  return _then(_Error(
-null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
-as String,
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? users = null,Object? suggestions = null,Object? query = null,Object? page = null,Object? pageSize = null,Object? totalItems = null,Object? totalPages = null,Object? selectedUser = freezed,Object? errorMessage = null,Object? actionError = null,Object? actionErrorId = null,}) {
+  return _then(_OnlineIdState(
+status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as OnlineIdStatus,users: null == users ? _self._users : users // ignore: cast_nullable_to_non_nullable
+as List<OnlineUser>,suggestions: null == suggestions ? _self._suggestions : suggestions // ignore: cast_nullable_to_non_nullable
+as List<OnlineUserSuggestion>,query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
+as String,page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
+as int,pageSize: null == pageSize ? _self.pageSize : pageSize // ignore: cast_nullable_to_non_nullable
+as int,totalItems: null == totalItems ? _self.totalItems : totalItems // ignore: cast_nullable_to_non_nullable
+as int,totalPages: null == totalPages ? _self.totalPages : totalPages // ignore: cast_nullable_to_non_nullable
+as int,selectedUser: freezed == selectedUser ? _self.selectedUser : selectedUser // ignore: cast_nullable_to_non_nullable
+as OnlineUser?,errorMessage: null == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
+as String,actionError: null == actionError ? _self.actionError : actionError // ignore: cast_nullable_to_non_nullable
+as String,actionErrorId: null == actionErrorId ? _self.actionErrorId : actionErrorId // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 

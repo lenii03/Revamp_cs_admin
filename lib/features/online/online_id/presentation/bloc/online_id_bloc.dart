@@ -1,200 +1,154 @@
+import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:el_csadmin/data/local/session_service.dart';
-import 'package:el_csadmin/features/online/online_id/data/models/online_id_model.dart';
 import 'package:el_csadmin/features/online/online_id/domain/usecases/online_id_usecases.dart';
 import 'package:el_csadmin/features/user_communication/send_email/data/models/send_email_forgot_model.dart';
 import 'package:el_csadmin/features/user_communication/send_email/data/repositories/send_email_queue_repository.dart';
 
+import '../../domain/entities/online_user_query.dart';
 import 'online_id_event.dart';
 import 'online_id_state.dart';
 
 class OnlineIdBloc extends Bloc<OnlineIdEvent, OnlineIdState> {
   final SendEmailQueueRepository queueRepository;
   final GetOnlineIdsUseCase _getOnlineIds;
+  final GetOnlineUserSuggestionsUseCase _getSuggestions;
   final SaveOnlineIdUseCase _saveOnlineId;
   final ResetOnlineIdUseCase _resetOnlineId;
   final SessionService _sessionService;
-  int currentPage = 1;
-  int perPage = 30;
-  String currentSearch = '';
-  bool _isLoadingMore = false;
-  bool _hasReachedEnd = false;
-  int _requestVersion = 0;
+  int _latestFetch = 0;
 
   OnlineIdBloc({
     required GetOnlineIdsUseCase getOnlineIds,
+    required GetOnlineUserSuggestionsUseCase getSuggestions,
     required SaveOnlineIdUseCase saveOnlineId,
     required ResetOnlineIdUseCase resetOnlineId,
     required SessionService sessionService,
     required this.queueRepository,
   }) : _getOnlineIds = getOnlineIds,
+       _getSuggestions = getSuggestions,
        _saveOnlineId = saveOnlineId,
        _resetOnlineId = resetOnlineId,
        _sessionService = sessionService,
-       super(const OnlineIdState.initial()) {
-    on<OnlineIdEvent>((event, emit) async {
-      await event.when(
-        fetchOnlineIds: () async => await _onFetchOnlineIds(emit),
-        loadMoreOnlineIds: () async => await _onLoadMoreOnlineIds(emit),
-        addOnlineId: (data) async => await _onAddOnlineId(data, emit),
-        editOnlineId: (data) async => await _onEditOnlineId(data, emit),
-        deleteOnlineId: (loginId) async =>
-            await _onDeleteOnlineId(loginId, emit),
-        resetOnlineId: (loginId, resetType) async =>
-            await _onResetOnlineId(loginId, resetType, emit),
-        selectOnlineId: (selectedUser) async {
-          _onSelectOnlineId(selectedUser, emit);
-        },
-
-        searchOnlineIds: (query) async => await _onSearchOnlineIds(query, emit),
-      );
+       super(const OnlineIdState()) {
+    on<FetchOnlineIds>(_onFetchOnlineIds);
+    on<LoadOnlineUserSuggestions>(_onLoadSuggestions);
+    on<SearchOnlineIds>((event, emit) {
+      emit(state.copyWith(query: event.query.trim()));
+      add(const FetchOnlineIds(page: 1));
     });
+    on<ChangeOnlineIdPage>((event, emit) {
+      if (event.page < 1 || event.page == state.page) return;
+      if (state.totalPages > 0 && event.page > state.totalPages) return;
+      add(FetchOnlineIds(page: event.page));
+    });
+    on<ChangeOnlineIdPageSize>((event, emit) {
+      final newTotalPages = (state.totalItems / event.pageSize).ceil();
+      var page = state.page;
+      if (page > newTotalPages) page = newTotalPages;
+      if (page < 1) page = 1;
+      add(FetchOnlineIds(page: page, pageSize: event.pageSize));
+    });
+    on<SelectOnlineId>(
+      (event, emit) => emit(state.copyWith(selectedUser: event.selectedUser)),
+    );
+    on<AddOnlineId>((event, emit) => _onSave(event.data, emit));
+    on<EditOnlineId>((event, emit) => _onSave(event.data, emit));
+    on<DeleteOnlineId>(
+      (event, emit) => _onSave({
+        "LoginId": event.loginId,
+        "ActionType": 3,
+        "Status": 0,
+        "ArrayAccountLink": [],
+        "ArrayAccountUnLink": [],
+      }, emit),
+    );
+    on<ResetOnlineId>(
+      (event, emit) => _onResetOnlineId(event.loginId, event.resetType, emit),
+    );
   }
 
-  Future<void> _onSearchOnlineIds(
-    String query,
+  Future<void> _onFetchOnlineIds(
+    FetchOnlineIds event,
     Emitter<OnlineIdState> emit,
   ) async {
-    currentSearch = query;
-    currentPage = 1;
-    await _onFetchOnlineIds(emit);
-  }
+    final page = event.page ?? state.page;
+    final pageSize = event.pageSize ?? state.pageSize;
+    final fetchId = ++_latestFetch;
 
-  Future<void> _onFetchOnlineIds(Emitter<OnlineIdState> emit) async {
-    final requestVersion = ++_requestVersion;
-    OnlineIdModel? previousSelectedUser;
-    state.maybeMap(
-      loaded: (s) => previousSelectedUser = s.selectedUser,
-      orElse: () {},
+    // Like the old table: reloading clears the selected row.
+    emit(
+      state.copyWith(
+        status: OnlineIdStatus.loading,
+        selectedUser: null,
+        errorMessage: '',
+      ),
     );
-
-    _isLoadingMore = false;
-    _hasReachedEnd = false;
-    emit(const OnlineIdState.loading());
     final result = await _getOnlineIds(
-      search: currentSearch,
-      page: currentPage,
-      size: perPage,
+      OnlineUserQuery.fromSearch(state.query, page: page, size: pageSize),
     );
+    if (fetchId != _latestFetch) return;
+
     result.fold(
-      (error) {
-        if (requestVersion != _requestVersion) return;
-        emit(OnlineIdState.error(error));
-      },
-      (data) {
-        if (requestVersion != _requestVersion) return;
-        _hasReachedEnd = data.length < perPage;
+      (error) => emit(
+        state.copyWith(
+          status: OnlineIdStatus.failure,
+          users: const [],
+          errorMessage: error,
+        ),
+      ),
+      (result) {
+        if (result.items.isEmpty &&
+            result.totalPages > 0 &&
+            page > result.totalPages) {
+          add(FetchOnlineIds(page: result.totalPages, pageSize: pageSize));
+          return;
+        }
         emit(
-          OnlineIdState.loaded(
-            data: data,
-            selectedUser: previousSelectedUser,
-            hasReachedEnd: _hasReachedEnd,
+          state.copyWith(
+            status: OnlineIdStatus.success,
+            users: result.items,
+            page: result.currentPage < 1 ? 1 : result.currentPage,
+            pageSize: pageSize,
+            totalItems: result.totalItems,
+            totalPages: result.totalPages,
           ),
         );
       },
     );
   }
 
-  Future<void> _onLoadMoreOnlineIds(Emitter<OnlineIdState> emit) async {
-    if (_isLoadingMore || _hasReachedEnd) return;
-
-    final loadedState = state.mapOrNull(loaded: (value) => value);
-    if (loadedState == null || loadedState.data.isEmpty) return;
-
-    _isLoadingMore = true;
-    emit(loadedState.copyWith(isLoadingMore: true));
-
-    final nextPage = currentPage + 1;
-    final requestVersion = _requestVersion;
-    final result = await _getOnlineIds(
-      search: currentSearch,
-      page: nextPage,
-      size: perPage,
-    );
-
+  Future<void> _onLoadSuggestions(
+    LoadOnlineUserSuggestions event,
+    Emitter<OnlineIdState> emit,
+  ) async {
+    final result = await _getSuggestions();
     result.fold(
-      (_) {
-        if (requestVersion != _requestVersion) return;
-        emit(loadedState.copyWith(isLoadingMore: false));
-      },
-      (nextPageData) {
-        if (requestVersion != _requestVersion) return;
-        final existingLoginIds = loadedState.data
-            .map((user) => user.loginId)
-            .toSet();
-        final newUsers = nextPageData
-            .where((user) => existingLoginIds.add(user.loginId))
-            .toList();
-
-        currentPage = nextPage;
-        _hasReachedEnd = nextPageData.length < perPage || newUsers.isEmpty;
-        emit(
-          loadedState.copyWith(
-            data: [...loadedState.data, ...newUsers],
-            isLoadingMore: false,
-            hasReachedEnd: _hasReachedEnd,
-          ),
-        );
-      },
-    );
-
-    _isLoadingMore = false;
-  }
-
-  void _onSelectOnlineId(
-    OnlineIdModel selectedUser,
-    Emitter<OnlineIdState> emit,
-  ) {
-    state.maybeMap(
-      loaded: (s) {
-        emit(s.copyWith(selectedUser: selectedUser));
-      },
-      orElse: () {},
+      (_) {},
+      (suggestions) => emit(state.copyWith(suggestions: suggestions)),
     );
   }
 
-  Future<void> _onAddOnlineId(
+  void _emitActionError(Emitter<OnlineIdState> emit, String message) {
+    emit(
+      state.copyWith(
+        status: OnlineIdStatus.success,
+        actionError: message.replaceAll('Exception: ', ''),
+        actionErrorId: state.actionErrorId + 1,
+      ),
+    );
+  }
+
+  Future<void> _onSave(
     Map<String, dynamic> data,
     Emitter<OnlineIdState> emit,
   ) async {
-    emit(const OnlineIdState.loading());
+    emit(state.copyWith(status: OnlineIdStatus.loading));
     final result = await _saveOnlineId(data);
-    result.fold((error) => emit(OnlineIdState.error(error)), (_) {
-      currentPage = 1;
-      add(const OnlineIdEvent.fetchOnlineIds());
-    });
-  }
-
-  Future<void> _onEditOnlineId(
-    Map<String, dynamic> data,
-    Emitter<OnlineIdState> emit,
-  ) async {
-    emit(const OnlineIdState.loading());
-    final result = await _saveOnlineId(data);
-    result.fold((error) => emit(OnlineIdState.error(error)), (_) {
-      currentPage = 1;
-      add(const OnlineIdEvent.fetchOnlineIds());
-    });
-  }
-
-  Future<void> _onDeleteOnlineId(
-    String loginId,
-    Emitter<OnlineIdState> emit,
-  ) async {
-    emit(const OnlineIdState.loading());
-    final payload = {
-      "LoginId": loginId,
-      "ActionType": 3,
-      "Status": 0,
-      "ArrayAccountLink": [],
-      "ArrayAccountUnLink": [],
-    };
-
-    final result = await _saveOnlineId(payload);
-    result.fold((error) => emit(OnlineIdState.error(error)), (_) {
-      currentPage = 1;
-      add(const OnlineIdEvent.fetchOnlineIds());
-    });
+    result.fold(
+      (error) => _emitActionError(emit, error),
+      (_) => add(const FetchOnlineIds()),
+    );
   }
 
   Future<void> _onResetOnlineId(
@@ -202,29 +156,19 @@ class OnlineIdBloc extends Bloc<OnlineIdEvent, OnlineIdState> {
     String resetType,
     Emitter<OnlineIdState> emit,
   ) async {
-    String email = "-";
-    int loginType = 1;
+    final selectedUser = state.selectedUser;
+    final email = selectedUser?.email ?? '';
+    final loginType = selectedUser?.loginType ?? 1;
 
-    state.maybeMap(
-      loaded: (s) {
-        if (s.selectedUser != null) {
-          email = s.selectedUser!.email;
-          loginType = s.selectedUser!.loginType;
-        }
-      },
-      orElse: () {},
-    );
-
-    emit(const OnlineIdState.loading());
+    emit(state.copyWith(status: OnlineIdStatus.loading));
 
     try {
       final int actionType = resetType == "password" ? 0 : 1;
       final modifiedBy = _sessionService.read(SessionKey.loginId);
       if (modifiedBy.isEmpty) {
-        emit(
-          const OnlineIdState.error(
-            'CS LoginId session was not found. Please log in again.',
-          ),
+        _emitActionError(
+          emit,
+          'CS LoginId session was not found. Please log in again.',
         );
         return;
       }
@@ -234,7 +178,7 @@ class OnlineIdBloc extends Bloc<OnlineIdEvent, OnlineIdState> {
         SendEmailForgotModel(
           actionType: actionType,
           loginId: loginId,
-          email: email,
+          email: email.isEmpty ? '-' : email,
           loginType: loginType,
           status: 1,
           requestId: requestId,
@@ -243,27 +187,23 @@ class OnlineIdBloc extends Bloc<OnlineIdEvent, OnlineIdState> {
         ),
       );
 
-      final resetResult = await _resetOnlineId({
+      final Either<String, String> resetResult = await _resetOnlineId({
         'LoginId': loginId,
         'ModifiedBy': modifiedBy,
         'ActionType': actionType,
-        'Email': email == '-' ? '' : email,
+        'Email': email,
       });
 
-      String? resetError;
-      resetResult.fold((error) => resetError = error, (_) {});
+      final resetError = resetResult.fold((error) => error, (_) => null);
       if (resetError != null) {
-        emit(OnlineIdState.error('Failed to reset Password/PIN: $resetError'));
+        _emitActionError(emit, 'Failed to reset Password/PIN: $resetError');
         return;
       }
 
       await queueRepository.markAsSentByRequestId(requestId);
-      currentPage = 1;
-      add(const OnlineIdEvent.fetchOnlineIds());
+      add(const FetchOnlineIds());
     } catch (e) {
-      emit(
-        OnlineIdState.error("Failed to add request to queue: ${e.toString()}"),
-      );
+      _emitActionError(emit, "Failed to add request to queue: ${e.toString()}");
     }
   }
 }

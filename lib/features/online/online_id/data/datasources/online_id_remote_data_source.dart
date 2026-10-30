@@ -1,14 +1,17 @@
+import 'package:dio/dio.dart';
+import 'package:el_csadmin/core/constants/app_string.dart';
 import 'package:el_csadmin/core/constants/endpoint.dart';
+import 'package:el_csadmin/core/entities/paginated_result.dart';
 import 'package:el_csadmin/data/remote/dio_client.dart';
+import 'package:el_csadmin/data/remote/dio_exception.dart';
+import '../../domain/entities/online_user_query.dart';
 import '../models/account_link_model.dart';
 import '../models/online_id_model.dart';
+import '../models/online_user_suggestion_model.dart';
 
 abstract class OnlineIdRemoteDataSource {
-  Future<List<OnlineIdModel>> fetchOnlineIds({
-    String? search,
-    int? page,
-    int? size,
-  });
+  Future<PaginatedResult<OnlineIdModel>> fetchOnlineIds(OnlineUserQuery query);
+  Future<List<OnlineUserSuggestionModel>> fetchSuggestions();
   Future<String> saveOnlineId(Map<String, dynamic> payload);
   Future<List<AccountLinkModel>> fetchAccountLinks();
   Future<List<AccountLinkModel>> fetchLinkedAccounts(String loginId);
@@ -20,32 +23,87 @@ class OnlineIdRemoteDataSourceImpl implements OnlineIdRemoteDataSource {
   final DioClient _client;
 
   @override
-  Future<List<OnlineIdModel>> fetchOnlineIds({
-    String? search,
-    int? page,
-    int? size,
-  }) async {
-    final query = <String, dynamic>{'page': page ?? 1, 'size': size ?? 30};
-    if (search != null && search.isNotEmpty) {
-      final normalized = search.trim();
-      final separatorIndex = normalized.indexOf(' - ');
-      if (separatorIndex >= 0) {
-        query['loginId'] = normalized.substring(0, separatorIndex).trim();
-        query['email'] = normalized.substring(separatorIndex + 3).trim();
-      } else if (normalized.contains('@')) {
-        query['email'] = normalized;
-      } else {
-        query['loginId'] = normalized;
+  Future<PaginatedResult<OnlineIdModel>> fetchOnlineIds(
+    OnlineUserQuery query,
+  ) async {
+    final Response<dynamic> response;
+    try {
+      response = await _client.get(
+        Endpoint.getOnlineUser,
+        queryParameters: {
+          'page': query.page,
+          'size': query.size,
+          'loginId': query.loginId,
+          'email': query.email,
+        },
+      );
+    } on DioExceptions catch (error) {
+      if (_isNoData(error.responseData)) {
+        return PaginatedResult.empty(
+          currentPage: query.page,
+          perPage: query.size,
+        );
       }
+      rethrow;
     }
-    final response = await _client.get(
-      Endpoint.getOnlineUser,
-      queryParameters: query,
-    );
-    final data = response.data is Map ? response.data['data'] : null;
-    return (data is List ? data : const <dynamic>[])
-        .map((item) => OnlineIdModel.fromMap(item as Map<String, dynamic>))
+
+    final body = response.data;
+    final data = body is Map ? body['data'] : null;
+    final users = (data is List ? data : const <dynamic>[])
+        .whereType<Map>()
+        .map((item) => OnlineIdModel.fromMap(Map<String, dynamic>.from(item)))
         .toList();
+
+    final pagination = body is Map ? body['pagination'] : null;
+    if (pagination is! Map) {
+      return PaginatedResult(
+        items: users,
+        currentPage: query.page,
+        perPage: query.size,
+        totalItems: users.length,
+        totalPages: users.isEmpty ? 0 : 1,
+      );
+    }
+    return PaginatedResult(
+      items: users,
+      currentPage: _int(pagination['current_page'], query.page),
+      perPage: _int(pagination['per_page'], query.size),
+      totalItems: _int(pagination['total_items'], users.length),
+      totalPages: _int(pagination['total_pages'], 0),
+    );
+  }
+
+  @override
+  Future<List<OnlineUserSuggestionModel>> fetchSuggestions() async {
+    final Response<dynamic> response;
+    try {
+      response = await _client.get(
+        Endpoint.getOnlineUserSuggest,
+        queryParameters: const {'loginId': '', 'email': ''},
+      );
+    } on DioExceptions catch (error) {
+      if (_isNoData(error.responseData)) return const [];
+      rethrow;
+    }
+    final body = response.data;
+    final data = body is Map ? body['data'] : null;
+    return (data is List ? data : const <dynamic>[])
+        .whereType<Map>()
+        .map(
+          (item) =>
+              OnlineUserSuggestionModel.fromMap(Map<String, dynamic>.from(item)),
+        )
+        .toList();
+  }
+
+  bool _isNoData(dynamic responseData) =>
+      responseData is Map &&
+      responseData['message']?.toString() == AppString.pagenationNoData;
+
+  int _int(dynamic value, int fallback) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse(value?.toString() ?? '') ?? fallback;
   }
 
   @override

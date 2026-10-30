@@ -1,5 +1,6 @@
 import 'package:el_csadmin/features/online/online_id/presentation/bloc/online_id_event.dart';
 import 'package:el_csadmin/features/online/online_id/presentation/widgets/online_id_action_buttons_widget.dart';
+import 'package:el_csadmin/features/online/online_id/presentation/widgets/online_id_pagination_widget.dart';
 import 'package:el_csadmin/features/online/online_id/presentation/widgets/online_id_table_widget.dart';
 import 'package:el_csadmin/features/online/online_id/presentation/widgets/online_id_top_bar_widget.dart';
 import 'package:flutter/material.dart';
@@ -13,8 +14,9 @@ class CreateOnlineIdPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) =>
-          locator<OnlineIdBloc>()..add(const OnlineIdEvent.fetchOnlineIds()),
+      create: (context) => locator<OnlineIdBloc>()
+        ..add(const FetchOnlineIds())
+        ..add(const LoadOnlineUserSuggestions()),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final compact = constraints.maxWidth < 700;
@@ -28,7 +30,7 @@ class CreateOnlineIdPage extends StatelessWidget {
                 const OnlineIdTopBarWidget(),
                 SizedBox(height: spacing),
                 const Expanded(child: OnlineIdTableWidget()),
-                SizedBox(height: spacing),
+                const OnlineIdPaginationWidget(),
                 const OnlineIdActionButtonsWidget(),
               ],
             ),

@@ -1,5 +1,8 @@
 import 'package:dartz/dartz.dart';
-import 'package:el_csadmin/features/online/online_id/data/models/online_id_model.dart';
+import 'package:el_csadmin/core/entities/paginated_result.dart';
+import 'package:el_csadmin/features/online/online_id/domain/entities/online_user.dart';
+import 'package:el_csadmin/features/online/online_id/domain/entities/online_user_query.dart';
+import 'package:el_csadmin/features/online/online_id/domain/entities/online_user_suggestion.dart';
 import 'package:el_csadmin/features/online/online_id/data/models/account_link_model.dart';
 import 'package:el_csadmin/features/online/online_id/domain/repositories/online_id_repository.dart';
 import 'package:el_csadmin/features/online/online_id/data/datasources/online_id_remote_data_source.dart';
@@ -11,20 +14,32 @@ class OnlineIdRepositoryImpl implements OnlineIdRepository {
   OnlineIdRepositoryImpl(this._remoteDataSource);
 
   @override
-  Future<Either<String, List<OnlineIdModel>>> fetchOnlineIds({
-    String? search,
-    int? page,
-    int? size,
-  }) async {
+  Future<Either<String, PaginatedResult<OnlineUser>>> fetchOnlineIds(
+    OnlineUserQuery query,
+  ) async {
     try {
-      final result = await _remoteDataSource.fetchOnlineIds(
-        search: search,
-        page: page,
-        size: size,
+      final result = await _remoteDataSource.fetchOnlineIds(query);
+      return Right(
+        PaginatedResult(
+          items: result.items.map((user) => user.toEntity()).toList(),
+          currentPage: result.currentPage,
+          perPage: result.perPage,
+          totalItems: result.totalItems,
+          totalPages: result.totalPages,
+        ),
       );
-      return Right(result);
     } catch (e) {
-      return Left(e.toString());
+      return Left(e.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
+  @override
+  Future<Either<String, List<OnlineUserSuggestion>>> fetchSuggestions() async {
+    try {
+      final suggestions = await _remoteDataSource.fetchSuggestions();
+      return Right(suggestions.map((item) => item.toEntity()).toList());
+    } catch (e) {
+      return Left(e.toString().replaceFirst('Exception: ', ''));
     }
   }
 

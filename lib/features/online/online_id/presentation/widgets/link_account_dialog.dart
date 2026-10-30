@@ -1,6 +1,6 @@
 import 'package:el_csadmin/data/local/session_service.dart';
 import 'package:el_csadmin/features/online/online_id/data/models/account_link_model.dart';
-import 'package:el_csadmin/features/online/online_id/data/models/online_id_model.dart';
+import '../../domain/entities/online_user.dart';
 import 'package:el_csadmin/features/online/online_id/domain/repositories/online_id_repository.dart';
 import 'package:el_csadmin/injector.dart';
 import 'package:flutter/material.dart';
@@ -15,7 +15,7 @@ class LinkAccountDialog extends StatefulWidget {
     required this.onSave,
   });
 
-  final OnlineIdModel user;
+  final OnlineUser user;
   final ValueChanged<Map<String, dynamic>> onSave;
 
   @override
@@ -108,15 +108,9 @@ class _LinkAccountDialogState extends State<LinkAccountDialog> {
       _showNotice('No changes detected');
       return;
     }
-    final expired = widget.user.accountExpired?.toString() ?? '';
-    final phoneNumber = widget.user.handphoneNo != '-'
-        ? widget.user.handphoneNo
-        : widget.user.handphone != '-'
-        ? widget.user.handphone
-        : '';
-    final birthDate = widget.user.birthDate == '-'
-        ? ''
-        : widget.user.birthDate.trim();
+    final expired = widget.user.accountExpired;
+    final phoneNumber = widget.user.phoneNumber;
+    final birthDate = widget.user.birthDate.trim();
     final missingFields = <String>[
       if (phoneNumber.trim().isEmpty) 'Handphone No',
       if (birthDate.isEmpty) 'Birth Date',
@@ -134,8 +128,8 @@ class _LinkAccountDialogState extends State<LinkAccountDialog> {
       'LoginType': widget.user.loginType,
       'ActionType': 2,
       'Permissions': widget.user.permissions,
-      'SalesId': widget.user.salesId == '-' ? '' : widget.user.salesId,
-      'Email': widget.user.email == '-' ? '' : widget.user.email,
+      'SalesId': widget.user.salesId,
+      'Email': widget.user.email,
       'CreatedBy': locator<SessionService>().read(SessionKey.loginId),
       'LoginStatus': widget.user.status,
       'AccountExpired': expired == '-' || expired == 'Never Expired'

@@ -1,4 +1,4 @@
-import 'package:el_csadmin/features/online/online_id/data/models/online_id_model.dart';
+import 'package:el_csadmin/features/online/online_id/domain/entities/online_user.dart';
 import 'package:el_csadmin/features/online/online_id/presentation/bloc/online_id_bloc.dart';
 import 'package:el_csadmin/features/online/online_id/presentation/bloc/online_id_event.dart';
 import 'package:el_csadmin/features/online/online_id/presentation/bloc/online_id_state.dart';
@@ -16,10 +16,7 @@ class OnlineIdActionButtonsWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<OnlineIdBloc, OnlineIdState>(
       builder: (context, state) {
-        final OnlineIdModel? selectedUser = state.maybeWhen(
-          loaded: (_, user, _, _) => user,
-          orElse: () => null,
-        );
+        final OnlineUser? selectedUser = state.selectedUser;
 
         return LayoutBuilder(
           builder: (context, constraints) {
@@ -99,7 +96,7 @@ class OnlineIdActionButtonsWidget extends StatelessWidget {
     IconData icon, {
     bool isPrimary = false,
     bool isDestructive = false,
-    OnlineIdModel? selectedUser,
+    OnlineUser? selectedUser,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     Color bgColor = isDark ? const Color(0xFF2A2A36) : AppColors.lighterGrey;
@@ -165,11 +162,7 @@ class OnlineIdActionButtonsWidget extends StatelessWidget {
             ),
           );
         } else if (title == "Edit") {
-          final handphoneNo = selectedUser!.handphoneNo != '-'
-              ? selectedUser.handphoneNo
-              : selectedUser.handphone != '-'
-              ? selectedUser.handphone
-              : '';
+          final handphoneNo = selectedUser!.phoneNumber;
           showDialog(
             context: context,
             builder: (ctx) => AddEditOnlineIdDialog(
@@ -177,18 +170,14 @@ class OnlineIdActionButtonsWidget extends StatelessWidget {
               demoOnly: hasDemoOnlyAccess,
               initialData: {
                 "loginId": loginId,
-                "email": email == '-' ? '' : email,
+                "email": email,
                 "loginType": selectedUser.loginType,
                 "handphoneNo": handphoneNo,
-                "birthDate": selectedUser.birthDate == '-'
-                    ? ''
-                    : selectedUser.birthDate,
+                "birthDate": selectedUser.birthDate,
                 "accountExpired": selectedUser.accountExpired,
                 "permissions": selectedUser.permissions,
                 "status": selectedUser.status,
-                "salesId": selectedUser.salesId == '-'
-                    ? ''
-                    : selectedUser.salesId,
+                "salesId": selectedUser.salesId,
               },
               onSave: (data) => context.read<OnlineIdBloc>().add(
                 OnlineIdEvent.editOnlineId(data),
@@ -464,7 +453,7 @@ class OnlineIdActionButtonsWidget extends StatelessWidget {
     );
   }
 
-  void _showLinkAccountDialog(BuildContext context, OnlineIdModel user) {
+  void _showLinkAccountDialog(BuildContext context, OnlineUser user) {
     if (user.loginType != 1) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(

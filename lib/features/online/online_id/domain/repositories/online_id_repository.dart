@@ -1,13 +1,15 @@
 import 'package:dartz/dartz.dart';
+import '../../../../../core/entities/paginated_result.dart';
 import '../../data/models/account_link_model.dart';
-import '../../data/models/online_id_model.dart';
+import '../entities/online_user.dart';
+import '../entities/online_user_query.dart';
+import '../entities/online_user_suggestion.dart';
 
 abstract class OnlineIdRepository {
-  Future<Either<String, List<OnlineIdModel>>> fetchOnlineIds({
-    String? search,
-    int? page,
-    int? size,
-  });
+  Future<Either<String, PaginatedResult<OnlineUser>>> fetchOnlineIds(
+    OnlineUserQuery query,
+  );
+  Future<Either<String, List<OnlineUserSuggestion>>> fetchSuggestions();
   Future<Either<String, String>> addOnlineUser1(Map<String, dynamic> payload);
   Future<Either<String, List<AccountLinkModel>>> fetchAccountLinks();
   Future<Either<String, List<AccountLinkModel>>> fetchLinkedAccounts(

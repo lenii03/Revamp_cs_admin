@@ -193,9 +193,13 @@ Future<void> setupLocator() async {
     () => ResetOnlineIdUseCase(locator<OnlineIdRepository>()),
   );
 
+  locator.registerLazySingleton(
+    () => GetOnlineUserSuggestionsUseCase(locator<OnlineIdRepository>()),
+  );
   locator.registerFactory<OnlineIdBloc>(
     () => OnlineIdBloc(
       getOnlineIds: locator<GetOnlineIdsUseCase>(),
+      getSuggestions: locator<GetOnlineUserSuggestionsUseCase>(),
       saveOnlineId: locator<SaveOnlineIdUseCase>(),
       resetOnlineId: locator<ResetOnlineIdUseCase>(),
       sessionService: locator<SessionService>(),
