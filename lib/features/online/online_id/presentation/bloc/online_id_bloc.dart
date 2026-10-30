@@ -14,6 +14,8 @@ class OnlineIdBloc extends Bloc<OnlineIdEvent, OnlineIdState> {
   final GetOnlineIdsUseCase _getOnlineIds;
   final GetOnlineUserSuggestionsUseCase _getSuggestions;
   final SaveOnlineIdUseCase _saveOnlineId;
+  final SaveOnlineUserUseCase _saveOnlineUser;
+  final DeleteOnlineUserUseCase _deleteOnlineUser;
   final ResetOnlineIdUseCase _resetOnlineId;
   final SessionService _sessionService;
   int _latestFetch = 0;
@@ -22,12 +24,16 @@ class OnlineIdBloc extends Bloc<OnlineIdEvent, OnlineIdState> {
     required GetOnlineIdsUseCase getOnlineIds,
     required GetOnlineUserSuggestionsUseCase getSuggestions,
     required SaveOnlineIdUseCase saveOnlineId,
+    required SaveOnlineUserUseCase saveOnlineUser,
+    required DeleteOnlineUserUseCase deleteOnlineUser,
     required ResetOnlineIdUseCase resetOnlineId,
     required SessionService sessionService,
     required this.queueRepository,
   }) : _getOnlineIds = getOnlineIds,
        _getSuggestions = getSuggestions,
        _saveOnlineId = saveOnlineId,
+       _saveOnlineUser = saveOnlineUser,
+       _deleteOnlineUser = deleteOnlineUser,
        _resetOnlineId = resetOnlineId,
        _sessionService = sessionService,
        super(const OnlineIdState()) {
@@ -52,16 +58,32 @@ class OnlineIdBloc extends Bloc<OnlineIdEvent, OnlineIdState> {
     on<SelectOnlineId>(
       (event, emit) => emit(state.copyWith(selectedUser: event.selectedUser)),
     );
-    on<AddOnlineId>((event, emit) => _onSave(event.data, emit));
-    on<EditOnlineId>((event, emit) => _onSave(event.data, emit));
+    on<AddOnlineId>(
+      (event, emit) => _onAction(
+        emit,
+        OnlineIdAction.add,
+        target: event.params.loginId,
+        run: () => _saveOnlineUser(event.params),
+      ),
+    );
+    on<EditOnlineId>(
+      (event, emit) => _onAction(
+        emit,
+        OnlineIdAction.edit,
+        target: event.params.loginId,
+        run: () => _saveOnlineUser(event.params),
+      ),
+    );
     on<DeleteOnlineId>(
-      (event, emit) => _onSave({
-        "LoginId": event.loginId,
-        "ActionType": 3,
-        "Status": 0,
-        "ArrayAccountLink": [],
-        "ArrayAccountUnLink": [],
-      }, emit),
+      (event, emit) => _onAction(
+        emit,
+        OnlineIdAction.delete,
+        target: event.user.loginId,
+        run: () => _deleteOnlineUser(event.user),
+      ),
+    );
+    on<LinkOnlineIdAccounts>(
+      (event, emit) => _onLinkAccounts(event.payload, emit),
     );
     on<ResetOnlineId>(
       (event, emit) => _onResetOnlineId(event.loginId, event.resetType, emit),
@@ -139,7 +161,38 @@ class OnlineIdBloc extends Bloc<OnlineIdEvent, OnlineIdState> {
     );
   }
 
-  Future<void> _onSave(
+  Future<void> _onAction(
+    Emitter<OnlineIdState> emit,
+    OnlineIdAction action, {
+    required String target,
+    required Future<Either<String, String>> Function() run,
+  }) async {
+    if (state.isActionInProgress) return;
+    emit(
+      state.copyWith(
+        action: action,
+        actionStatus: OnlineIdActionStatus.inProgress,
+        actionTarget: target,
+        actionMessage: '',
+      ),
+    );
+
+    final result = await run();
+    result.fold(
+      (error) => emit(
+        state.copyWith(
+          actionStatus: OnlineIdActionStatus.failure,
+          actionMessage: error,
+        ),
+      ),
+      (_) {
+        emit(state.copyWith(actionStatus: OnlineIdActionStatus.success));
+        add(const FetchOnlineIds());
+      },
+    );
+  }
+
+  Future<void> _onLinkAccounts(
     Map<String, dynamic> data,
     Emitter<OnlineIdState> emit,
   ) async {

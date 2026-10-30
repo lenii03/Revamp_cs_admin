@@ -47,6 +47,15 @@ class AppValidators {
     return null;
   }
 
+  static String? handphoneNo(String? value) {
+    final text = value ?? '';
+    if (text.isEmpty) return 'Handphone No is required';
+    if (!RegExp(r'^\+?[0-9]{7,20}$').hasMatch(text)) {
+      return 'Please enter a valid handphone number (7–20 digits, numbers only)';
+    }
+    return null;
+  }
+
   static String? newPassword(String? value) {
     final text = value ?? '';
     if (text.isEmpty) return 'Password is required';

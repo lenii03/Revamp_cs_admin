@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import '../../domain/entities/online_user.dart';
+import '../../domain/entities/online_user_params.dart';
 
 part 'online_id_event.freezed.dart';
 
@@ -21,13 +22,17 @@ abstract class OnlineIdEvent with _$OnlineIdEvent {
   const factory OnlineIdEvent.selectOnlineId(OnlineUser? selectedUser) =
       SelectOnlineId;
 
-  const factory OnlineIdEvent.addOnlineId(Map<String, dynamic> data) =
+  const factory OnlineIdEvent.addOnlineId(SaveOnlineUserParams params) =
       AddOnlineId;
 
-  const factory OnlineIdEvent.editOnlineId(Map<String, dynamic> data) =
+  const factory OnlineIdEvent.editOnlineId(SaveOnlineUserParams params) =
       EditOnlineId;
 
-  const factory OnlineIdEvent.deleteOnlineId(String loginId) = DeleteOnlineId;
+  const factory OnlineIdEvent.deleteOnlineId(OnlineUser user) = DeleteOnlineId;
+
+  const factory OnlineIdEvent.linkOnlineIdAccounts(
+    Map<String, dynamic> payload,
+  ) = LinkOnlineIdAccounts;
 
   const factory OnlineIdEvent.resetOnlineId({
     required String loginId,

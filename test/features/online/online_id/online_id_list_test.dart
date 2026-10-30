@@ -57,12 +57,15 @@ OnlineIdBloc _bloc(_FakeRepository repository) => OnlineIdBloc(
   getOnlineIds: GetOnlineIdsUseCase(repository),
   getSuggestions: GetOnlineUserSuggestionsUseCase(repository),
   saveOnlineId: SaveOnlineIdUseCase(repository),
+  saveOnlineUser: SaveOnlineUserUseCase(repository),
+  deleteOnlineUser: DeleteOnlineUserUseCase(repository),
   resetOnlineId: ResetOnlineIdUseCase(repository),
   sessionService: SessionService(),
   queueRepository: SendEmailQueueRepository(SessionService()),
 );
 
-Future<void> _settle() => Future<void>.delayed(const Duration(milliseconds: 20));
+Future<void> _settle() =>
+    Future<void>.delayed(const Duration(milliseconds: 20));
 
 void main() {
   group('OnlineIdModel.fromMap (old app columns)', () {
@@ -142,7 +145,10 @@ void main() {
   });
 
   test('toDayMonthYear', () {
-    expect(AppDateFormatter.toDayMonthYear('2026-12-31 23:59:59'), '31-12-2026');
+    expect(
+      AppDateFormatter.toDayMonthYear('2026-12-31 23:59:59'),
+      '31-12-2026',
+    );
     expect(AppDateFormatter.toDayMonthYear(''), '-');
   });
 

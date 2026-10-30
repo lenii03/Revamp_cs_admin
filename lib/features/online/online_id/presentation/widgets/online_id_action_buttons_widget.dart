@@ -148,44 +148,17 @@ class OnlineIdActionButtonsWidget extends StatelessWidget {
         }
 
         final String loginId = selectedUser?.loginId ?? "";
-        final String email = selectedUser?.email ?? "";
 
         if (title == "Add") {
-          showDialog(
-            context: context,
-            builder: (ctx) => AddEditOnlineIdDialog(
-              isEdit: false,
-              demoOnly: hasDemoOnlyAccess,
-              onSave: (data) => context.read<OnlineIdBloc>().add(
-                OnlineIdEvent.addOnlineId(data),
-              ),
-            ),
-          );
+          showAddEditOnlineIdDialog(context, demoOnly: hasDemoOnlyAccess);
         } else if (title == "Edit") {
-          final handphoneNo = selectedUser!.phoneNumber;
-          showDialog(
-            context: context,
-            builder: (ctx) => AddEditOnlineIdDialog(
-              isEdit: true,
-              demoOnly: hasDemoOnlyAccess,
-              initialData: {
-                "loginId": loginId,
-                "email": email,
-                "loginType": selectedUser.loginType,
-                "handphoneNo": handphoneNo,
-                "birthDate": selectedUser.birthDate,
-                "accountExpired": selectedUser.accountExpired,
-                "permissions": selectedUser.permissions,
-                "status": selectedUser.status,
-                "salesId": selectedUser.salesId,
-              },
-              onSave: (data) => context.read<OnlineIdBloc>().add(
-                OnlineIdEvent.editOnlineId(data),
-              ),
-            ),
+          showAddEditOnlineIdDialog(
+            context,
+            demoOnly: hasDemoOnlyAccess,
+            user: selectedUser,
           );
         } else if (title == "Delete") {
-          _showDeleteDialog(context, loginId, email);
+          _showDeleteDialog(context, selectedUser!);
         } else if (title == "Reset Password" || title == "Reset PIN") {
           _showResetDialog(context, title, loginId);
         } else if (title == "Link Account") {
@@ -215,7 +188,7 @@ class OnlineIdActionButtonsWidget extends StatelessWidget {
     );
   }
 
-  void _showDeleteDialog(BuildContext context, String loginId, String email) {
+  void _showDeleteDialog(BuildContext context, OnlineUser user) {
     showDialog(
       context: context,
       builder: (ctx) {
@@ -259,7 +232,7 @@ class OnlineIdActionButtonsWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Are you sure want delete\n[LoginId : $loginId & Email: $email]?',
+                  'Are you sure want delete\n[LoginId : ${user.loginId} & Email: ${user.email}]?',
                   style: TextStyle(color: subTextColor),
                   textAlign: TextAlign.center,
                 ),
@@ -286,7 +259,7 @@ class OnlineIdActionButtonsWidget extends StatelessWidget {
                     ElevatedButton(
                       onPressed: () {
                         context.read<OnlineIdBloc>().add(
-                          OnlineIdEvent.deleteOnlineId(loginId),
+                          OnlineIdEvent.deleteOnlineId(user),
                         );
                         Navigator.pop(ctx);
                       },
@@ -469,7 +442,7 @@ class OnlineIdActionButtonsWidget extends StatelessWidget {
       builder: (ctx) => LinkAccountDialog(
         user: user,
         onSave: (payload) => context.read<OnlineIdBloc>().add(
-          OnlineIdEvent.editOnlineId(payload),
+          OnlineIdEvent.linkOnlineIdAccounts(payload),
         ),
       ),
     );

@@ -6,6 +6,10 @@ part 'online_id_state.freezed.dart';
 
 enum OnlineIdStatus { initial, loading, success, failure }
 
+enum OnlineIdAction { add, edit, delete }
+
+enum OnlineIdActionStatus { idle, inProgress, success, failure }
+
 @freezed
 abstract class OnlineIdState with _$OnlineIdState {
   const factory OnlineIdState({
@@ -20,7 +24,12 @@ abstract class OnlineIdState with _$OnlineIdState {
     OnlineUser? selectedUser,
     @Default('') String errorMessage,
 
-    /// Set when an add/edit/delete/reset request fails; the list stays.
+    OnlineIdAction? action,
+    @Default(OnlineIdActionStatus.idle) OnlineIdActionStatus actionStatus,
+    @Default('') String actionTarget,
+    @Default('') String actionMessage,
+
+    /// Set when a reset or link account request fails; the list stays.
     @Default('') String actionError,
     @Default(0) int actionErrorId,
   }) = _OnlineIdState;
@@ -29,4 +38,6 @@ abstract class OnlineIdState with _$OnlineIdState {
 
   bool get isLoading => status == OnlineIdStatus.loading;
   bool get hasError => status == OnlineIdStatus.failure;
+  bool get isActionInProgress =>
+      actionStatus == OnlineIdActionStatus.inProgress;
 }

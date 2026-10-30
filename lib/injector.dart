@@ -13,6 +13,7 @@ import 'package:el_csadmin/features/online/approval/data/repositories/approval_r
 import 'package:el_csadmin/features/online/approval/domain/repositories/approval_repository.dart';
 import 'package:el_csadmin/features/online/approval/domain/usecases/approval_usecases.dart';
 import 'package:el_csadmin/features/online/online_id/data/repositories/online_id_repository_impl.dart';
+import 'package:el_csadmin/features/online/online_id/data/datasources/online_id_local_data_source.dart';
 import 'package:el_csadmin/features/online/online_id/data/datasources/online_id_remote_data_source.dart';
 import 'package:el_csadmin/features/online/online_id/domain/repositories/online_id_repository.dart';
 import 'package:el_csadmin/features/online/online_id/domain/usecases/online_id_usecases.dart';
@@ -178,7 +179,13 @@ Future<void> setupLocator() async {
   );
 
   locator.registerLazySingleton<OnlineIdRepository>(
-    () => OnlineIdRepositoryImpl(locator<OnlineIdRemoteDataSource>()),
+    () => OnlineIdRepositoryImpl(
+      locator<OnlineIdRemoteDataSource>(),
+      locator<OnlineIdLocalDataSource>(),
+    ),
+  );
+  locator.registerLazySingleton<OnlineIdLocalDataSource>(
+    () => OnlineIdLocalDataSourceImpl(locator<SessionService>()),
   );
   locator.registerLazySingleton<OnlineIdRemoteDataSource>(
     () => locator<OnlineIdRemoteDataSourceImpl>(),
@@ -188,6 +195,12 @@ Future<void> setupLocator() async {
   );
   locator.registerLazySingleton(
     () => SaveOnlineIdUseCase(locator<OnlineIdRepository>()),
+  );
+  locator.registerLazySingleton(
+    () => SaveOnlineUserUseCase(locator<OnlineIdRepository>()),
+  );
+  locator.registerLazySingleton(
+    () => DeleteOnlineUserUseCase(locator<OnlineIdRepository>()),
   );
   locator.registerLazySingleton(
     () => ResetOnlineIdUseCase(locator<OnlineIdRepository>()),
@@ -201,6 +214,8 @@ Future<void> setupLocator() async {
       getOnlineIds: locator<GetOnlineIdsUseCase>(),
       getSuggestions: locator<GetOnlineUserSuggestionsUseCase>(),
       saveOnlineId: locator<SaveOnlineIdUseCase>(),
+      saveOnlineUser: locator<SaveOnlineUserUseCase>(),
+      deleteOnlineUser: locator<DeleteOnlineUserUseCase>(),
       resetOnlineId: locator<ResetOnlineIdUseCase>(),
       sessionService: locator<SessionService>(),
       queueRepository: locator<SendEmailQueueRepository>(),

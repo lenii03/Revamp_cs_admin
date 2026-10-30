@@ -16,6 +16,10 @@ class AppSuggestionField<T extends Object> extends StatelessWidget {
     this.onSubmitted,
     this.autofocus = false,
     this.optionsMaxWidth = 320,
+    this.controller,
+    this.focusNode,
+    this.validator,
+    this.fontSize = 14,
   });
 
   final Iterable<T> Function(String query) options;
@@ -30,6 +34,12 @@ class AppSuggestionField<T extends Object> extends StatelessWidget {
   final bool autofocus;
   final double optionsMaxWidth;
 
+  /// Pass both to keep the text outside the widget (e.g. to prefill it).
+  final TextEditingController? controller;
+  final FocusNode? focusNode;
+  final FormFieldValidator<String>? validator;
+  final double fontSize;
+
   @override
   Widget build(BuildContext context) {
     final containerColor = Theme.of(
@@ -41,14 +51,17 @@ class AppSuggestionField<T extends Object> extends StatelessWidget {
       displayStringForOption: selectedText ?? optionLabel,
       optionsBuilder: (value) => options(value.text),
       onSelected: onSelected,
+      textEditingController: controller,
+      focusNode: focusNode,
       fieldViewBuilder: (context, controller, focusNode, _) {
-        return TextField(
+        return TextFormField(
           controller: controller,
           focusNode: focusNode,
           autofocus: autofocus,
-          style: TextStyle(color: textColor, fontSize: 14),
+          style: TextStyle(color: textColor, fontSize: fontSize),
           onChanged: onChanged,
-          onSubmitted: onSubmitted,
+          onFieldSubmitted: onSubmitted,
+          validator: validator,
           decoration: decoration,
         );
       },

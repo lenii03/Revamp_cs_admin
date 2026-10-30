@@ -25,4 +25,26 @@ class AppDateFormatter {
     String two(int number) => number.toString().padLeft(2, '0');
     return '${two(local.day)}-${two(local.month)}-${local.year}';
   }
+
+  /// Parses an API date to local time; null when empty or invalid.
+  static DateTime? tryParseLocal(String raw) {
+    final value = raw.trim();
+    if (value.isEmpty || value == '-') return null;
+    return DateTime.tryParse(value)?.toLocal();
+  }
+
+  static String _two(int number) => number.toString().padLeft(2, '0');
+
+  /// `dd/MM/yyyy`, the old date picker display format.
+  static String toPickerText(DateTime date) =>
+      '${_two(date.day)}/${_two(date.month)}/${date.year}';
+
+  /// `yyyy-MM-dd`, the old BirthDate payload format.
+  static String toApiDate(DateTime date) =>
+      '${date.year}-${_two(date.month)}-${_two(date.day)}';
+
+  /// `yyyy-MM-dd HH:mm:ss`, the old AccountExpired payload format.
+  static String toApiDateTime(DateTime date) =>
+      '${toApiDate(date)} '
+      '${_two(date.hour)}:${_two(date.minute)}:${_two(date.second)}';
 }

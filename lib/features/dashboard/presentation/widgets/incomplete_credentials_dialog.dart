@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/src/app_colors.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../injector.dart';
-import '../../../online/online_id/domain/repositories/online_id_repository.dart';
+import '../../../../core/authorization/app_permission.dart';
+import '../../../online/online_id/domain/entities/online_user.dart';
+import '../../../online/online_id/presentation/bloc/online_id_bloc.dart';
 import '../../../online/online_id/presentation/widgets/add_edit_online_id_dialog.dart';
 import '../../domain/entities/incomplete_credential.dart';
 
@@ -26,7 +28,6 @@ class _IncompleteCredentialsDialogState
     extends State<IncompleteCredentialsDialog> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
-  String? _savingLoginId;
 
   @override
   void dispose() {
@@ -47,66 +48,49 @@ class _IncompleteCredentialsDialogState
     }).toList();
   }
 
-  void _openEditDialog(IncompleteCredential user) {
-    showDialog<void>(
-      context: context,
-      builder: (_) => AddEditOnlineIdDialog(
-        isEdit: true,
-        initialData: {
-          'loginId': user.loginId,
-          'email': user.email == '-' ? '' : user.email,
-          'loginType': user.loginType,
-          'handphoneNo': user.phoneNumber == '-' ? '' : user.phoneNumber,
-          'birthDate': user.birthDate == '-' ? '' : user.birthDate,
-          'accountExpired': user.accountExpired == '-'
-              ? ''
-              : user.accountExpired,
-          'permissions': user.permissions,
-          'status': user.status,
-          'salesId': user.salesId == '-' ? '' : user.salesId,
-        },
-        onSave: (payload) => _saveUser(user, payload),
-      ),
+  Future<void> _openEditDialog(IncompleteCredential user) async {
+    final bloc = locator<OnlineIdBloc>();
+    await showAddEditOnlineIdDialog(
+      context,
+      bloc: bloc,
+      demoOnly:
+          !AppPermissionGate.canCreateOnlineUsers &&
+          AppPermissionGate.canCreateDemoAccounts,
+      user: _toOnlineUser(user),
+      onSaved: () {
+        if (mounted) Navigator.of(context).pop();
+        widget.onUpdated();
+      },
     );
+    await bloc.close();
   }
 
-  Future<void> _saveUser(
-    IncompleteCredential user,
-    Map<String, dynamic> payload,
-  ) async {
-    if (_savingLoginId != null) return;
-    setState(() => _savingLoginId = user.loginId);
-
-    final result = await locator<OnlineIdRepository>().addOnlineUser1(payload);
-    if (!mounted) return;
-
-    result.fold(
-      (error) {
-        setState(() => _savingLoginId = null);
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text('Failed to update ${user.loginId}: $error'),
-              backgroundColor: AppColors.destructiveRedDark,
-            ),
-          );
-      },
-      (_) {
-        final messenger = ScaffoldMessenger.of(context);
-        widget.onUpdated();
-        Navigator.of(context).pop();
-        messenger
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(
-                'The update request for ${user.loginId} was submitted successfully.',
-              ),
-              backgroundColor: AppColors.successGreen,
-            ),
-          );
-      },
+  OnlineUser _toOnlineUser(IncompleteCredential user) {
+    String text(String value) => value == '-' ? '' : value;
+    bool bit(int index) => (user.permissions & (1 << index)) != 0;
+    return OnlineUser(
+      loginId: user.loginId,
+      email: text(user.email),
+      isEmailApproved: null,
+      emailApprovedAt: '',
+      phoneNumber: text(user.phoneNumber),
+      isPhoneNumberApproved: null,
+      phoneNumberApprovedAt: '',
+      birthDate: text(user.birthDate),
+      loginType: user.loginType,
+      status: user.status,
+      errorPwdRetry: 0,
+      errorPinRetry: 0,
+      accountExpired: text(user.accountExpired),
+      created: '',
+      salesId: text(user.salesId),
+      permissions: user.permissions,
+      viewOnly: bit(0),
+      syariah: bit(1),
+      delayed: bit(2),
+      vip: bit(3),
+      research: bit(4),
+      announcement: bit(5),
     );
   }
 
@@ -235,10 +219,7 @@ class _IncompleteCredentialsDialogState
                           user: users[index],
                           separatorColor: separatorColor,
                           secondaryColor: secondaryColor,
-                          saving: _savingLoginId == users[index].loginId,
-                          onEdit: _savingLoginId == null
-                              ? () => _openEditDialog(users[index])
-                              : null,
+                          onEdit: () => _openEditDialog(users[index]),
                         );
                       },
                     ),
@@ -255,15 +236,13 @@ class _CredentialUserRow extends StatelessWidget {
     required this.user,
     required this.separatorColor,
     required this.secondaryColor,
-    required this.saving,
     required this.onEdit,
   });
 
   final IncompleteCredential user;
   final Color separatorColor;
   final Color? secondaryColor;
-  final bool saving;
-  final VoidCallback? onEdit;
+  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -349,22 +328,10 @@ class _CredentialUserRow extends StatelessWidget {
                 side: const BorderSide(color: AppColors.primaryColor),
                 foregroundColor: AppColors.primaryDark,
               ),
-              child: saving
-                  ? const SizedBox(
-                      width: 14,
-                      height: 14,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColors.primaryColor,
-                      ),
-                    )
-                  : const Text(
-                      'Edit',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+              child: const Text(
+                'Edit',
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+              ),
             ),
           ),
         ],
