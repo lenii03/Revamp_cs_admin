@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/src/app_colors.dart';
 import '../../core/theme/theme.dart';
+import 'ignore_key_repeat.dart';
 
 enum AppNoticeType { info, warning, success, error }
 
@@ -13,6 +14,7 @@ class AppConfirmationDialog extends StatelessWidget {
     this.confirmLabel = 'Continue',
     this.cancelLabel = 'Cancel',
     this.isDestructive = false,
+    this.autofocusConfirm = false,
   });
 
   final String title;
@@ -20,6 +22,9 @@ class AppConfirmationDialog extends StatelessWidget {
   final String confirmLabel;
   final String cancelLabel;
   final bool isDestructive;
+
+  /// Lets Enter confirm. A held Enter is ignored so it cannot confirm by itself.
+  final bool autofocusConfirm;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +39,7 @@ class AppConfirmationDialog extends StatelessWidget {
         ? AppColors.destructiveRedDark
         : const Color(0xFFFBBF24);
 
-    return Dialog(
+    final dialog = Dialog(
       backgroundColor: Colors.transparent,
       child: Container(
         width: 380,
@@ -106,6 +111,7 @@ class AppConfirmationDialog extends StatelessWidget {
                 SizedBox(
                   width: 120,
                   child: ElevatedButton(
+                    autofocus: autofocusConfirm,
                     onPressed: () => Navigator.of(context).pop(true),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: isDestructive
@@ -129,6 +135,7 @@ class AppConfirmationDialog extends StatelessWidget {
         ),
       ),
     );
+    return autofocusConfirm ? IgnoreKeyRepeat(child: dialog) : dialog;
   }
 }
 
@@ -149,21 +156,21 @@ class AppNoticeDialog extends StatelessWidget {
   ({IconData icon, Color color}) get _appearance {
     return switch (type) {
       AppNoticeType.warning => (
-          icon: Icons.warning_amber_rounded,
-          color: const Color(0xFFFBBF24),
-        ),
+        icon: Icons.warning_amber_rounded,
+        color: const Color(0xFFFBBF24),
+      ),
       AppNoticeType.success => (
-          icon: Icons.check_circle_outline_rounded,
-          color: AppColors.successGreen,
-        ),
+        icon: Icons.check_circle_outline_rounded,
+        color: AppColors.successGreen,
+      ),
       AppNoticeType.error => (
-          icon: Icons.error_outline_rounded,
-          color: AppColors.destructiveRedDark,
-        ),
+        icon: Icons.error_outline_rounded,
+        color: AppColors.destructiveRedDark,
+      ),
       AppNoticeType.info => (
-          icon: Icons.info_outline_rounded,
-          color: AppColors.primaryDark,
-        ),
+        icon: Icons.info_outline_rounded,
+        color: AppColors.primaryDark,
+      ),
     };
   }
 
@@ -207,11 +214,7 @@ class AppNoticeDialog extends StatelessWidget {
                 color: appearance.color.withValues(alpha: 0.14),
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                appearance.icon,
-                color: appearance.color,
-                size: 30,
-              ),
+              child: Icon(appearance.icon, color: appearance.color, size: 30),
             ),
             const SizedBox(height: 16),
             Text(

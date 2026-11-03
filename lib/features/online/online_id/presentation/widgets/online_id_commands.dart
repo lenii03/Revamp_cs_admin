@@ -9,6 +9,7 @@ import '../bloc/online_id_bloc.dart';
 import '../bloc/online_id_event.dart';
 import 'add_edit_online_id_dialog.dart';
 import 'link_account_dialog.dart';
+import 'reset_online_id_dialog.dart';
 import 'update_status_dialog.dart';
 
 /// Online Id actions shared by the buttons and the table shortcuts.
@@ -72,9 +73,13 @@ void runOnlineIdCommand(BuildContext context, OnlineIdCommand command) {
     case OnlineIdCommand.delete:
       _showDeleteDialog(context, user);
     case OnlineIdCommand.resetPassword:
-      _showResetDialog(context, 'Reset Password', user.loginId);
+      showResetOnlineIdDialog(context, isPassword: true, loginId: user.loginId);
     case OnlineIdCommand.resetPin:
-      _showResetDialog(context, 'Reset PIN', user.loginId);
+      showResetOnlineIdDialog(
+        context,
+        isPassword: false,
+        loginId: user.loginId,
+      );
     case OnlineIdCommand.updateStatus:
       showUpdateStatusDialog(context, user);
     case OnlineIdCommand.sendEmail:
@@ -216,143 +221,6 @@ void _showDeleteDialog(BuildContext context, OnlineUser user) {
                     ),
                     child: const Text(
                       'Confirm',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      );
-    },
-  );
-}
-
-void _showResetDialog(
-  BuildContext context,
-  String actionTitle,
-  String loginId,
-) {
-  final isPassword = actionTitle == 'Reset Password';
-  showDialog(
-    context: context,
-    builder: (ctx) {
-      final isDark = Theme.of(ctx).brightness == Brightness.dark;
-      final dialogBgColor = isDark
-          ? AppColors.systemGroupedBackgroundDark
-          : AppColors.white;
-      final textColor = isDark ? Colors.white : AppColors.black;
-      final inputBgColor = isDark
-          ? AppColors.systemBackgroundDark
-          : AppColors.backgroundLight;
-      final borderColor = isDark
-          ? AppColors.separatorDark
-          : AppColors.lighterGrey;
-
-      return Dialog(
-        backgroundColor: dialogBgColor,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        child: Container(
-          width: 400,
-          padding: const EdgeInsets.all(28.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    actionTitle,
-                    style: TextStyle(
-                      color: textColor,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  InkWell(
-                    onTap: () => Navigator.pop(ctx),
-                    child: const Icon(
-                      Icons.close,
-                      color: AppColors.destructiveRedDark,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              Row(
-                children: [
-                  SizedBox(
-                    width: 100,
-                    child: Text('Login Id', style: TextStyle(color: textColor)),
-                  ),
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        color: inputBgColor,
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: borderColor),
-                      ),
-                      child: Text(loginId, style: TextStyle(color: textColor)),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  OutlinedButton(
-                    onPressed: () => Navigator.pop(ctx),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: textColor,
-                      side: BorderSide(color: borderColor),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    child: const Text('Close'),
-                  ),
-                  const SizedBox(width: 12),
-                  ElevatedButton(
-                    onPressed: () async {
-                      final bloc = context.read<OnlineIdBloc>();
-                      final navigator = Navigator.of(ctx);
-                      final confirmed = await showDialog<bool>(
-                        context: ctx,
-                        builder: (_) => AppConfirmationDialog(
-                          title: 'Confirmation',
-                          message:
-                              'Are you sure you want to reset ${isPassword ? 'Password' : 'PIN'}?',
-                          confirmLabel: 'Submit',
-                        ),
-                      );
-                      if (!(confirmed ?? false)) return;
-                      bloc.add(
-                        OnlineIdEvent.resetOnlineId(
-                          loginId: loginId,
-                          resetType: isPassword ? 'password' : 'pin',
-                        ),
-                      );
-                      navigator.pop();
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryColor,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    child: const Text(
-                      'Submit',
                       style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,

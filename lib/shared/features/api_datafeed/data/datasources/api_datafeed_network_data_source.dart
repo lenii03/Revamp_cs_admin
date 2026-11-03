@@ -68,6 +68,7 @@ abstract class ApiDatafeedNetworkDataSource {
 }
 
 class CsUserModel {}
+
 class ApiDatafeedNetworkDataSourceImpl implements ApiDatafeedNetworkDataSource {
   final DioClient _client;
   const ApiDatafeedNetworkDataSourceImpl(this._client);
@@ -205,8 +206,7 @@ class ApiDatafeedNetworkDataSourceImpl implements ApiDatafeedNetworkDataSource {
       oldLinks = rawOldLinks
           .map((e) => LinkAccountInfoModel.fromMap(e))
           .toList();
-    } catch (_) {
-    }
+    } catch (_) {}
     try {
       final responseNew = await _client.get(
         Endpoint.getLinkedInfoAccountApproval,
@@ -217,8 +217,7 @@ class ApiDatafeedNetworkDataSourceImpl implements ApiDatafeedNetworkDataSource {
       newLinks = rawNewLinks
           .map((e) => NewLinkAccountInfoModel.fromMap(e))
           .toList();
-    } catch (_) {
-    }
+    } catch (_) {}
 
     return {'old': oldLinks, 'new': newLinks};
   }
@@ -489,6 +488,7 @@ class ApiDatafeedNetworkDataSourceImpl implements ApiDatafeedNetworkDataSource {
     }
   }
 }
+
 class ApiDatafeedNetworkDataSourceMockImpl
     implements ApiDatafeedNetworkDataSource {
   const ApiDatafeedNetworkDataSourceMockImpl();
@@ -701,6 +701,8 @@ class ApiDatafeedNetworkDataSourceMockImpl
 
     return [
       SendEmailForgotModel(
+        id: 0,
+        createDate: 0,
         actionType: 1,
         loginId: 'Hidayat',
         email: 'dayatburgerkill389@gmail.com',
@@ -708,6 +710,8 @@ class ApiDatafeedNetworkDataSourceMockImpl
         status: 1,
       ),
       SendEmailForgotModel(
+        id: 0,
+        createDate: 0,
         actionType: 0,
         loginId: 'A007',
         email: 'dalamsyah09@gmail.com',
@@ -715,6 +719,8 @@ class ApiDatafeedNetworkDataSourceMockImpl
         status: 1,
       ),
       SendEmailForgotModel(
+        id: 0,
+        createDate: 0,
         actionType: 1,
         loginId: 'Hidayat',
         email: 'dayatburgerkill389@gmail.com',
@@ -722,6 +728,8 @@ class ApiDatafeedNetworkDataSourceMockImpl
         status: 1,
       ),
       SendEmailForgotModel(
+        id: 0,
+        createDate: 0,
         actionType: 0,
         loginId: 'Hidayat',
         email: 'dayatburgerkill389@gmail.com',

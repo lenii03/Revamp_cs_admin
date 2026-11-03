@@ -20,6 +20,7 @@ import 'package:el_csadmin/features/online/online_id/domain/repositories/online_
 import 'package:el_csadmin/features/online/online_id/domain/usecases/online_id_usecases.dart';
 import 'package:el_csadmin/features/online/online_id/presentation/bloc/online_id_bloc.dart';
 import 'package:el_csadmin/features/user_communication/approve_opening/presentation/bloc/approve_opening_bloc.dart';
+import 'package:el_csadmin/features/user_communication/approve_opening/presentation/bloc/opening_account_picker_cubit.dart';
 import 'package:el_csadmin/features/user_communication/approve_opening/data/datasources/approve_opening_remote_data_source.dart';
 import 'package:el_csadmin/features/user_communication/approve_opening/data/repositories/approve_opening_repository_impl.dart';
 import 'package:el_csadmin/features/user_communication/approve_opening/domain/repositories/approve_opening_repository.dart';
@@ -31,6 +32,9 @@ import 'package:el_csadmin/features/user_communication/notification/domain/repos
 import 'package:el_csadmin/features/user_communication/notification/domain/usecases/notification_usecases.dart';
 import 'package:el_csadmin/features/user_communication/send_email/presentation/bloc/send_email_bloc.dart';
 import 'package:el_csadmin/features/user_communication/send_email/data/repositories/send_email_queue_repository.dart';
+import 'package:el_csadmin/features/user_communication/send_email/data/datasources/send_email_remote_data_source.dart';
+import 'package:el_csadmin/features/user_communication/send_email/domain/repositories/send_email_repository.dart';
+import 'package:el_csadmin/features/user_communication/send_email/domain/usecases/send_email_usecases.dart';
 import 'package:get_it/get_it.dart';
 import 'data/local/session_service.dart';
 import 'data/remote/dio_client.dart';
@@ -115,8 +119,14 @@ Future<void> setupLocator() async {
   locator.registerFactory<DashboardBloc>(
     () => DashboardBloc(getMetrics: locator<GetDashboardMetricsUseCase>()),
   );
-  locator.registerLazySingleton<SendEmailQueueRepository>(
-    () => SendEmailQueueRepository(locator<SessionService>()),
+  locator.registerLazySingleton<SendEmailRemoteDataSource>(
+    () => SendEmailRemoteDataSourceImpl(locator<DioClient>()),
+  );
+  locator.registerLazySingleton<SendEmailRepository>(
+    () => SendEmailQueueRepository(
+      locator<SessionService>(),
+      remoteDataSource: locator<SendEmailRemoteDataSource>(),
+    ),
   );
 
   locator.registerLazySingleton<ManageCsRemoteDataSource>(
@@ -227,7 +237,7 @@ Future<void> setupLocator() async {
       updateStatus: locator<UpdateOnlineUserStatusUseCase>(),
       sendOpeningEmail: locator<SendOnlineUserOpeningEmailUseCase>(),
       sessionService: locator<SessionService>(),
-      queueRepository: locator<SendEmailQueueRepository>(),
+      queueRepository: locator<SendEmailRepository>(),
     ),
   );
   locator.registerLazySingleton<ApprovalRemoteDataSource>(
@@ -269,15 +279,23 @@ Future<void> setupLocator() async {
   );
   locator.registerFactory(
     () => SendEmailForgotBloc(
-      queueRepository: locator<SendEmailQueueRepository>(),
+      getRequests: GetForgotEmailRequestsUseCase(
+        locator<SendEmailRepository>(),
+      ),
+      clearPending: ClearPendingForgotEmailsUseCase(
+        locator<SendEmailRepository>(),
+      ),
+      sendEmail: SendForgotEmailUseCase(locator<SendEmailRepository>()),
     ),
   );
   locator.registerLazySingleton<ApproveOpeningRemoteDataSource>(
     () => locator<ApproveOpeningRemoteDataSourceImpl>(),
   );
   locator.registerLazySingleton<ApproveOpeningRepository>(
-    () =>
-        ApproveOpeningRepositoryImpl(locator<ApproveOpeningRemoteDataSource>()),
+    () => ApproveOpeningRepositoryImpl(
+      locator<ApproveOpeningRemoteDataSource>(),
+      locator<SessionService>(),
+    ),
   );
   locator.registerLazySingleton(
     () => GetOpeningAccountsUseCase(locator<ApproveOpeningRepository>()),
@@ -292,9 +310,13 @@ Future<void> setupLocator() async {
   );
   locator.registerFactory<ApproveOpeningBloc>(
     () => ApproveOpeningBloc(
-      getAccounts: locator<GetOpeningAccountsUseCase>(),
       sendEmail: locator<SendOpeningAccountEmailUseCase>(),
-      sessionService: locator<SessionService>(),
+    ),
+  );
+  locator.registerFactory<OpeningAccountPickerCubit>(
+    () => OpeningAccountPickerCubit(
+      getAccounts: locator<GetOpeningAccountsUseCase>(),
+      getSuggestions: locator<GetOpeningAccountSuggestionsUseCase>(),
     ),
   );
   locator.registerLazySingleton<NotificationRemoteDataSource>(
