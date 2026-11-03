@@ -1,180 +1,201 @@
-import 'package:el_csadmin/features/online/approval/data/models/approval_screen_model.dart';
-import 'package:el_csadmin/features/online/approval/presentation/bloc/approval_state.dart';
-import 'package:el_csadmin/data/local/session_service.dart';
+import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../../core/entities/paginated_result.dart';
+import '../../domain/entities/approval_query.dart';
+import '../../domain/entities/approval_request.dart';
 import '../../domain/usecases/approval_usecases.dart';
 import 'approval_event.dart';
+import 'approval_state.dart';
 
 class ApprovalScreenBloc
     extends Bloc<ApprovalScreenEvent, ApprovalScreenState> {
-  final GetApprovalsUseCase _getApprovals;
-  final UpdateApprovalStatusUseCase _updateApprovalStatus;
-  final GetApprovalLinkedAccountsDetailUseCase _getLinkedAccountsDetail;
-  final SessionService _sessionService;
-  String? currentSearch;
-  int? currentActionType;
-  int? currentStatus;
-  int currentPage = 1;
-  int currentSize = 30;
-  bool lastActionSucceeded = false;
-  bool lastActionRefreshFailed = false;
-  String? lastActionError;
-  List<ApprovalScreenModel> _lastLoadedApprovals = const [];
-
-  void applyFilters({String? search, int? actionType, int? status}) {
-    currentSearch = search?.trim();
-    currentActionType = actionType;
-    currentStatus = status;
-    currentPage = 1;
-    add(const ApprovalScreenEvent.fetchApprovals());
-  }
-
   ApprovalScreenBloc({
     required GetApprovalsUseCase getApprovals,
+    required GetApprovalSuggestionsUseCase getSuggestions,
     required UpdateApprovalStatusUseCase updateApprovalStatus,
-    required GetApprovalLinkedAccountsDetailUseCase getLinkedAccountsDetail,
-    required SessionService sessionService,
   }) : _getApprovals = getApprovals,
+       _getSuggestions = getSuggestions,
        _updateApprovalStatus = updateApprovalStatus,
-       _getLinkedAccountsDetail = getLinkedAccountsDetail,
-       _sessionService = sessionService,
-       super(const ApprovalScreenState.initial()) {
-    on<ApprovalScreenEvent>((event, emit) async {
-      await event.map(
-        fetchApprovals: (_) async => await _onFetchApprovals(emit),
-        approveItem: (e) async => await _onApproveItem(e.data, emit),
-        rejectItem: (e) async => await _onRejectItem(e.data, emit),
+       super(const ApprovalScreenState()) {
+    on<FetchApprovals>(_onFetchApprovals);
+    on<LoadApprovalSuggestions>(_onLoadSuggestions);
+    on<ApplyApprovalFilters>((event, emit) {
+      emit(
+        state.copyWith(
+          query: event.query?.trim() ?? state.query,
+          actionFilter: event.actionType ?? state.actionFilter,
+          statusFilter: event.status ?? state.statusFilter,
+        ),
       );
+      add(const FetchApprovals(page: 1));
     });
+    on<ChangeApprovalPage>((event, emit) {
+      if (event.page < 1 || event.page == state.page) return;
+      if (state.totalPages > 0 && event.page > state.totalPages) return;
+      add(FetchApprovals(page: event.page));
+    });
+    on<ChangeApprovalPageSize>((event, emit) {
+      final newTotalPages = (state.totalItems / event.pageSize).ceil();
+      var page = state.page;
+      if (page > newTotalPages) page = newTotalPages;
+      if (page < 1) page = 1;
+      add(FetchApprovals(page: page, pageSize: event.pageSize));
+    });
+    on<ApproveApproval>(
+      (event, emit) => _onDecision(event.request, ApprovalAction.approve, emit),
+    );
+    on<RejectApproval>(
+      (event, emit) => _onDecision(event.request, ApprovalAction.reject, emit),
+    );
   }
 
-  Future<void> _onFetchApprovals(
-    Emitter<ApprovalScreenState> emit, {
-    bool preserveDataOnError = false,
-  }) async {
-    if (!preserveDataOnError) {
-      emit(const ApprovalScreenState.loading());
-    }
+  final GetApprovalsUseCase _getApprovals;
+  final GetApprovalSuggestionsUseCase _getSuggestions;
+  final UpdateApprovalStatusUseCase _updateApprovalStatus;
+  int _latestFetch = 0;
 
-    final result = await _getApprovals(
-      search: currentSearch,
-      actionType: currentActionType,
-      status: currentStatus,
-      page: currentPage,
-      size: currentSize,
-    );
+  Future<Either<String, PaginatedResult<ApprovalRequest>>> _load(
+    int page,
+    int pageSize,
+  ) => _getApprovals(
+    ApprovalQuery.fromSearch(
+      state.query,
+      page: page,
+      size: pageSize,
+      actionType: state.actionFilter,
+      status: state.statusFilter,
+    ),
+  );
+
+  bool _isPastLastPage(PaginatedResult<ApprovalRequest> result, int page) =>
+      result.items.isEmpty && result.totalPages > 0 && page > result.totalPages;
+
+  ApprovalScreenState _withResult(
+    PaginatedResult<ApprovalRequest> result,
+    int pageSize,
+  ) => state.copyWith(
+    status: ApprovalStatus.success,
+    items: result.items,
+    page: result.currentPage < 1 ? 1 : result.currentPage,
+    pageSize: pageSize,
+    totalItems: result.totalItems,
+    totalPages: result.totalPages,
+    errorMessage: '',
+  );
+
+  Future<void> _onFetchApprovals(
+    FetchApprovals event,
+    Emitter<ApprovalScreenState> emit,
+  ) async {
+    final page = event.page ?? state.page;
+    final pageSize = event.pageSize ?? state.pageSize;
+    final fetchId = ++_latestFetch;
+
+    if (!event.silent) {
+      emit(state.copyWith(status: ApprovalStatus.loading, errorMessage: ''));
+    }
+    final result = await _load(page, pageSize);
+    if (fetchId != _latestFetch) return;
 
     result.fold(
       (error) {
-        if (preserveDataOnError && _lastLoadedApprovals.isNotEmpty) {
-          lastActionRefreshFailed = true;
-          emit(ApprovalScreenState.loaded(_lastLoadedApprovals));
+        if (event.silent) return;
+        emit(
+          state.copyWith(
+            status: ApprovalStatus.failure,
+            items: const [],
+            errorMessage: error,
+          ),
+        );
+      },
+      (result) {
+        if (_isPastLastPage(result, page)) {
+          add(
+            FetchApprovals(
+              page: result.totalPages,
+              pageSize: pageSize,
+              silent: event.silent,
+            ),
+          );
           return;
         }
-        emit(ApprovalScreenState.error(error));
-      },
-      (data) {
-        _lastLoadedApprovals = List.unmodifiable(data);
-        emit(ApprovalScreenState.loaded(data));
+        emit(_withResult(result, pageSize));
       },
     );
   }
 
-  Future<Map<String, dynamic>> getLinkedAccountsDetail(
-    String loginId,
-    String approvalId,
+  Future<void> _onLoadSuggestions(
+    LoadApprovalSuggestions event,
+    Emitter<ApprovalScreenState> emit,
   ) async {
-    final result = await _getLinkedAccountsDetail(
-      loginId: loginId,
-      approvalId: approvalId,
-    );
-    return result.fold(
-      (_) => const <String, dynamic>{'old': [], 'new': []},
-      (detail) => detail,
+    final result = await _getSuggestions();
+    result.fold(
+      (_) {},
+      (suggestions) => emit(state.copyWith(suggestions: suggestions)),
     );
   }
 
-  Future<void> _onApproveItem(
-    ApprovalScreenModel data,
+  Future<void> _onDecision(
+    ApprovalRequest request,
+    ApprovalAction action,
     Emitter<ApprovalScreenState> emit,
   ) async {
-    await _updateApproval(data, status: 2, actionName: 'approve', emit: emit);
-  }
+    if (state.isActionInProgress) return;
+    emit(
+      state.copyWith(
+        action: action,
+        actionStatus: ApprovalActionStatus.inProgress,
+        actionTarget: request.loginId,
+        actionMessage: '',
+        refreshFailed: false,
+      ),
+    );
 
-  Future<void> _onRejectItem(
-    ApprovalScreenModel data,
-    Emitter<ApprovalScreenState> emit,
-  ) async {
-    await _updateApproval(data, status: 0, actionName: 'reject', emit: emit);
-  }
-
-  Future<void> _updateApproval(
-    ApprovalScreenModel data, {
-    required int status,
-    required String actionName,
-    required Emitter<ApprovalScreenState> emit,
-  }) async {
-    lastActionSucceeded = false;
-    lastActionRefreshFailed = false;
-    lastActionError = null;
-    final approvalId = int.tryParse(data.approvalId);
-    if (approvalId == null) {
-      _emitActionFailure(
-        emit,
-        'Failed to $actionName: invalid ApprovalId (${data.approvalId})',
+    final saved = await _updateApprovalStatus(
+      request,
+      approve: action == ApprovalAction.approve,
+    );
+    final error = saved.fold((error) => error, (_) => null);
+    if (error != null) {
+      emit(
+        state.copyWith(
+          actionStatus: ApprovalActionStatus.failure,
+          actionMessage: error,
+        ),
       );
       return;
     }
 
-    final approvedBy = _sessionService.read(SessionKey.loginId);
-    if (approvedBy.isEmpty) {
-      _emitActionFailure(
-        emit,
-        'Failed to $actionName: the active CS Login ID was not found. Please log in again.',
-      );
+    final page = state.page;
+    final pageSize = state.pageSize;
+    final fetchId = ++_latestFetch;
+    final refreshed = await _load(page, pageSize);
+    if (fetchId != _latestFetch) {
+      emit(state.copyWith(actionStatus: ApprovalActionStatus.success));
       return;
     }
 
-    var actionTypeId = 1;
-    if (data.action.toLowerCase() == 'edit') {
-      actionTypeId = 2;
-    } else if (data.action.toLowerCase() == 'delete') {
-      actionTypeId = 3;
-    }
-
-    final result = await _updateApprovalStatus({
-      'ApprovalId': approvalId,
-      'ApprovedBy': approvedBy,
-      'Email': data.email == '-' ? '' : data.email,
-      'LoginId': data.loginId,
-      'Status': status,
-      'ActionType': actionTypeId,
-    });
-
-    await result.fold(
-      (error) async {
-        _emitActionFailure(emit, 'Failed to $actionName: $error');
-      },
-      (_) async {
-        lastActionSucceeded = true;
-        await _onFetchApprovals(emit, preserveDataOnError: true);
+    refreshed.fold(
+      (_) => emit(
+        state.copyWith(
+          actionStatus: ApprovalActionStatus.success,
+          refreshFailed: true,
+        ),
+      ),
+      (result) {
+        if (_isPastLastPage(result, page)) {
+          emit(state.copyWith(actionStatus: ApprovalActionStatus.success));
+          add(FetchApprovals(page: result.totalPages, pageSize: pageSize));
+          return;
+        }
+        emit(
+          _withResult(
+            result,
+            pageSize,
+          ).copyWith(actionStatus: ApprovalActionStatus.success),
+        );
       },
     );
-  }
-
-  void _emitActionFailure(
-    Emitter<ApprovalScreenState> emit,
-    String message,
-  ) {
-    lastActionError = message;
-    if (_lastLoadedApprovals.isNotEmpty) {
-      // Force an observable state transition. Emitting the same loaded list
-      // directly is ignored by Bloc, which would suppress the action error
-      // notification while the UI correctly keeps the existing list visible.
-      emit(const ApprovalScreenState.loading());
-      emit(ApprovalScreenState.loaded(_lastLoadedApprovals));
-      return;
-    }
-    emit(ApprovalScreenState.error(message));
   }
 }

@@ -8,6 +8,7 @@ import 'package:el_csadmin/features/dashboard/domain/repositories/dashboard_repo
 import 'package:el_csadmin/features/dashboard/domain/usecases/get_dashboard_metrics_usecase.dart';
 import 'package:el_csadmin/features/dashboard/presentation/bloc/dashboard_bloc.dart';
 import 'package:el_csadmin/features/online/approval/presentation/bloc/approval_bloc.dart';
+import 'package:el_csadmin/features/online/approval/presentation/bloc/approval_linked_accounts_cubit.dart';
 import 'package:el_csadmin/features/online/approval/data/datasources/approval_remote_data_source.dart';
 import 'package:el_csadmin/features/online/approval/data/repositories/approval_repository_impl.dart';
 import 'package:el_csadmin/features/online/approval/domain/repositories/approval_repository.dart';
@@ -233,24 +234,37 @@ Future<void> setupLocator() async {
     () => locator<ApprovalRemoteDataSourceImpl>(),
   );
   locator.registerLazySingleton<ApprovalRepository>(
-    () => ApprovalRepositoryImpl(locator<ApprovalRemoteDataSource>()),
+    () => ApprovalRepositoryImpl(
+      locator<ApprovalRemoteDataSource>(),
+      locator<SessionService>(),
+    ),
   );
   locator.registerLazySingleton(
     () => GetApprovalsUseCase(locator<ApprovalRepository>()),
   );
   locator.registerLazySingleton(
+    () => GetApprovalSuggestionsUseCase(locator<ApprovalRepository>()),
+  );
+  locator.registerLazySingleton(
     () => UpdateApprovalStatusUseCase(locator<ApprovalRepository>()),
   );
   locator.registerLazySingleton(
-    () => GetApprovalLinkedAccountsDetailUseCase(locator<ApprovalRepository>()),
+    () => GetApprovalLinkedAccountsUseCase(locator<ApprovalRepository>()),
+  );
+  locator.registerLazySingleton(
+    () => GetApprovalNewLinkedAccountsUseCase(locator<ApprovalRepository>()),
   );
   locator.registerFactory<ApprovalScreenBloc>(
     () => ApprovalScreenBloc(
       getApprovals: locator<GetApprovalsUseCase>(),
+      getSuggestions: locator<GetApprovalSuggestionsUseCase>(),
       updateApprovalStatus: locator<UpdateApprovalStatusUseCase>(),
-      getLinkedAccountsDetail:
-          locator<GetApprovalLinkedAccountsDetailUseCase>(),
-      sessionService: locator<SessionService>(),
+    ),
+  );
+  locator.registerFactory<ApprovalLinkedAccountsCubit>(
+    () => ApprovalLinkedAccountsCubit(
+      getLinkedAccounts: locator<GetApprovalLinkedAccountsUseCase>(),
+      getNewLinkedAccounts: locator<GetApprovalNewLinkedAccountsUseCase>(),
     ),
   );
   locator.registerFactory(

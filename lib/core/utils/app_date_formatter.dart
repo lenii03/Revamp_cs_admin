@@ -26,6 +26,15 @@ class AppDateFormatter {
     return '${two(local.day)}-${two(local.month)}-${local.year}';
   }
 
+  /// `dd-MM-yy HH:mm` in local time, like the old linked account tables.
+  static String toDayMonthShortYearMinute(String raw) {
+    final local = tryParseLocal(raw);
+    if (local == null) return raw.trim().isEmpty ? '-' : raw.trim();
+    final year = _two(local.year % 100);
+    return '${_two(local.day)}-${_two(local.month)}-$year '
+        '${_two(local.hour)}:${_two(local.minute)}';
+  }
+
   /// Parses an API date to local time; null when empty or invalid.
   static DateTime? tryParseLocal(String raw) {
     final value = raw.trim();
