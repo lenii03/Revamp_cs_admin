@@ -1,237 +1,69 @@
 import 'package:flutter/material.dart';
-import 'package:trina_grid/trina_grid.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../../../../../core/theme/src/app_colors.dart';
 import '../../../../../injector.dart';
-import '../../domain/repositories/approve_opening_repository.dart';
-import '../../../../../shared/widgets/app_data_grid.dart';
-import '../../data/models/approve_opening_account_model.dart';
+import '../../../../../shared/widgets/app_notice_dialog.dart';
+import '../../../../../shared/widgets/app_pagination_bar.dart';
+import '../../../../../shared/widgets/app_suggestion_field.dart';
+import '../../domain/entities/opening_account_suggestion.dart';
 import '../bloc/approve_opening_bloc.dart';
 import '../bloc/approve_opening_event.dart';
+import '../bloc/opening_account_picker_cubit.dart';
+import '../bloc/opening_account_picker_state.dart';
+import 'opening_account_grid.dart';
 
-class AddOpeningAccountDialog extends StatefulWidget {
-  final ApproveOpeningBloc parentBloc;
-  const AddOpeningAccountDialog({super.key, required this.parentBloc});
-
-  @override
-  State<AddOpeningAccountDialog> createState() =>
-      _AddOpeningAccountDialogState();
+Future<void> showAddOpeningAccountDialog(BuildContext context) {
+  final bloc = context.read<ApproveOpeningBloc>();
+  return showDialog<void>(
+    context: context,
+    builder: (_) => MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: bloc),
+        BlocProvider(
+          create: (_) => locator<OpeningAccountPickerCubit>()
+            ..load()
+            ..loadSuggestions(),
+        ),
+      ],
+      child: const AddOpeningAccountDialog(),
+    ),
+  );
 }
 
-class _AddOpeningAccountDialogState extends State<AddOpeningAccountDialog> {
-  List<ApproveOpeningAccountModel> _apiResults = [];
-  List<ApproveOpeningAccountModel> _filteredResults = [];
-  List<ApproveOpeningAccountModel> _suggestions = [];
-  ApproveOpeningAccountModel? _selectedAccount;
-  bool _isLoading = true;
-  String? _loadError;
+/// Stays open after Add so several accounts can be picked, like the old app.
+class AddOpeningAccountDialog extends StatelessWidget {
+  const AddOpeningAccountDialog({super.key});
 
-  @override
-  void initState() {
-    super.initState();
-    _fetchData();
-    _loadSuggestions();
-  }
+  void _add(BuildContext context) {
+    final bloc = context.read<ApproveOpeningBloc>();
+    final selected = context.read<OpeningAccountPickerCubit>().state.selected;
 
-  Future<void> _loadSuggestions() async {
-    final result = await locator<ApproveOpeningRepository>().fetchSuggestions();
-    if (!mounted) return;
-    result.fold(
-      (error) => debugPrint('Suggestion error: $error'),
-      (data) => setState(() => _suggestions = data),
+    void warn(String message) => showDialog<void>(
+      context: context,
+      builder: (_) => AppNoticeDialog(
+        title: 'Warning',
+        message: message,
+        type: AppNoticeType.warning,
+      ),
     );
-  }
 
-  Future<void> _selectSuggestion(ApproveOpeningAccountModel suggestion) async {
-    setState(() {
-      _isLoading = true;
-      _loadError = null;
-    });
-    final result = await locator<ApproveOpeningRepository>().fetchAccounts(
-      size: 30,
-      custId: suggestion.custId,
-      loginId: suggestion.loginId,
-    );
-    if (!mounted) return;
-    result.fold(
-      (error) => setState(() {
-        _isLoading = false;
-        _loadError = error;
-      }),
-      (data) => setState(() {
-        _isLoading = false;
-        _filteredResults = data;
-        _selectedAccount = data.isNotEmpty ? data.first : null;
-      }),
-    );
-  }
-
-  Future<void> _fetchData() async {
-    if (mounted) {
-      setState(() {
-        _isLoading = true;
-        _loadError = null;
-      });
+    if (selected == null) return warn('Please select a Login Id first!');
+    if (bloc.state.isStaged(selected)) {
+      return warn('Selected Login Id and Account Id exist!');
     }
-    final cachedData = widget.parentBloc.apiAccountsList;
-
-    if (cachedData.isNotEmpty) {
-      setState(() {
-        _isLoading = false;
-        _apiResults = List.from(cachedData);
-        _filteredResults = List.from(cachedData);
-      });
-      return;
-    }
-
-    final result = await locator<ApproveOpeningRepository>().fetchAccounts(
-      size: 30,
-    );
-    if (!mounted) return;
-    result.fold(
-      (error) => setState(() {
-        _isLoading = false;
-        _loadError = error;
-      }),
-      (data) => setState(() {
-        _isLoading = false;
-        widget.parentBloc.apiAccountsList = data;
-        _apiResults = data;
-        _filteredResults = data;
-      }),
-    );
-  }
-
-  void _runFilter(String enteredKeyword) {
-    List<ApproveOpeningAccountModel> results = [];
-    final keyword = enteredKeyword.trim();
-    if (keyword.isEmpty) {
-      results = _apiResults;
-    } else if (keyword.contains(' - ')) {
-      final parts = keyword.split(' - ');
-      final custId = parts.first.trim().toLowerCase();
-      final loginId = parts.skip(1).join(' - ').trim().toLowerCase();
-      results = _apiResults.where((item) {
-        return item.custId.toLowerCase() == custId &&
-            item.loginId.toLowerCase() == loginId;
-      }).toList();
-    } else {
-      results = _apiResults.where((item) {
-        final searchLower = keyword.toLowerCase();
-        return item.loginId.toLowerCase().contains(searchLower) ||
-            item.custId.toLowerCase().contains(searchLower) ||
-            item.name.toLowerCase().contains(searchLower);
-      }).toList();
-    }
-
-    setState(() {
-      _filteredResults = results;
-      _selectedAccount = null;
-    });
-  }
-
-  Widget _buildDialogTable() {
-    final List<TrinaColumn> columns = [
-      TrinaColumn(
-        frozen: TrinaColumnFrozen.start,
-        title: 'Login Id',
-        field: 'loginId',
-        type: TrinaColumnType.text(),
-        width: 100,
-        readOnly: true,
+    bloc.add(AddToStaging(selected));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('${selected.loginId} - ${selected.custId} added'),
+        backgroundColor: Colors.green,
       ),
-      TrinaColumn(
-        frozen: TrinaColumnFrozen.start,
-        title: 'Account Id',
-        field: 'custId',
-        type: TrinaColumnType.text(),
-        width: 120,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        frozen: TrinaColumnFrozen.start,
-        title: 'Name',
-        field: 'name',
-        type: TrinaColumnType.text(),
-        width: 200,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'RDN Account',
-        field: 'rdnAccount',
-        type: TrinaColumnType.text(),
-        width: 150,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'RDN Bank',
-        field: 'rdnBank',
-        type: TrinaColumnType.text(),
-        width: 120,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'Investor No',
-        field: 'investorNo',
-        type: TrinaColumnType.text(),
-        width: 150,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'KSEI Id',
-        field: 'kseiId',
-        type: TrinaColumnType.text(),
-        width: 120,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'Email',
-        field: 'email',
-        type: TrinaColumnType.text(),
-        width: 200,
-        readOnly: true,
-      ),
-    ];
-
-    final List<TrinaRow> rows = _filteredResults.map((item) {
-      return TrinaRow(
-        cells: {
-          'loginId': TrinaCell(value: item.loginId),
-          'custId': TrinaCell(value: item.custId),
-          'name': TrinaCell(value: item.name),
-          'rdnAccount': TrinaCell(value: item.rdnAccount),
-          'rdnBank': TrinaCell(value: item.rdnBank),
-          'investorNo': TrinaCell(value: item.investorNo),
-          'kseiId': TrinaCell(value: item.kseiId),
-          'email': TrinaCell(value: item.email),
-        },
-      );
-    }).toList();
-
-    return AppDataGrid(
-      mode: TrinaGridMode.selectWithOneTap,
-      columns: columns,
-      rows: rows,
-      onSelected: (event) {
-        try {
-          final String clickedLoginId =
-              event.row.cells['loginId']?.value.toString() ?? '';
-          final String clickedCustId =
-              event.row.cells['custId']?.value.toString() ?? '';
-          setState(() {
-            _selectedAccount = _filteredResults.firstWhere(
-              (acc) =>
-                  acc.loginId == clickedLoginId && acc.custId == clickedCustId,
-            );
-          });
-        } catch (e) {
-          debugPrint("❌ ERROR SAAT KLIK BARIS: $e");
-        }
-      },
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final cubit = context.read<OpeningAccountPickerCubit>();
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final dialogBgColor = isDark
         ? AppColors.systemGroupedBackgroundDark
@@ -244,11 +76,11 @@ class _AddOpeningAccountDialogState extends State<AddOpeningAccountDialog> {
 
     return Dialog(
       backgroundColor: dialogBgColor,
-      surfaceTintColor: Colors.transparent, 
+      surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Container(
         width: 900,
-        height: 600,
+        height: 640,
         padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -257,9 +89,9 @@ class _AddOpeningAccountDialogState extends State<AddOpeningAccountDialog> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  "Add Opening Account",
+                  'Add Opening Account',
                   style: TextStyle(
-                    color: textColor, 
+                    color: textColor,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
@@ -269,90 +101,45 @@ class _AddOpeningAccountDialogState extends State<AddOpeningAccountDialog> {
                   icon: const Icon(
                     Icons.close,
                     color: AppColors.destructiveRedDark,
-                  ), 
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 16),
-            Autocomplete<ApproveOpeningAccountModel>(
-              displayStringForOption: (item) =>
-                  '${item.custId} - ${item.loginId}',
-              optionsBuilder: (textEditingValue) {
-                final query = textEditingValue.text.trim().toLowerCase();
-                if (query.isEmpty) {
-                  return const Iterable<ApproveOpeningAccountModel>.empty();
-                }
-                return _suggestions.where(
-                  (item) =>
-                      item.custId.toLowerCase().contains(query) ||
-                      item.loginId.toLowerCase().contains(query) ||
-                      item.name.toLowerCase().contains(query),
-                );
-              },
-              onSelected: _selectSuggestion,
-              fieldViewBuilder:
-                  (context, controller, focusNode, onFieldSubmitted) {
-                    return TextField(
-                      controller: controller,
-                      focusNode: focusNode,
-                      style: TextStyle(color: textColor),
-                      onChanged: _runFilter,
-                      onSubmitted: (_) => onFieldSubmitted(),
-                      decoration: InputDecoration(
-                        hintText: "Search Account ID, Login ID, or Name",
-                        hintStyle: TextStyle(color: hintColor),
-                        suffixIcon: Icon(Icons.search, color: hintColor),
-                        filled: true,
-                        fillColor: Colors.transparent,
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: BorderSide(color: separatorColor),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(
-                            color: AppColors.primaryColor,
-                          ),
-                        ),
-                      ),
-                    );
+            LayoutBuilder(
+              builder: (context, constraints) => Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: separatorColor),
+                ),
+                child: AppSuggestionField<OpeningAccountSuggestion>(
+                  autofocus: true,
+                  optionsMaxWidth: constraints.maxWidth,
+                  options: (query) => cubit.state.suggestions
+                      .where((item) => item.matches(query))
+                      .take(50),
+                  optionLabel: (option) => option.label,
+                  onSelected: (option) => cubit.search(option.label),
+                  onChanged: (value) {
+                    if (value.trim().isEmpty && cubit.state.query.isNotEmpty) {
+                      cubit.search('');
+                    }
                   },
-              optionsViewBuilder: (context, onSelected, options) {
-                return Align(
-                  alignment: Alignment.topLeft,
-                  child: Material(
-                    elevation: 8,
-                    color: dialogBgColor,
-                    borderRadius: BorderRadius.circular(8),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: 600,
-                        maxHeight: 240,
-                      ),
-                      child: ListView.builder(
-                        padding: EdgeInsets.zero,
-                        shrinkWrap: true,
-                        itemCount: options.length,
-                        itemBuilder: (context, index) {
-                          final item = options.elementAt(index);
-                          return ListTile(
-                            dense: true,
-                            title: Text(
-                              '${item.custId} - ${item.loginId}',
-                              style: TextStyle(color: textColor),
-                            ),
-                            subtitle: Text(
-                              item.name,
-                              style: TextStyle(color: hintColor),
-                            ),
-                            onTap: () => onSelected(item),
-                          );
-                        },
-                      ),
+                  onSubmitted: cubit.search,
+                  decoration: InputDecoration(
+                    hintText: 'Search Account ID',
+                    hintStyle: TextStyle(color: hintColor),
+                    suffixIcon: Icon(Icons.search, color: hintColor),
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 12,
+                      horizontal: 16,
                     ),
                   ),
-                );
-              },
+                ),
+              ),
             ),
             const SizedBox(height: 16),
             Expanded(
@@ -361,96 +148,46 @@ class _AddOpeningAccountDialogState extends State<AddOpeningAccountDialog> {
                   border: Border.all(color: separatorColor),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: _isLoading
-                    ? const SizedBox.expand()
-                    : _loadError != null
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.error_outline_rounded,
-                                color: AppColors.destructiveRedDark,
-                                size: 40,
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                'Failed to load opening accounts\n$_loadError',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(color: textColor),
-                              ),
-                              const SizedBox(height: 16),
-                              OutlinedButton.icon(
-                                onPressed: _fetchData,
-                                icon: const Icon(Icons.refresh_rounded),
-                                label: const Text('Try Again'),
-                              ),
-                            ],
-                          ),
-                        ),
-                      )
-                    : _filteredResults.isEmpty
-                    ? Center(
-                        child: Text(
-                          'No opening account data found',
-                          style: TextStyle(color: hintColor),
-                        ),
-                      )
-                    : _buildDialogTable(),
+                child:
+                    BlocBuilder<
+                      OpeningAccountPickerCubit,
+                      OpeningAccountPickerState
+                    >(
+                      buildWhen: (previous, current) =>
+                          previous.isLoading != current.isLoading ||
+                          previous.errorMessage != current.errorMessage ||
+                          previous.items != current.items,
+                      builder: (context, state) =>
+                          _table(context, state, textColor, hintColor),
+                    ),
               ),
             ),
-            const SizedBox(height: 16),
+            BlocBuilder<OpeningAccountPickerCubit, OpeningAccountPickerState>(
+              builder: (context, state) => AppPaginationBar(
+                page: state.page,
+                pageSize: state.pageSize,
+                totalItems: state.totalItems,
+                totalPages: state.totalPages,
+                enabled: !state.isLoading,
+                onPageChanged: cubit.changePage,
+                onPageSizeChanged: cubit.changePageSize,
+              ),
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: Text(
-                    "Close",
-                    style: TextStyle(color: hintColor), 
-                  ),
+                  child: Text('Close', style: TextStyle(color: hintColor)),
                 ),
                 const SizedBox(width: 16),
                 ElevatedButton(
-                  onPressed: () {
-                    final selected = _selectedAccount;
-                    if (selected == null) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text("Please select an account first"),
-                        ),
-                      );
-                      return;
-                    }
-
-                    if (widget.parentBloc.isStaged(selected)) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            "This Login ID and Account ID have already been added",
-                          ),
-                        ),
-                      );
-                      return;
-                    }
-
-                    widget.parentBloc.add(AddToStaging(selected));
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          "${selected.loginId} - ${selected.custId} added successfully",
-                        ),
-                        backgroundColor: Colors.green,
-                      ),
-                    );
-                  },
+                  onPressed: () => _add(context),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primaryColor,
                   ),
                   child: const Text(
-                    "Add",
+                    'Add',
                     style: TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
@@ -462,6 +199,53 @@ class _AddOpeningAccountDialogState extends State<AddOpeningAccountDialog> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _table(
+    BuildContext context,
+    OpeningAccountPickerState state,
+    Color textColor,
+    Color hintColor,
+  ) {
+    final cubit = context.read<OpeningAccountPickerCubit>();
+    if (state.isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.primaryColor),
+      );
+    }
+    if (state.errorMessage.isNotEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              state.errorMessage,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.destructiveRedDark),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: cubit.load,
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: const Text('Reload'),
+            ),
+          ],
+        ),
+      );
+    }
+    if (state.items.isEmpty) {
+      return Center(
+        child: Text(
+          'No opening account data found',
+          style: TextStyle(color: hintColor),
+        ),
+      );
+    }
+    return OpeningAccountGrid(
+      accounts: state.items,
+      highlightFirstRow: true,
+      onSelected: cubit.select,
     );
   }
 }

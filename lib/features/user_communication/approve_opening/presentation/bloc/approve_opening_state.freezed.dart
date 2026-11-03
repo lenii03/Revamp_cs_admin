@@ -15,30 +15,67 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ApproveOpeningState {
 
-
+ List<OpeningAccount> get staged; OpeningAccount? get selected; bool get isSending;/// Set when a send finishes; [noticeId] announces each new result.
+ String get notice; bool get noticeIsError; int get noticeId;
+/// Create a copy of ApproveOpeningState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ApproveOpeningStateCopyWith<ApproveOpeningState> get copyWith => _$ApproveOpeningStateCopyWithImpl<ApproveOpeningState>(this as ApproveOpeningState, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ApproveOpeningState);
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ApproveOpeningState&&const DeepCollectionEquality().equals(other.staged, staged)&&(identical(other.selected, selected) || other.selected == selected)&&(identical(other.isSending, isSending) || other.isSending == isSending)&&(identical(other.notice, notice) || other.notice == notice)&&(identical(other.noticeIsError, noticeIsError) || other.noticeIsError == noticeIsError)&&(identical(other.noticeId, noticeId) || other.noticeId == noticeId));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(staged),selected,isSending,notice,noticeIsError,noticeId);
 
 @override
 String toString() {
-  return 'ApproveOpeningState()';
+  return 'ApproveOpeningState(staged: $staged, selected: $selected, isSending: $isSending, notice: $notice, noticeIsError: $noticeIsError, noticeId: $noticeId)';
 }
 
 
 }
 
 /// @nodoc
-class $ApproveOpeningStateCopyWith<$Res>  {
-$ApproveOpeningStateCopyWith(ApproveOpeningState _, $Res Function(ApproveOpeningState) __);
+abstract mixin class $ApproveOpeningStateCopyWith<$Res>  {
+  factory $ApproveOpeningStateCopyWith(ApproveOpeningState value, $Res Function(ApproveOpeningState) _then) = _$ApproveOpeningStateCopyWithImpl;
+@useResult
+$Res call({
+ List<OpeningAccount> staged, OpeningAccount? selected, bool isSending, String notice, bool noticeIsError, int noticeId
+});
+
+
+
+
+}
+/// @nodoc
+class _$ApproveOpeningStateCopyWithImpl<$Res>
+    implements $ApproveOpeningStateCopyWith<$Res> {
+  _$ApproveOpeningStateCopyWithImpl(this._self, this._then);
+
+  final ApproveOpeningState _self;
+  final $Res Function(ApproveOpeningState) _then;
+
+/// Create a copy of ApproveOpeningState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? staged = null,Object? selected = freezed,Object? isSending = null,Object? notice = null,Object? noticeIsError = null,Object? noticeId = null,}) {
+  return _then(ApproveOpeningState(
+staged: null == staged ? _self.staged : staged // ignore: cast_nullable_to_non_nullable
+as List<OpeningAccount>,selected: freezed == selected ? _self.selected : selected // ignore: cast_nullable_to_non_nullable
+as OpeningAccount?,isSending: null == isSending ? _self.isSending : isSending // ignore: cast_nullable_to_non_nullable
+as bool,notice: null == notice ? _self.notice : notice // ignore: cast_nullable_to_non_nullable
+as String,noticeIsError: null == noticeIsError ? _self.noticeIsError : noticeIsError // ignore: cast_nullable_to_non_nullable
+as bool,noticeId: null == noticeId ? _self.noticeId : noticeId // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
 }
 
 
@@ -56,14 +93,11 @@ extension ApproveOpeningStatePatterns on ApproveOpeningState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( ApproveOpeningInitial value)?  initial,TResult Function( ApproveOpeningLoading value)?  loading,TResult Function( ApproveOpeningLoaded value)?  loaded,TResult Function( ApproveOpeningError value)?  error,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ApproveOpeningState value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case ApproveOpeningInitial() when initial != null:
-return initial(_that);case ApproveOpeningLoading() when loading != null:
-return loading(_that);case ApproveOpeningLoaded() when loaded != null:
-return loaded(_that);case ApproveOpeningError() when error != null:
-return error(_that);case _:
+case _ApproveOpeningState() when $default != null:
+return $default(_that);case _:
   return orElse();
 
 }
@@ -81,14 +115,11 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( ApproveOpeningInitial value)  initial,required TResult Function( ApproveOpeningLoading value)  loading,required TResult Function( ApproveOpeningLoaded value)  loaded,required TResult Function( ApproveOpeningError value)  error,}){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ApproveOpeningState value)  $default,){
 final _that = this;
 switch (_that) {
-case ApproveOpeningInitial():
-return initial(_that);case ApproveOpeningLoading():
-return loading(_that);case ApproveOpeningLoaded():
-return loaded(_that);case ApproveOpeningError():
-return error(_that);case _:
+case _ApproveOpeningState():
+return $default(_that);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -105,14 +136,11 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( ApproveOpeningInitial value)?  initial,TResult? Function( ApproveOpeningLoading value)?  loading,TResult? Function( ApproveOpeningLoaded value)?  loaded,TResult? Function( ApproveOpeningError value)?  error,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ApproveOpeningState value)?  $default,){
 final _that = this;
 switch (_that) {
-case ApproveOpeningInitial() when initial != null:
-return initial(_that);case ApproveOpeningLoading() when loading != null:
-return loading(_that);case ApproveOpeningLoaded() when loaded != null:
-return loaded(_that);case ApproveOpeningError() when error != null:
-return error(_that);case _:
+case _ApproveOpeningState() when $default != null:
+return $default(_that);case _:
   return null;
 
 }
@@ -129,13 +157,10 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( List<ApproveOpeningAccountModel> data,  ApproveOpeningAccountModel? selectedAccount,  bool isSending,  String? notification,  bool notificationIsError)?  loaded,TResult Function( String message)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<OpeningAccount> staged,  OpeningAccount? selected,  bool isSending,  String notice,  bool noticeIsError,  int noticeId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case ApproveOpeningInitial() when initial != null:
-return initial();case ApproveOpeningLoading() when loading != null:
-return loading();case ApproveOpeningLoaded() when loaded != null:
-return loaded(_that.data,_that.selectedAccount,_that.isSending,_that.notification,_that.notificationIsError);case ApproveOpeningError() when error != null:
-return error(_that.message);case _:
+case _ApproveOpeningState() when $default != null:
+return $default(_that.staged,_that.selected,_that.isSending,_that.notice,_that.noticeIsError,_that.noticeId);case _:
   return orElse();
 
 }
@@ -153,13 +178,10 @@ return error(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( List<ApproveOpeningAccountModel> data,  ApproveOpeningAccountModel? selectedAccount,  bool isSending,  String? notification,  bool notificationIsError)  loaded,required TResult Function( String message)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<OpeningAccount> staged,  OpeningAccount? selected,  bool isSending,  String notice,  bool noticeIsError,  int noticeId)  $default,) {final _that = this;
 switch (_that) {
-case ApproveOpeningInitial():
-return initial();case ApproveOpeningLoading():
-return loading();case ApproveOpeningLoaded():
-return loaded(_that.data,_that.selectedAccount,_that.isSending,_that.notification,_that.notificationIsError);case ApproveOpeningError():
-return error(_that.message);case _:
+case _ApproveOpeningState():
+return $default(_that.staged,_that.selected,_that.isSending,_that.notice,_that.noticeIsError,_that.noticeId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -176,13 +198,10 @@ return error(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( List<ApproveOpeningAccountModel> data,  ApproveOpeningAccountModel? selectedAccount,  bool isSending,  String? notification,  bool notificationIsError)?  loaded,TResult? Function( String message)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<OpeningAccount> staged,  OpeningAccount? selected,  bool isSending,  String notice,  bool noticeIsError,  int noticeId)?  $default,) {final _that = this;
 switch (_that) {
-case ApproveOpeningInitial() when initial != null:
-return initial();case ApproveOpeningLoading() when loading != null:
-return loading();case ApproveOpeningLoaded() when loaded != null:
-return loaded(_that.data,_that.selectedAccount,_that.isSending,_that.notification,_that.notificationIsError);case ApproveOpeningError() when error != null:
-return error(_that.message);case _:
+case _ApproveOpeningState() when $default != null:
+return $default(_that.staged,_that.selected,_that.isSending,_that.notice,_that.noticeIsError,_that.noticeId);case _:
   return null;
 
 }
@@ -193,117 +212,55 @@ return error(_that.message);case _:
 /// @nodoc
 
 
-class ApproveOpeningInitial implements ApproveOpeningState {
-  const ApproveOpeningInitial();
+class _ApproveOpeningState extends ApproveOpeningState {
+  const _ApproveOpeningState({ List<OpeningAccount> staged = const <OpeningAccount>[], this.selected, this.isSending = false, this.notice = '', this.noticeIsError = false, this.noticeId = 0}): _staged = staged,super._();
   
 
-
-
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ApproveOpeningInitial);
-}
-
-
-@override
-int get hashCode => runtimeType.hashCode;
-
-@override
-String toString() {
-  return 'ApproveOpeningState.initial()';
-}
-
-
-}
-
-
-
-
-/// @nodoc
-
-
-class ApproveOpeningLoading implements ApproveOpeningState {
-  const ApproveOpeningLoading();
-  
-
-
-
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ApproveOpeningLoading);
-}
-
-
-@override
-int get hashCode => runtimeType.hashCode;
-
-@override
-String toString() {
-  return 'ApproveOpeningState.loading()';
-}
-
-
-}
-
-
-
-
-/// @nodoc
-
-
-class ApproveOpeningLoaded implements ApproveOpeningState {
-  const ApproveOpeningLoaded( List<ApproveOpeningAccountModel> data, {this.selectedAccount, this.isSending = false, this.notification, this.notificationIsError = false}): _data = data;
-  
-
- final  List<ApproveOpeningAccountModel> _data;
- List<ApproveOpeningAccountModel> get data {
-  if (_data is EqualUnmodifiableListView) return _data;
+ final  List<OpeningAccount> _staged;
+@override@JsonKey() List<OpeningAccount> get staged {
+  if (_staged is EqualUnmodifiableListView) return _staged;
   // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_data);
+  return EqualUnmodifiableListView(_staged);
 }
 
- final  ApproveOpeningAccountModel? selectedAccount;
-@JsonKey() final  bool isSending;
- final  String? notification;
-@JsonKey() final  bool notificationIsError;
+@override final  OpeningAccount? selected;
+@override@JsonKey() final  bool isSending;
+/// Set when a send finishes; [noticeId] announces each new result.
+@override@JsonKey() final  String notice;
+@override@JsonKey() final  bool noticeIsError;
+@override@JsonKey() final  int noticeId;
 
 /// Create a copy of ApproveOpeningState
 /// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
+@override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$ApproveOpeningLoadedCopyWith<ApproveOpeningLoaded> get copyWith => _$ApproveOpeningLoadedCopyWithImpl<ApproveOpeningLoaded>(this, _$identity);
+_$ApproveOpeningStateCopyWith<_ApproveOpeningState> get copyWith => __$ApproveOpeningStateCopyWithImpl<_ApproveOpeningState>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ApproveOpeningLoaded&&const DeepCollectionEquality().equals(other._data, _data)&&(identical(other.selectedAccount, selectedAccount) || other.selectedAccount == selectedAccount)&&(identical(other.isSending, isSending) || other.isSending == isSending)&&(identical(other.notification, notification) || other.notification == notification)&&(identical(other.notificationIsError, notificationIsError) || other.notificationIsError == notificationIsError));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ApproveOpeningState&&const DeepCollectionEquality().equals(other._staged, _staged)&&(identical(other.selected, selected) || other.selected == selected)&&(identical(other.isSending, isSending) || other.isSending == isSending)&&(identical(other.notice, notice) || other.notice == notice)&&(identical(other.noticeIsError, noticeIsError) || other.noticeIsError == noticeIsError)&&(identical(other.noticeId, noticeId) || other.noticeId == noticeId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_data),selectedAccount,isSending,notification,notificationIsError);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_staged),selected,isSending,notice,noticeIsError,noticeId);
 
 @override
 String toString() {
-  return 'ApproveOpeningState.loaded(data: $data, selectedAccount: $selectedAccount, isSending: $isSending, notification: $notification, notificationIsError: $notificationIsError)';
+  return 'ApproveOpeningState(staged: $staged, selected: $selected, isSending: $isSending, notice: $notice, noticeIsError: $noticeIsError, noticeId: $noticeId)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $ApproveOpeningLoadedCopyWith<$Res> implements $ApproveOpeningStateCopyWith<$Res> {
-  factory $ApproveOpeningLoadedCopyWith(ApproveOpeningLoaded value, $Res Function(ApproveOpeningLoaded) _then) = _$ApproveOpeningLoadedCopyWithImpl;
-@useResult
+abstract mixin class _$ApproveOpeningStateCopyWith<$Res> implements $ApproveOpeningStateCopyWith<$Res> {
+  factory _$ApproveOpeningStateCopyWith(_ApproveOpeningState value, $Res Function(_ApproveOpeningState) _then) = __$ApproveOpeningStateCopyWithImpl;
+@override @useResult
 $Res call({
- List<ApproveOpeningAccountModel> data, ApproveOpeningAccountModel? selectedAccount, bool isSending, String? notification, bool notificationIsError
+ List<OpeningAccount> staged, OpeningAccount? selected, bool isSending, String notice, bool noticeIsError, int noticeId
 });
 
 
@@ -311,89 +268,24 @@ $Res call({
 
 }
 /// @nodoc
-class _$ApproveOpeningLoadedCopyWithImpl<$Res>
-    implements $ApproveOpeningLoadedCopyWith<$Res> {
-  _$ApproveOpeningLoadedCopyWithImpl(this._self, this._then);
+class __$ApproveOpeningStateCopyWithImpl<$Res>
+    implements _$ApproveOpeningStateCopyWith<$Res> {
+  __$ApproveOpeningStateCopyWithImpl(this._self, this._then);
 
-  final ApproveOpeningLoaded _self;
-  final $Res Function(ApproveOpeningLoaded) _then;
-
-/// Create a copy of ApproveOpeningState
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? data = null,Object? selectedAccount = freezed,Object? isSending = null,Object? notification = freezed,Object? notificationIsError = null,}) {
-  return _then(ApproveOpeningLoaded(
-null == data ? _self._data : data // ignore: cast_nullable_to_non_nullable
-as List<ApproveOpeningAccountModel>,selectedAccount: freezed == selectedAccount ? _self.selectedAccount : selectedAccount // ignore: cast_nullable_to_non_nullable
-as ApproveOpeningAccountModel?,isSending: null == isSending ? _self.isSending : isSending // ignore: cast_nullable_to_non_nullable
-as bool,notification: freezed == notification ? _self.notification : notification // ignore: cast_nullable_to_non_nullable
-as String?,notificationIsError: null == notificationIsError ? _self.notificationIsError : notificationIsError // ignore: cast_nullable_to_non_nullable
-as bool,
-  ));
-}
-
-
-}
-
-/// @nodoc
-
-
-class ApproveOpeningError implements ApproveOpeningState {
-  const ApproveOpeningError(this.message);
-  
-
- final  String message;
+  final _ApproveOpeningState _self;
+  final $Res Function(_ApproveOpeningState) _then;
 
 /// Create a copy of ApproveOpeningState
 /// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$ApproveOpeningErrorCopyWith<ApproveOpeningError> get copyWith => _$ApproveOpeningErrorCopyWithImpl<ApproveOpeningError>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ApproveOpeningError&&(identical(other.message, message) || other.message == message));
-}
-
-
-@override
-int get hashCode => Object.hash(runtimeType,message);
-
-@override
-String toString() {
-  return 'ApproveOpeningState.error(message: $message)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $ApproveOpeningErrorCopyWith<$Res> implements $ApproveOpeningStateCopyWith<$Res> {
-  factory $ApproveOpeningErrorCopyWith(ApproveOpeningError value, $Res Function(ApproveOpeningError) _then) = _$ApproveOpeningErrorCopyWithImpl;
-@useResult
-$Res call({
- String message
-});
-
-
-
-
-}
-/// @nodoc
-class _$ApproveOpeningErrorCopyWithImpl<$Res>
-    implements $ApproveOpeningErrorCopyWith<$Res> {
-  _$ApproveOpeningErrorCopyWithImpl(this._self, this._then);
-
-  final ApproveOpeningError _self;
-  final $Res Function(ApproveOpeningError) _then;
-
-/// Create a copy of ApproveOpeningState
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? message = null,}) {
-  return _then(ApproveOpeningError(
-null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
-as String,
+@override @pragma('vm:prefer-inline') $Res call({Object? staged = null,Object? selected = freezed,Object? isSending = null,Object? notice = null,Object? noticeIsError = null,Object? noticeId = null,}) {
+  return _then(_ApproveOpeningState(
+staged: null == staged ? _self._staged : staged // ignore: cast_nullable_to_non_nullable
+as List<OpeningAccount>,selected: freezed == selected ? _self.selected : selected // ignore: cast_nullable_to_non_nullable
+as OpeningAccount?,isSending: null == isSending ? _self.isSending : isSending // ignore: cast_nullable_to_non_nullable
+as bool,notice: null == notice ? _self.notice : notice // ignore: cast_nullable_to_non_nullable
+as String,noticeIsError: null == noticeIsError ? _self.noticeIsError : noticeIsError // ignore: cast_nullable_to_non_nullable
+as bool,noticeId: null == noticeId ? _self.noticeId : noticeId // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 

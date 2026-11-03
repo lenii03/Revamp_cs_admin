@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../../../../../injector.dart';
 import '../bloc/approve_opening_bloc.dart';
-import '../widgets/approve_opening_table_widget.dart';
 import '../widgets/approve_opening_action_widget.dart';
+import '../widgets/approve_opening_table_widget.dart';
 
 class ApproveOpeningAccountPage extends StatelessWidget {
   const ApproveOpeningAccountPage({super.key});
@@ -22,7 +23,7 @@ class ApproveOpeningAccountPage extends StatelessWidget {
             Text(
               'Approval Opening Accounts',
               style: TextStyle(
-                color: textColor, 
+                color: textColor,
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
               ),

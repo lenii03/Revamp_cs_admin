@@ -1,23 +1,24 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import '../../data/models/approve_opening_account_model.dart';
+import '../../domain/entities/opening_account.dart';
 
 part 'approve_opening_state.freezed.dart';
 
 @freezed
 abstract class ApproveOpeningState with _$ApproveOpeningState {
-  const factory ApproveOpeningState.initial() = ApproveOpeningInitial;
-
-  const factory ApproveOpeningState.loading() = ApproveOpeningLoading;
-
-  const factory ApproveOpeningState.loaded(
-    List<ApproveOpeningAccountModel> data, {
-    ApproveOpeningAccountModel? selectedAccount,
+  const factory ApproveOpeningState({
+    @Default(<OpeningAccount>[]) List<OpeningAccount> staged,
+    OpeningAccount? selected,
     @Default(false) bool isSending,
-    String? notification,
-    @Default(false) bool notificationIsError, 
-  }) = ApproveOpeningLoaded;
 
-  const factory ApproveOpeningState.error(String message) = ApproveOpeningError;
+    /// Set when a send finishes; [noticeId] announces each new result.
+    @Default('') String notice,
+    @Default(false) bool noticeIsError,
+    @Default(0) int noticeId,
+  }) = _ApproveOpeningState;
+
+  const ApproveOpeningState._();
+
+  bool isStaged(OpeningAccount account) =>
+      staged.any((item) => item.isSameAccount(account));
 }
-   

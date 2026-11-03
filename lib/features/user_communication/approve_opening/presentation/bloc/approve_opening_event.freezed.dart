@@ -56,16 +56,16 @@ extension ApproveOpeningEventPatterns on ApproveOpeningEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AddToStaging value)?  addToStaging,TResult Function( RemoveFromStaging value)?  removeFromStaging,TResult Function( ClearStaging value)?  clearStaging,TResult Function( SelectStagedAccount value)?  selectStagedAccount,TResult Function( SendEmailOpeningAccount value)?  sendEmailOpeningAccount,TResult Function( SendEmailOpeningAccountToAll value)?  sendEmailOpeningAccountToAll,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AddToStaging value)?  addToStaging,TResult Function( RemoveSelectedAccount value)?  removeSelected,TResult Function( ClearStaging value)?  clearStaging,TResult Function( SelectStagedAccount value)?  selectAccount,TResult Function( SendEmailToSelected value)?  sendSelected,TResult Function( SendEmailToAll value)?  sendToAll,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case AddToStaging() when addToStaging != null:
-return addToStaging(_that);case RemoveFromStaging() when removeFromStaging != null:
-return removeFromStaging(_that);case ClearStaging() when clearStaging != null:
-return clearStaging(_that);case SelectStagedAccount() when selectStagedAccount != null:
-return selectStagedAccount(_that);case SendEmailOpeningAccount() when sendEmailOpeningAccount != null:
-return sendEmailOpeningAccount(_that);case SendEmailOpeningAccountToAll() when sendEmailOpeningAccountToAll != null:
-return sendEmailOpeningAccountToAll(_that);case _:
+return addToStaging(_that);case RemoveSelectedAccount() when removeSelected != null:
+return removeSelected(_that);case ClearStaging() when clearStaging != null:
+return clearStaging(_that);case SelectStagedAccount() when selectAccount != null:
+return selectAccount(_that);case SendEmailToSelected() when sendSelected != null:
+return sendSelected(_that);case SendEmailToAll() when sendToAll != null:
+return sendToAll(_that);case _:
   return orElse();
 
 }
@@ -83,19 +83,16 @@ return sendEmailOpeningAccountToAll(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AddToStaging value)  addToStaging,required TResult Function( RemoveFromStaging value)  removeFromStaging,required TResult Function( ClearStaging value)  clearStaging,required TResult Function( SelectStagedAccount value)  selectStagedAccount,required TResult Function( SendEmailOpeningAccount value)  sendEmailOpeningAccount,required TResult Function( SendEmailOpeningAccountToAll value)  sendEmailOpeningAccountToAll,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AddToStaging value)  addToStaging,required TResult Function( RemoveSelectedAccount value)  removeSelected,required TResult Function( ClearStaging value)  clearStaging,required TResult Function( SelectStagedAccount value)  selectAccount,required TResult Function( SendEmailToSelected value)  sendSelected,required TResult Function( SendEmailToAll value)  sendToAll,}){
 final _that = this;
 switch (_that) {
 case AddToStaging():
-return addToStaging(_that);case RemoveFromStaging():
-return removeFromStaging(_that);case ClearStaging():
+return addToStaging(_that);case RemoveSelectedAccount():
+return removeSelected(_that);case ClearStaging():
 return clearStaging(_that);case SelectStagedAccount():
-return selectStagedAccount(_that);case SendEmailOpeningAccount():
-return sendEmailOpeningAccount(_that);case SendEmailOpeningAccountToAll():
-return sendEmailOpeningAccountToAll(_that);case _:
-  throw StateError('Unexpected subclass');
-
-}
+return selectAccount(_that);case SendEmailToSelected():
+return sendSelected(_that);case SendEmailToAll():
+return sendToAll(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -109,16 +106,16 @@ return sendEmailOpeningAccountToAll(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AddToStaging value)?  addToStaging,TResult? Function( RemoveFromStaging value)?  removeFromStaging,TResult? Function( ClearStaging value)?  clearStaging,TResult? Function( SelectStagedAccount value)?  selectStagedAccount,TResult? Function( SendEmailOpeningAccount value)?  sendEmailOpeningAccount,TResult? Function( SendEmailOpeningAccountToAll value)?  sendEmailOpeningAccountToAll,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AddToStaging value)?  addToStaging,TResult? Function( RemoveSelectedAccount value)?  removeSelected,TResult? Function( ClearStaging value)?  clearStaging,TResult? Function( SelectStagedAccount value)?  selectAccount,TResult? Function( SendEmailToSelected value)?  sendSelected,TResult? Function( SendEmailToAll value)?  sendToAll,}){
 final _that = this;
 switch (_that) {
 case AddToStaging() when addToStaging != null:
-return addToStaging(_that);case RemoveFromStaging() when removeFromStaging != null:
-return removeFromStaging(_that);case ClearStaging() when clearStaging != null:
-return clearStaging(_that);case SelectStagedAccount() when selectStagedAccount != null:
-return selectStagedAccount(_that);case SendEmailOpeningAccount() when sendEmailOpeningAccount != null:
-return sendEmailOpeningAccount(_that);case SendEmailOpeningAccountToAll() when sendEmailOpeningAccountToAll != null:
-return sendEmailOpeningAccountToAll(_that);case _:
+return addToStaging(_that);case RemoveSelectedAccount() when removeSelected != null:
+return removeSelected(_that);case ClearStaging() when clearStaging != null:
+return clearStaging(_that);case SelectStagedAccount() when selectAccount != null:
+return selectAccount(_that);case SendEmailToSelected() when sendSelected != null:
+return sendSelected(_that);case SendEmailToAll() when sendToAll != null:
+return sendToAll(_that);case _:
   return null;
 
 }
@@ -135,15 +132,15 @@ return sendEmailOpeningAccountToAll(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( ApproveOpeningAccountModel account)?  addToStaging,TResult Function( ApproveOpeningAccountModel account)?  removeFromStaging,TResult Function()?  clearStaging,TResult Function( ApproveOpeningAccountModel account)?  selectStagedAccount,TResult Function( String loginId,  String custId)?  sendEmailOpeningAccount,TResult Function()?  sendEmailOpeningAccountToAll,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( OpeningAccount account)?  addToStaging,TResult Function()?  removeSelected,TResult Function()?  clearStaging,TResult Function( OpeningAccount? account)?  selectAccount,TResult Function()?  sendSelected,TResult Function()?  sendToAll,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AddToStaging() when addToStaging != null:
-return addToStaging(_that.account);case RemoveFromStaging() when removeFromStaging != null:
-return removeFromStaging(_that.account);case ClearStaging() when clearStaging != null:
-return clearStaging();case SelectStagedAccount() when selectStagedAccount != null:
-return selectStagedAccount(_that.account);case SendEmailOpeningAccount() when sendEmailOpeningAccount != null:
-return sendEmailOpeningAccount(_that.loginId,_that.custId);case SendEmailOpeningAccountToAll() when sendEmailOpeningAccountToAll != null:
-return sendEmailOpeningAccountToAll();case _:
+return addToStaging(_that.account);case RemoveSelectedAccount() when removeSelected != null:
+return removeSelected();case ClearStaging() when clearStaging != null:
+return clearStaging();case SelectStagedAccount() when selectAccount != null:
+return selectAccount(_that.account);case SendEmailToSelected() when sendSelected != null:
+return sendSelected();case SendEmailToAll() when sendToAll != null:
+return sendToAll();case _:
   return orElse();
 
 }
@@ -161,18 +158,15 @@ return sendEmailOpeningAccountToAll();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( ApproveOpeningAccountModel account)  addToStaging,required TResult Function( ApproveOpeningAccountModel account)  removeFromStaging,required TResult Function()  clearStaging,required TResult Function( ApproveOpeningAccountModel account)  selectStagedAccount,required TResult Function( String loginId,  String custId)  sendEmailOpeningAccount,required TResult Function()  sendEmailOpeningAccountToAll,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( OpeningAccount account)  addToStaging,required TResult Function()  removeSelected,required TResult Function()  clearStaging,required TResult Function( OpeningAccount? account)  selectAccount,required TResult Function()  sendSelected,required TResult Function()  sendToAll,}) {final _that = this;
 switch (_that) {
 case AddToStaging():
-return addToStaging(_that.account);case RemoveFromStaging():
-return removeFromStaging(_that.account);case ClearStaging():
+return addToStaging(_that.account);case RemoveSelectedAccount():
+return removeSelected();case ClearStaging():
 return clearStaging();case SelectStagedAccount():
-return selectStagedAccount(_that.account);case SendEmailOpeningAccount():
-return sendEmailOpeningAccount(_that.loginId,_that.custId);case SendEmailOpeningAccountToAll():
-return sendEmailOpeningAccountToAll();case _:
-  throw StateError('Unexpected subclass');
-
-}
+return selectAccount(_that.account);case SendEmailToSelected():
+return sendSelected();case SendEmailToAll():
+return sendToAll();}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -186,15 +180,15 @@ return sendEmailOpeningAccountToAll();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( ApproveOpeningAccountModel account)?  addToStaging,TResult? Function( ApproveOpeningAccountModel account)?  removeFromStaging,TResult? Function()?  clearStaging,TResult? Function( ApproveOpeningAccountModel account)?  selectStagedAccount,TResult? Function( String loginId,  String custId)?  sendEmailOpeningAccount,TResult? Function()?  sendEmailOpeningAccountToAll,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( OpeningAccount account)?  addToStaging,TResult? Function()?  removeSelected,TResult? Function()?  clearStaging,TResult? Function( OpeningAccount? account)?  selectAccount,TResult? Function()?  sendSelected,TResult? Function()?  sendToAll,}) {final _that = this;
 switch (_that) {
 case AddToStaging() when addToStaging != null:
-return addToStaging(_that.account);case RemoveFromStaging() when removeFromStaging != null:
-return removeFromStaging(_that.account);case ClearStaging() when clearStaging != null:
-return clearStaging();case SelectStagedAccount() when selectStagedAccount != null:
-return selectStagedAccount(_that.account);case SendEmailOpeningAccount() when sendEmailOpeningAccount != null:
-return sendEmailOpeningAccount(_that.loginId,_that.custId);case SendEmailOpeningAccountToAll() when sendEmailOpeningAccountToAll != null:
-return sendEmailOpeningAccountToAll();case _:
+return addToStaging(_that.account);case RemoveSelectedAccount() when removeSelected != null:
+return removeSelected();case ClearStaging() when clearStaging != null:
+return clearStaging();case SelectStagedAccount() when selectAccount != null:
+return selectAccount(_that.account);case SendEmailToSelected() when sendSelected != null:
+return sendSelected();case SendEmailToAll() when sendToAll != null:
+return sendToAll();case _:
   return null;
 
 }
@@ -209,7 +203,7 @@ class AddToStaging implements ApproveOpeningEvent {
   const AddToStaging(this.account);
   
 
- final  ApproveOpeningAccountModel account;
+ final  OpeningAccount account;
 
 /// Create a copy of ApproveOpeningEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -241,7 +235,7 @@ abstract mixin class $AddToStagingCopyWith<$Res> implements $ApproveOpeningEvent
   factory $AddToStagingCopyWith(AddToStaging value, $Res Function(AddToStaging) _then) = _$AddToStagingCopyWithImpl;
 @useResult
 $Res call({
- ApproveOpeningAccountModel account
+ OpeningAccount account
 });
 
 
@@ -261,7 +255,7 @@ class _$AddToStagingCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') $Res call({Object? account = null,}) {
   return _then(AddToStaging(
 null == account ? _self.account : account // ignore: cast_nullable_to_non_nullable
-as ApproveOpeningAccountModel,
+as OpeningAccount,
   ));
 }
 
@@ -271,68 +265,34 @@ as ApproveOpeningAccountModel,
 /// @nodoc
 
 
-class RemoveFromStaging implements ApproveOpeningEvent {
-  const RemoveFromStaging(this.account);
+class RemoveSelectedAccount implements ApproveOpeningEvent {
+  const RemoveSelectedAccount();
   
 
- final  ApproveOpeningAccountModel account;
 
-/// Create a copy of ApproveOpeningEvent
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$RemoveFromStagingCopyWith<RemoveFromStaging> get copyWith => _$RemoveFromStagingCopyWithImpl<RemoveFromStaging>(this, _$identity);
+
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoveFromStaging&&(identical(other.account, account) || other.account == account));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoveSelectedAccount);
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,account);
+int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'ApproveOpeningEvent.removeFromStaging(account: $account)';
+  return 'ApproveOpeningEvent.removeSelected()';
 }
 
 
 }
 
-/// @nodoc
-abstract mixin class $RemoveFromStagingCopyWith<$Res> implements $ApproveOpeningEventCopyWith<$Res> {
-  factory $RemoveFromStagingCopyWith(RemoveFromStaging value, $Res Function(RemoveFromStaging) _then) = _$RemoveFromStagingCopyWithImpl;
-@useResult
-$Res call({
- ApproveOpeningAccountModel account
-});
 
 
-
-
-}
-/// @nodoc
-class _$RemoveFromStagingCopyWithImpl<$Res>
-    implements $RemoveFromStagingCopyWith<$Res> {
-  _$RemoveFromStagingCopyWithImpl(this._self, this._then);
-
-  final RemoveFromStaging _self;
-  final $Res Function(RemoveFromStaging) _then;
-
-/// Create a copy of ApproveOpeningEvent
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? account = null,}) {
-  return _then(RemoveFromStaging(
-null == account ? _self.account : account // ignore: cast_nullable_to_non_nullable
-as ApproveOpeningAccountModel,
-  ));
-}
-
-
-}
 
 /// @nodoc
 
@@ -373,7 +333,7 @@ class SelectStagedAccount implements ApproveOpeningEvent {
   const SelectStagedAccount(this.account);
   
 
- final  ApproveOpeningAccountModel account;
+ final  OpeningAccount? account;
 
 /// Create a copy of ApproveOpeningEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -394,7 +354,7 @@ int get hashCode => Object.hash(runtimeType,account);
 
 @override
 String toString() {
-  return 'ApproveOpeningEvent.selectStagedAccount(account: $account)';
+  return 'ApproveOpeningEvent.selectAccount(account: $account)';
 }
 
 
@@ -405,7 +365,7 @@ abstract mixin class $SelectStagedAccountCopyWith<$Res> implements $ApproveOpeni
   factory $SelectStagedAccountCopyWith(SelectStagedAccount value, $Res Function(SelectStagedAccount) _then) = _$SelectStagedAccountCopyWithImpl;
 @useResult
 $Res call({
- ApproveOpeningAccountModel account
+ OpeningAccount? account
 });
 
 
@@ -422,10 +382,10 @@ class _$SelectStagedAccountCopyWithImpl<$Res>
 
 /// Create a copy of ApproveOpeningEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? account = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? account = freezed,}) {
   return _then(SelectStagedAccount(
-null == account ? _self.account : account // ignore: cast_nullable_to_non_nullable
-as ApproveOpeningAccountModel,
+freezed == account ? _self.account : account // ignore: cast_nullable_to_non_nullable
+as OpeningAccount?,
   ));
 }
 
@@ -435,76 +395,8 @@ as ApproveOpeningAccountModel,
 /// @nodoc
 
 
-class SendEmailOpeningAccount implements ApproveOpeningEvent {
-  const SendEmailOpeningAccount({required this.loginId, required this.custId});
-  
-
- final  String loginId;
- final  String custId;
-
-/// Create a copy of ApproveOpeningEvent
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$SendEmailOpeningAccountCopyWith<SendEmailOpeningAccount> get copyWith => _$SendEmailOpeningAccountCopyWithImpl<SendEmailOpeningAccount>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SendEmailOpeningAccount&&(identical(other.loginId, loginId) || other.loginId == loginId)&&(identical(other.custId, custId) || other.custId == custId));
-}
-
-
-@override
-int get hashCode => Object.hash(runtimeType,loginId,custId);
-
-@override
-String toString() {
-  return 'ApproveOpeningEvent.sendEmailOpeningAccount(loginId: $loginId, custId: $custId)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $SendEmailOpeningAccountCopyWith<$Res> implements $ApproveOpeningEventCopyWith<$Res> {
-  factory $SendEmailOpeningAccountCopyWith(SendEmailOpeningAccount value, $Res Function(SendEmailOpeningAccount) _then) = _$SendEmailOpeningAccountCopyWithImpl;
-@useResult
-$Res call({
- String loginId, String custId
-});
-
-
-
-
-}
-/// @nodoc
-class _$SendEmailOpeningAccountCopyWithImpl<$Res>
-    implements $SendEmailOpeningAccountCopyWith<$Res> {
-  _$SendEmailOpeningAccountCopyWithImpl(this._self, this._then);
-
-  final SendEmailOpeningAccount _self;
-  final $Res Function(SendEmailOpeningAccount) _then;
-
-/// Create a copy of ApproveOpeningEvent
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? loginId = null,Object? custId = null,}) {
-  return _then(SendEmailOpeningAccount(
-loginId: null == loginId ? _self.loginId : loginId // ignore: cast_nullable_to_non_nullable
-as String,custId: null == custId ? _self.custId : custId // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
-
-}
-
-/// @nodoc
-
-
-class SendEmailOpeningAccountToAll implements ApproveOpeningEvent {
-  const SendEmailOpeningAccountToAll();
+class SendEmailToSelected implements ApproveOpeningEvent {
+  const SendEmailToSelected();
   
 
 
@@ -514,7 +406,7 @@ class SendEmailOpeningAccountToAll implements ApproveOpeningEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SendEmailOpeningAccountToAll);
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SendEmailToSelected);
 }
 
 
@@ -523,7 +415,39 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'ApproveOpeningEvent.sendEmailOpeningAccountToAll()';
+  return 'ApproveOpeningEvent.sendSelected()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class SendEmailToAll implements ApproveOpeningEvent {
+  const SendEmailToAll();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SendEmailToAll);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'ApproveOpeningEvent.sendToAll()';
 }
 
 
