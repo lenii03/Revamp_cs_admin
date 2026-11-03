@@ -2,18 +2,115 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:dartz/dartz.dart';
 import 'package:el_csadmin/data/local/session_service.dart';
+import 'package:el_csadmin/features/user_communication/send_email/data/datasources/send_email_remote_data_source.dart';
 import 'package:el_csadmin/features/user_communication/send_email/data/models/send_email_forgot_model.dart';
+import 'package:el_csadmin/features/user_communication/send_email/domain/entities/forgot_email_request.dart';
+import 'package:el_csadmin/features/user_communication/send_email/domain/repositories/send_email_repository.dart';
 import 'package:encrypt/encrypt.dart';
 
-class SendEmailQueueRepository {
+class SendEmailQueueRepository implements SendEmailRepository {
+  SendEmailQueueRepository(
+    this._sessionService, {
+    SendEmailRemoteDataSource? remoteDataSource,
+    String? userProfile,
+  }) : _remoteDataSource = remoteDataSource,
+       _userProfile = userProfile ?? Platform.environment['USERPROFILE'];
+
   final SessionService _sessionService;
+  final SendEmailRemoteDataSource? _remoteDataSource;
+  final String? _userProfile;
   final List<SendEmailForgotModel> _items = [];
   Future<void> _operationQueue = Future.value();
 
-  SendEmailQueueRepository(this._sessionService);
+  @override
+  Future<Either<String, List<ForgotEmailRequest>>> fetchRequests() =>
+      _guard(_requests);
 
-  List<SendEmailForgotModel> load() {
+  @override
+  Future<Either<String, Unit>> enqueue(ForgotEmailRequest request) => _guard(
+    () => _runExclusive(() async {
+      _load();
+      final item = SendEmailForgotModel.fromEntity(request);
+      _items.insert(0, item);
+      await _persist();
+      await _writeToLegacyQueue(item);
+      return unit;
+    }),
+  );
+
+  @override
+  Future<Either<String, Unit>> markEmailSent(String requestKey) => _guard(
+    () => _runExclusive(() async {
+      await _markSent(requestKey);
+      return unit;
+    }),
+  );
+
+  @override
+  Future<Either<String, List<ForgotEmailRequest>>> clearPending() => _guard(
+    () => _runExclusive(() async {
+      _load();
+      _items.removeWhere((item) => item.status == 1);
+      await _removePendingFromLegacyQueues();
+      await _persist();
+      return _requests();
+    }),
+  );
+
+  @override
+  Future<Either<String, List<ForgotEmailRequest>>> sendEmail(
+    ForgotEmailRequest request,
+  ) async {
+    final csLoginId = _sessionService.read(SessionKey.loginId);
+    if (csLoginId.isEmpty) {
+      return const Left(
+        'The active CS Login ID was not found. Please log in again.',
+      );
+    }
+    return _guard(() async {
+      await _remoteDataSource!.sendForgotEmail(
+        loginId: request.loginId,
+        actionType: request.actionType,
+        csLoginId: csLoginId,
+      );
+      return _runExclusive(() async {
+        await _markSent(request.key);
+        return _requests();
+      });
+    });
+  }
+
+  Future<List<ForgotEmailRequest>> _requests() async {
+    _load();
+    return _items.map((item) => item.toEntity()).toList();
+  }
+
+  Future<void> _markSent(String requestKey) async {
+    _load();
+    final index = _items.indexWhere((item) => item.key == requestKey);
+    if (index < 0) {
+      throw StateError(
+        'Send Email request $requestKey was not found in the local queue.',
+      );
+    }
+    _items[index]
+      ..status = 2
+      ..sendDate = DateTime.now().millisecondsSinceEpoch;
+    await _persist();
+    await _writeToLegacyQueue(_items[index]);
+  }
+
+  Future<Either<String, T>> _guard<T>(Future<T> Function() run) async {
+    try {
+      return Right(await run());
+    } catch (error) {
+      return Left(error.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
+  List<SendEmailForgotModel> _load() {
     final raw = _sessionService.read(SessionKey.listPwdNPIN);
     if (raw.isEmpty) {
       _items.clear();
@@ -38,80 +135,8 @@ class SendEmailQueueRepository {
     }
 
     _synchronizeLegacyQueue();
+    _items.sort((a, b) => b.createDate.compareTo(a.createDate));
     return List.unmodifiable(_items);
-  }
-
-  Future<void> enqueue(SendEmailForgotModel item) {
-    return _runExclusive(() async {
-      load();
-      _items.insert(0, item);
-      await _persist();
-      await _writeToLegacyQueue(item);
-    });
-  }
-
-  Future<List<SendEmailForgotModel>> markAsSent(int index) {
-    return _runExclusive(() async {
-      load();
-      if (index < 0 || index >= _items.length) {
-        throw RangeError.index(index, _items, 'index');
-      }
-
-      final current = _items[index];
-      _items[index] = SendEmailForgotModel(
-        actionType: current.actionType,
-        loginId: current.loginId,
-        email: current.email,
-        loginType: current.loginType,
-        status: 2,
-        requestId: current.requestId,
-        source: current.source,
-        createdAt: current.createdAt,
-      );
-      await _persist();
-      await _writeToLegacyQueue(_items[index]);
-      return List.unmodifiable(_items);
-    });
-  }
-
-  Future<List<SendEmailForgotModel>> markAsSentByRequestId(
-    String requestId,
-  ) {
-    return _runExclusive(() async {
-      load();
-      final index = _items.indexWhere(
-        (item) => item.requestId == requestId,
-      );
-      if (index < 0) {
-        throw StateError(
-          'Send Email request $requestId was not found in the local queue.',
-        );
-      }
-
-      final current = _items[index];
-      _items[index] = SendEmailForgotModel(
-        actionType: current.actionType,
-        loginId: current.loginId,
-        email: current.email,
-        loginType: current.loginType,
-        status: 2,
-        requestId: current.requestId,
-        source: current.source,
-        createdAt: current.createdAt,
-      );
-      await _persist();
-      await _writeToLegacyQueue(_items[index]);
-      return List.unmodifiable(_items);
-    });
-  }
-
-  Future<void> clearPending() {
-    return _runExclusive(() async {
-      load();
-      _items.removeWhere((item) => item.status == 1);
-      await _removePendingFromLegacyQueues();
-      await _persist();
-    });
   }
 
   Future<void> _persist() {
@@ -145,39 +170,55 @@ class SendEmailQueueRepository {
       for (final item in newApplicationItems)
         if (item.requestId.isNotEmpty) item.requestId: item,
     };
-    final currentByIdentity = <String, List<SendEmailForgotModel>>{};
+    // Rows saved before ids were kept can only be matched by user and action.
+    final currentByKey = <String, List<SendEmailForgotModel>>{};
+    final currentWithoutId = <String, List<SendEmailForgotModel>>{};
     for (final item in _items.where((item) => item.source != 'new')) {
-      currentByIdentity.putIfAbsent(_identity(item), () => []).add(item);
+      (item.id == 0 ? currentWithoutId : currentByKey)
+          .putIfAbsent(item.id == 0 ? _identity(item) : item.key, () => [])
+          .add(item);
     }
 
     final synchronized = <SendEmailForgotModel>[];
     for (final legacyItem in legacyItems) {
       final mirroredNewItem = newItemsByRequestId[legacyItem.requestId];
       if (mirroredNewItem != null) {
-        if (legacyItem.status == 2) mirroredNewItem.status = 2;
+        if (legacyItem.status == 2) {
+          mirroredNewItem
+            ..status = 2
+            ..sendDate = legacyItem.sendDate;
+        }
         continue;
       }
 
-      final matches = currentByIdentity[_identity(legacyItem)];
-      final currentItem = matches != null && matches.isNotEmpty
-          ? matches.removeAt(0)
-          : null;
+      SendEmailForgotModel? takeFrom(List<SendEmailForgotModel>? matches) =>
+          matches != null && matches.isNotEmpty ? matches.removeAt(0) : null;
+      final currentItem =
+          takeFrom(currentByKey[legacyItem.key]) ??
+          takeFrom(currentWithoutId[_identity(legacyItem)]);
 
       synchronized.add(
         SendEmailForgotModel(
+          id: legacyItem.id,
           actionType: legacyItem.actionType,
           loginId: legacyItem.loginId,
           email: legacyItem.email,
           loginType: legacyItem.loginType,
           status: legacyItem.status == 2 || currentItem?.status == 2 ? 2 : 1,
-          requestId: currentItem?.requestId ?? '',
+          createDate: legacyItem.createDate,
+          sendDate: legacyItem.sendDate > 0
+              ? legacyItem.sendDate
+              : currentItem?.sendDate ?? 0,
+          requestId: currentItem?.requestId ?? legacyItem.requestId,
           source: 'legacy',
-          createdAt: currentItem?.createdAt ?? '',
         ),
       );
     }
 
-    for (final remainingItems in currentByIdentity.values) {
+    for (final remainingItems in [
+      ...currentByKey.values,
+      ...currentWithoutId.values,
+    ]) {
       synchronized.addAll(remainingItems);
     }
 
@@ -188,7 +229,7 @@ class SendEmailQueueRepository {
   }
 
   List<SendEmailForgotModel> _readLegacyQueue() {
-    final userProfile = Platform.environment['USERPROFILE'];
+    final userProfile = _userProfile;
     if (userProfile == null || userProfile.isEmpty) return const [];
 
     for (final storageName in const ['Debug_CS_ADMIN', 'CS_ADMIN']) {
@@ -232,7 +273,7 @@ class SendEmailQueueRepository {
   }
 
   Future<void> _writeToLegacyQueue(SendEmailForgotModel item) async {
-    final userProfile = Platform.environment['USERPROFILE'];
+    final userProfile = _userProfile;
     if (userProfile == null || userProfile.isEmpty) return;
 
     for (final storageName in const ['Debug_CS_ADMIN', 'CS_ADMIN']) {
@@ -271,13 +312,14 @@ class SendEmailQueueRepository {
         }
 
         final legacyJson = item.toJson();
-        final existingIndex = item.requestId.isEmpty
-            ? -1
-            : queue.indexWhere(
-                (value) =>
-                    value is Map &&
-                    value['requestId']?.toString() == item.requestId,
-              );
+        final existingIndex = queue.indexWhere(
+          (value) =>
+              value is Map &&
+              SendEmailForgotModel.fromJson(
+                    Map<String, dynamic>.from(value),
+                  ).key ==
+                  item.key,
+        );
         if (existingIndex >= 0) {
           queue[existingIndex] = legacyJson;
         } else {
@@ -298,7 +340,7 @@ class SendEmailQueueRepository {
   }
 
   Future<void> _removePendingFromLegacyQueues() async {
-    final userProfile = Platform.environment['USERPROFILE'];
+    final userProfile = _userProfile;
     if (userProfile == null || userProfile.isEmpty) return;
 
     for (final storageName in const ['Debug_CS_ADMIN', 'CS_ADMIN']) {

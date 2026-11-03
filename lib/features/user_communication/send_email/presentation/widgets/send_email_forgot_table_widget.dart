@@ -1,55 +1,71 @@
-import 'package:el_csadmin/features/user_communication/send_email/data/models/send_email_forgot_model.dart';
 import 'package:el_csadmin/shared/widgets/app_data_grid.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:trina_grid/trina_grid.dart';
+
 import '../../../../../core/theme/theme.dart';
+import '../../../../../core/utils/app_date_formatter.dart';
+import '../../../../../shared/widgets/app_notice_dialog.dart';
+import '../../domain/entities/forgot_email_request.dart';
+import '../bloc/send_email_bloc.dart';
+import '../bloc/send_email_event.dart';
 
 class SendEmailForgotTableWidget extends StatelessWidget {
-  final List<SendEmailForgotModel> dataList;
-
   const SendEmailForgotTableWidget({super.key, required this.dataList});
+
+  final List<ForgotEmailRequest> dataList;
 
   @override
   Widget build(BuildContext context) {
-    final themeColors = Theme.of(context).extension<ThemeColors>()!;
+    final themeColors = Theme.of(context).extension<ThemeColors>();
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: themeColors.appContainerBackground,
+        color: themeColors?.appContainerBackground,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final maxWidth = constraints.maxWidth;
-          return _buildTable(context, dataList, maxWidth);
-        },
-      ),
+      child: dataList.isEmpty
+          ? Center(
+              child: Text(
+                'No user data found.',
+                style: TextStyle(color: themeColors?.unselectedLabel),
+              ),
+            )
+          : _buildTable(context),
     );
   }
 
-  Widget _buildTable(
+  Future<void> _confirmSend(
     BuildContext context,
-    List<SendEmailForgotModel> data,
-    double maxWidth,
-  ) {
+    ForgotEmailRequest request,
+  ) async {
+    final bloc = context.read<SendEmailForgotBloc>();
+    final name = request.actionLabel;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => AppConfirmationDialog(
+        title: 'Send Email Forgot $name',
+        message:
+            'Are you sure want to send email forgot $name \n [LoginId : ${request.loginId} & Email: ${request.email}]?',
+        confirmLabel: 'Send',
+      ),
+    );
+    if (confirmed ?? false) bloc.add(SendForgotEmail(request));
+  }
+
+  Widget _buildTable(BuildContext context) {
     Widget actionRenderer(TrinaColumnRendererContext renderContext) {
-      final actionType = int.tryParse(renderContext.cell.value.toString()) ?? 9;
-      String text = "Unknown";
-      Color textColor = Colors.grey;
-
-      if (actionType == 1) {
-        text = "PIN";
-        textColor = Colors.greenAccent;
-      } else if (actionType == 0) {
-        text = "Password";
-        textColor = Colors.orangeAccent;
-      }
-
+      final action = renderContext.cell.value.toString();
+      final color = switch (action) {
+        'PIN' => Colors.greenAccent,
+        'Password' => Colors.orangeAccent,
+        _ => Colors.grey,
+      };
       return Text(
-        text,
+        action,
         style: TextStyle(
-          color: textColor,
+          color: color,
           fontWeight: FontWeight.bold,
           fontSize: 13,
         ),
@@ -57,25 +73,16 @@ class SendEmailForgotTableWidget extends StatelessWidget {
     }
 
     Widget statusRenderer(TrinaColumnRendererContext renderContext) {
-      final status = int.tryParse(renderContext.cell.value.toString()) ?? 9;
-      String text = "Unknown";
-      Color color = Colors.grey;
-      IconData icon = Icons.help_outline_rounded;
-
-      if (status == 1) {
-        text = "Pending";
-        color = const Color(0xFFE58A9B);
-        icon = Icons.schedule_rounded;
-      } else if (status == 2) {
-        text = "Request Submitted";
-        color = const Color(0xFF22C55E);
-        icon = Icons.mark_email_read_outlined;
-      } else if (status == 0) {
-        text = "Rejected";
-        color = const Color(0xFFEF4444);
-        icon = Icons.cancel_outlined;
-      }
-
+      final status = renderContext.cell.value.toString();
+      final (color, icon) = switch (status) {
+        'Pending' => (const Color(0xFFE58A9B), Icons.schedule_rounded),
+        'Email Send' => (
+          const Color(0xFF22C55E),
+          Icons.mark_email_read_outlined,
+        ),
+        'Rejected' => (const Color(0xFFEF4444), Icons.cancel_outlined),
+        _ => (Colors.grey, Icons.help_outline_rounded),
+      };
       return Align(
         alignment: Alignment.centerLeft,
         child: FittedBox(
@@ -94,7 +101,7 @@ class SendEmailForgotTableWidget extends StatelessWidget {
                 Icon(icon, color: color, size: 14),
                 const SizedBox(width: 4),
                 Text(
-                  text,
+                  status,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -110,86 +117,61 @@ class SendEmailForgotTableWidget extends StatelessWidget {
       );
     }
 
-    // 3. Renderer Login Type
-    Widget loginTypeRenderer(TrinaColumnRendererContext renderContext) {
-      final type = int.tryParse(renderContext.cell.value.toString()) ?? 9;
-      final text = switch (type) {
-        0 => 'Demo Account',
-        1 => 'Client',
-        2 => 'Sales',
-        3 => 'Branch',
-        4 => 'CS View All Account',
-        5 => 'CS Branch',
-        _ => 'Tipe Lain ($type)',
-      };
-      return Text(
-        text,
-        style: TextStyle(
-          color: Theme.of(context).colorScheme.onSurface,
-          fontSize: 13,
-        ),
-      );
-    }
+    TrinaColumn column(
+      String title,
+      String field,
+      double width, {
+      TrinaColumnRenderer? renderer,
+    }) => TrinaColumn(
+      title: title,
+      field: field,
+      type: TrinaColumnType.text(),
+      width: width,
+      minWidth: width,
+      renderer: renderer,
+      readOnly: true,
+    );
 
-    final List<TrinaColumn> columns = [
-      TrinaColumn(
-        title: 'Action',
-        field: 'actionType',
-        type: TrinaColumnType.text(),
-        width: maxWidth * 0.12,
-        renderer: actionRenderer,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'Login Id',
-        field: 'loginId',
-        type: TrinaColumnType.text(),
-        width: maxWidth * 0.18,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'Email',
-        field: 'email',
-        type: TrinaColumnType.text(),
-        width: maxWidth * 0.38,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'Login Type',
-        field: 'loginType',
-        type: TrinaColumnType.text(),
-        width: maxWidth * 0.16,
-        renderer: loginTypeRenderer,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'Status',
-        field: 'status',
-        type: TrinaColumnType.text(),
-        width: maxWidth * 0.16,
-        renderer: statusRenderer,
-        readOnly: true,
-      ),
-    ];
-
-    final List<TrinaRow> rows = data.map((item) {
-      return TrinaRow(
+    // Identity keys: the row index changes when a column is sorted.
+    final requestsByRow = Map<TrinaRow, ForgotEmailRequest>.identity();
+    final rows = dataList.map((item) {
+      final row = TrinaRow(
         cells: {
-          'actionType': TrinaCell(value: item.actionType),
+          'action': TrinaCell(value: item.actionLabel),
           'loginId': TrinaCell(value: item.loginId),
           'email': TrinaCell(value: item.email),
-          'loginType': TrinaCell(value: item.loginType),
-          'status': TrinaCell(value: item.status),
+          'loginType': TrinaCell(value: item.loginTypeLabel),
+          'createDate': TrinaCell(
+            value: AppDateFormatter.millisToDayMonthYear(item.createDate),
+          ),
+          'sendDate': TrinaCell(
+            value: AppDateFormatter.millisToDayMonthYear(item.sendDate),
+          ),
+          'status': TrinaCell(value: item.statusLabel),
         },
       );
+      requestsByRow[row] = item;
+      return row;
     }).toList();
 
     return AppDataGrid(
-      key: ValueKey(
-        '${maxWidth.round()}:${data.map((item) => '${item.loginId}:${item.actionType}:${item.status}').join('|')}',
-      ),
-      columns: columns,
+      key: ValueKey(dataList),
+      columns: [
+        column('Action', 'action', 100, renderer: actionRenderer),
+        column('Login Id', 'loginId', 130),
+        column('Email', 'email', 240),
+        column('Login Type', 'loginType', 150),
+        column('Create Date', 'createDate', 110),
+        column('Send Date', 'sendDate', 110),
+        column('Status', 'status', 170, renderer: statusRenderer),
+      ],
       rows: rows,
+      autoSizeMode: TrinaAutoSizeMode.scale,
+      hideUnneededScrollbars: true,
+      onRowDoubleTap: (row) {
+        final request = requestsByRow[row];
+        if (request != null && !request.isSent) _confirmSend(context, request);
+      },
     );
   }
 }

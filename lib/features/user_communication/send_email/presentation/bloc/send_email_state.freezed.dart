@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SendEmailForgotState {
 
- SendEmailForgotStatus get status; List<SendEmailForgotModel> get dataList; String get message;
+ SendEmailForgotStatus get status; List<ForgotEmailRequest> get dataList; String get errorMessage; SendEmailForgotAction? get action; SendEmailForgotActionStatus get actionStatus; ForgotEmailRequest? get actionTarget; String get actionMessage;
 /// Create a copy of SendEmailForgotState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -26,16 +26,16 @@ $SendEmailForgotStateCopyWith<SendEmailForgotState> get copyWith => _$SendEmailF
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SendEmailForgotState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.dataList, dataList)&&(identical(other.message, message) || other.message == message));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SendEmailForgotState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.dataList, dataList)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.action, action) || other.action == action)&&(identical(other.actionStatus, actionStatus) || other.actionStatus == actionStatus)&&(identical(other.actionTarget, actionTarget) || other.actionTarget == actionTarget)&&(identical(other.actionMessage, actionMessage) || other.actionMessage == actionMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(dataList),message);
+int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(dataList),errorMessage,action,actionStatus,actionTarget,actionMessage);
 
 @override
 String toString() {
-  return 'SendEmailForgotState(status: $status, dataList: $dataList, message: $message)';
+  return 'SendEmailForgotState(status: $status, dataList: $dataList, errorMessage: $errorMessage, action: $action, actionStatus: $actionStatus, actionTarget: $actionTarget, actionMessage: $actionMessage)';
 }
 
 
@@ -46,7 +46,7 @@ abstract mixin class $SendEmailForgotStateCopyWith<$Res>  {
   factory $SendEmailForgotStateCopyWith(SendEmailForgotState value, $Res Function(SendEmailForgotState) _then) = _$SendEmailForgotStateCopyWithImpl;
 @useResult
 $Res call({
- SendEmailForgotStatus status, List<SendEmailForgotModel> dataList, String message
+ SendEmailForgotStatus status, List<ForgotEmailRequest> dataList, String errorMessage, SendEmailForgotAction? action, SendEmailForgotActionStatus actionStatus, ForgotEmailRequest? actionTarget, String actionMessage
 });
 
 
@@ -63,11 +63,15 @@ class _$SendEmailForgotStateCopyWithImpl<$Res>
 
 /// Create a copy of SendEmailForgotState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? dataList = null,Object? message = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? dataList = null,Object? errorMessage = null,Object? action = freezed,Object? actionStatus = null,Object? actionTarget = freezed,Object? actionMessage = null,}) {
   return _then(SendEmailForgotState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as SendEmailForgotStatus,dataList: null == dataList ? _self.dataList : dataList // ignore: cast_nullable_to_non_nullable
-as List<SendEmailForgotModel>,message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as List<ForgotEmailRequest>,errorMessage: null == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
+as String,action: freezed == action ? _self.action : action // ignore: cast_nullable_to_non_nullable
+as SendEmailForgotAction?,actionStatus: null == actionStatus ? _self.actionStatus : actionStatus // ignore: cast_nullable_to_non_nullable
+as SendEmailForgotActionStatus,actionTarget: freezed == actionTarget ? _self.actionTarget : actionTarget // ignore: cast_nullable_to_non_nullable
+as ForgotEmailRequest?,actionMessage: null == actionMessage ? _self.actionMessage : actionMessage // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
@@ -153,10 +157,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SendEmailForgotStatus status,  List<SendEmailForgotModel> dataList,  String message)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SendEmailForgotStatus status,  List<ForgotEmailRequest> dataList,  String errorMessage,  SendEmailForgotAction? action,  SendEmailForgotActionStatus actionStatus,  ForgotEmailRequest? actionTarget,  String actionMessage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SendEmailForgotState() when $default != null:
-return $default(_that.status,_that.dataList,_that.message);case _:
+return $default(_that.status,_that.dataList,_that.errorMessage,_that.action,_that.actionStatus,_that.actionTarget,_that.actionMessage);case _:
   return orElse();
 
 }
@@ -174,10 +178,10 @@ return $default(_that.status,_that.dataList,_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SendEmailForgotStatus status,  List<SendEmailForgotModel> dataList,  String message)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SendEmailForgotStatus status,  List<ForgotEmailRequest> dataList,  String errorMessage,  SendEmailForgotAction? action,  SendEmailForgotActionStatus actionStatus,  ForgotEmailRequest? actionTarget,  String actionMessage)  $default,) {final _that = this;
 switch (_that) {
 case _SendEmailForgotState():
-return $default(_that.status,_that.dataList,_that.message);case _:
+return $default(_that.status,_that.dataList,_that.errorMessage,_that.action,_that.actionStatus,_that.actionTarget,_that.actionMessage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -194,10 +198,10 @@ return $default(_that.status,_that.dataList,_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SendEmailForgotStatus status,  List<SendEmailForgotModel> dataList,  String message)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SendEmailForgotStatus status,  List<ForgotEmailRequest> dataList,  String errorMessage,  SendEmailForgotAction? action,  SendEmailForgotActionStatus actionStatus,  ForgotEmailRequest? actionTarget,  String actionMessage)?  $default,) {final _that = this;
 switch (_that) {
 case _SendEmailForgotState() when $default != null:
-return $default(_that.status,_that.dataList,_that.message);case _:
+return $default(_that.status,_that.dataList,_that.errorMessage,_that.action,_that.actionStatus,_that.actionTarget,_that.actionMessage);case _:
   return null;
 
 }
@@ -208,19 +212,23 @@ return $default(_that.status,_that.dataList,_that.message);case _:
 /// @nodoc
 
 
-class _SendEmailForgotState implements SendEmailForgotState {
-  const _SendEmailForgotState({this.status = SendEmailForgotStatus.initial,  List<SendEmailForgotModel> dataList = const <SendEmailForgotModel>[], this.message = ''}): _dataList = dataList;
+class _SendEmailForgotState extends SendEmailForgotState {
+  const _SendEmailForgotState({this.status = SendEmailForgotStatus.initial,  List<ForgotEmailRequest> dataList = const <ForgotEmailRequest>[], this.errorMessage = '', this.action, this.actionStatus = SendEmailForgotActionStatus.idle, this.actionTarget, this.actionMessage = ''}): _dataList = dataList,super._();
   
 
 @override@JsonKey() final  SendEmailForgotStatus status;
- final  List<SendEmailForgotModel> _dataList;
-@override@JsonKey() List<SendEmailForgotModel> get dataList {
+ final  List<ForgotEmailRequest> _dataList;
+@override@JsonKey() List<ForgotEmailRequest> get dataList {
   if (_dataList is EqualUnmodifiableListView) return _dataList;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_dataList);
 }
 
-@override@JsonKey() final  String message;
+@override@JsonKey() final  String errorMessage;
+@override final  SendEmailForgotAction? action;
+@override@JsonKey() final  SendEmailForgotActionStatus actionStatus;
+@override final  ForgotEmailRequest? actionTarget;
+@override@JsonKey() final  String actionMessage;
 
 /// Create a copy of SendEmailForgotState
 /// with the given fields replaced by the non-null parameter values.
@@ -232,16 +240,16 @@ _$SendEmailForgotStateCopyWith<_SendEmailForgotState> get copyWith => __$SendEma
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SendEmailForgotState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other._dataList, _dataList)&&(identical(other.message, message) || other.message == message));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SendEmailForgotState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other._dataList, _dataList)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.action, action) || other.action == action)&&(identical(other.actionStatus, actionStatus) || other.actionStatus == actionStatus)&&(identical(other.actionTarget, actionTarget) || other.actionTarget == actionTarget)&&(identical(other.actionMessage, actionMessage) || other.actionMessage == actionMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_dataList),message);
+int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_dataList),errorMessage,action,actionStatus,actionTarget,actionMessage);
 
 @override
 String toString() {
-  return 'SendEmailForgotState(status: $status, dataList: $dataList, message: $message)';
+  return 'SendEmailForgotState(status: $status, dataList: $dataList, errorMessage: $errorMessage, action: $action, actionStatus: $actionStatus, actionTarget: $actionTarget, actionMessage: $actionMessage)';
 }
 
 
@@ -252,7 +260,7 @@ abstract mixin class _$SendEmailForgotStateCopyWith<$Res> implements $SendEmailF
   factory _$SendEmailForgotStateCopyWith(_SendEmailForgotState value, $Res Function(_SendEmailForgotState) _then) = __$SendEmailForgotStateCopyWithImpl;
 @override @useResult
 $Res call({
- SendEmailForgotStatus status, List<SendEmailForgotModel> dataList, String message
+ SendEmailForgotStatus status, List<ForgotEmailRequest> dataList, String errorMessage, SendEmailForgotAction? action, SendEmailForgotActionStatus actionStatus, ForgotEmailRequest? actionTarget, String actionMessage
 });
 
 
@@ -269,11 +277,15 @@ class __$SendEmailForgotStateCopyWithImpl<$Res>
 
 /// Create a copy of SendEmailForgotState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? dataList = null,Object? message = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? dataList = null,Object? errorMessage = null,Object? action = freezed,Object? actionStatus = null,Object? actionTarget = freezed,Object? actionMessage = null,}) {
   return _then(_SendEmailForgotState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as SendEmailForgotStatus,dataList: null == dataList ? _self._dataList : dataList // ignore: cast_nullable_to_non_nullable
-as List<SendEmailForgotModel>,message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as List<ForgotEmailRequest>,errorMessage: null == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
+as String,action: freezed == action ? _self.action : action // ignore: cast_nullable_to_non_nullable
+as SendEmailForgotAction?,actionStatus: null == actionStatus ? _self.actionStatus : actionStatus // ignore: cast_nullable_to_non_nullable
+as SendEmailForgotActionStatus,actionTarget: freezed == actionTarget ? _self.actionTarget : actionTarget // ignore: cast_nullable_to_non_nullable
+as ForgotEmailRequest?,actionMessage: null == actionMessage ? _self.actionMessage : actionMessage // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

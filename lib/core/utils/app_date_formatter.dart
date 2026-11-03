@@ -35,6 +35,13 @@ class AppDateFormatter {
         '${_two(local.hour)}:${_two(local.minute)}';
   }
 
+  /// `dd-MM-yyyy` in local time, or `N/A` for 0, like the old email queue.
+  static String millisToDayMonthYear(int millis) {
+    if (millis == 0) return 'N/A';
+    final date = DateTime.fromMillisecondsSinceEpoch(millis);
+    return '${_two(date.day)}-${_two(date.month)}-${date.year}';
+  }
+
   /// Parses an API date to local time; null when empty or invalid.
   static DateTime? tryParseLocal(String raw) {
     final value = raw.trim();

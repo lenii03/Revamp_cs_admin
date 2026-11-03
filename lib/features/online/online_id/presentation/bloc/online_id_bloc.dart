@@ -2,15 +2,15 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:el_csadmin/data/local/session_service.dart';
 import 'package:el_csadmin/features/online/online_id/domain/usecases/online_id_usecases.dart';
-import 'package:el_csadmin/features/user_communication/send_email/data/models/send_email_forgot_model.dart';
-import 'package:el_csadmin/features/user_communication/send_email/data/repositories/send_email_queue_repository.dart';
+import 'package:el_csadmin/features/user_communication/send_email/domain/entities/forgot_email_request.dart';
+import 'package:el_csadmin/features/user_communication/send_email/domain/repositories/send_email_repository.dart';
 
 import '../../domain/entities/online_user_query.dart';
 import 'online_id_event.dart';
 import 'online_id_state.dart';
 
 class OnlineIdBloc extends Bloc<OnlineIdEvent, OnlineIdState> {
-  final SendEmailQueueRepository queueRepository;
+  final SendEmailRepository queueRepository;
   final GetOnlineIdsUseCase _getOnlineIds;
   final GetOnlineUserSuggestionsUseCase _getSuggestions;
   final SaveOnlineIdUseCase _saveOnlineId;
@@ -234,48 +234,42 @@ class OnlineIdBloc extends Bloc<OnlineIdEvent, OnlineIdState> {
 
     emit(state.copyWith(status: OnlineIdStatus.loading));
 
-    try {
-      final int actionType = resetType == "password" ? 0 : 1;
-      final modifiedBy = _sessionService.read(SessionKey.loginId);
-      if (modifiedBy.isEmpty) {
-        _emitActionError(
-          emit,
-          'CS LoginId session was not found. Please log in again.',
-        );
-        return;
-      }
-      final now = DateTime.now();
-      final requestId = '${now.microsecondsSinceEpoch}-$loginId-$actionType';
-      await queueRepository.enqueue(
-        SendEmailForgotModel(
-          actionType: actionType,
-          loginId: loginId,
-          email: email.isEmpty ? '-' : email,
-          loginType: loginType,
-          status: 1,
-          requestId: requestId,
-          source: 'new',
-          createdAt: now.toIso8601String(),
-        ),
+    final int actionType = resetType == "password" ? 0 : 1;
+    final modifiedBy = _sessionService.read(SessionKey.loginId);
+    if (modifiedBy.isEmpty) {
+      _emitActionError(
+        emit,
+        'CS LoginId session was not found. Please log in again.',
       );
-
-      final Either<String, String> resetResult = await _resetOnlineId({
-        'LoginId': loginId,
-        'ModifiedBy': modifiedBy,
-        'ActionType': actionType,
-        'Email': email,
-      });
-
-      final resetError = resetResult.fold((error) => error, (_) => null);
-      if (resetError != null) {
-        _emitActionError(emit, 'Failed to reset Password/PIN: $resetError');
-        return;
-      }
-
-      await queueRepository.markAsSentByRequestId(requestId);
-      add(const FetchOnlineIds());
-    } catch (e) {
-      _emitActionError(emit, "Failed to add request to queue: ${e.toString()}");
+      return;
     }
+
+    final request = ForgotEmailRequest.pending(
+      loginId: loginId,
+      email: email,
+      loginType: loginType,
+      actionType: actionType,
+    );
+    final queued = await queueRepository.enqueue(request);
+    final queueError = queued.fold((error) => error, (_) => null);
+    if (queueError != null) {
+      _emitActionError(emit, 'Failed to add request to queue: $queueError');
+      return;
+    }
+
+    final Either<String, String> resetResult = await _resetOnlineId({
+      'LoginId': loginId,
+      'ModifiedBy': modifiedBy,
+      'ActionType': actionType,
+      'Email': email,
+    });
+    final resetError = resetResult.fold((error) => error, (_) => null);
+    if (resetError != null) {
+      _emitActionError(emit, 'Failed to reset Password/PIN: $resetError');
+      return;
+    }
+
+    await queueRepository.markEmailSent(request.key);
+    add(const FetchOnlineIds());
   }
 }
