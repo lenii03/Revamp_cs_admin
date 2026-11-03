@@ -17,6 +17,8 @@ class OnlineIdBloc extends Bloc<OnlineIdEvent, OnlineIdState> {
   final SaveOnlineUserUseCase _saveOnlineUser;
   final DeleteOnlineUserUseCase _deleteOnlineUser;
   final ResetOnlineIdUseCase _resetOnlineId;
+  final UpdateOnlineUserStatusUseCase _updateStatus;
+  final SendOnlineUserOpeningEmailUseCase _sendOpeningEmail;
   final SessionService _sessionService;
   int _latestFetch = 0;
 
@@ -27,6 +29,8 @@ class OnlineIdBloc extends Bloc<OnlineIdEvent, OnlineIdState> {
     required SaveOnlineUserUseCase saveOnlineUser,
     required DeleteOnlineUserUseCase deleteOnlineUser,
     required ResetOnlineIdUseCase resetOnlineId,
+    required UpdateOnlineUserStatusUseCase updateStatus,
+    required SendOnlineUserOpeningEmailUseCase sendOpeningEmail,
     required SessionService sessionService,
     required this.queueRepository,
   }) : _getOnlineIds = getOnlineIds,
@@ -35,6 +39,8 @@ class OnlineIdBloc extends Bloc<OnlineIdEvent, OnlineIdState> {
        _saveOnlineUser = saveOnlineUser,
        _deleteOnlineUser = deleteOnlineUser,
        _resetOnlineId = resetOnlineId,
+       _updateStatus = updateStatus,
+       _sendOpeningEmail = sendOpeningEmail,
        _sessionService = sessionService,
        super(const OnlineIdState()) {
     on<FetchOnlineIds>(_onFetchOnlineIds);
@@ -82,8 +88,32 @@ class OnlineIdBloc extends Bloc<OnlineIdEvent, OnlineIdState> {
         run: () => _deleteOnlineUser(event.user),
       ),
     );
+    // Like the old app, link and send email do not reload the list.
     on<LinkOnlineIdAccounts>(
-      (event, emit) => _onLinkAccounts(event.payload, emit),
+      (event, emit) => _onAction(
+        emit,
+        OnlineIdAction.link,
+        target: event.payload['LoginId']?.toString() ?? '',
+        reload: false,
+        run: () => _saveOnlineId(event.payload),
+      ),
+    );
+    on<UpdateOnlineIdStatus>(
+      (event, emit) => _onAction(
+        emit,
+        OnlineIdAction.updateStatus,
+        target: event.loginId,
+        run: () => _updateStatus(event.loginId, event.status),
+      ),
+    );
+    on<SendOpeningAccountEmail>(
+      (event, emit) => _onAction(
+        emit,
+        OnlineIdAction.sendEmail,
+        target: event.loginId,
+        reload: false,
+        run: () => _sendOpeningEmail(event.loginId),
+      ),
     );
     on<ResetOnlineId>(
       (event, emit) => _onResetOnlineId(event.loginId, event.resetType, emit),
@@ -165,7 +195,8 @@ class OnlineIdBloc extends Bloc<OnlineIdEvent, OnlineIdState> {
     Emitter<OnlineIdState> emit,
     OnlineIdAction action, {
     required String target,
-    required Future<Either<String, String>> Function() run,
+    required Future<Either<String, Object>> Function() run,
+    bool reload = true,
   }) async {
     if (state.isActionInProgress) return;
     emit(
@@ -187,20 +218,8 @@ class OnlineIdBloc extends Bloc<OnlineIdEvent, OnlineIdState> {
       ),
       (_) {
         emit(state.copyWith(actionStatus: OnlineIdActionStatus.success));
-        add(const FetchOnlineIds());
+        if (reload) add(const FetchOnlineIds());
       },
-    );
-  }
-
-  Future<void> _onLinkAccounts(
-    Map<String, dynamic> data,
-    Emitter<OnlineIdState> emit,
-  ) async {
-    emit(state.copyWith(status: OnlineIdStatus.loading));
-    final result = await _saveOnlineId(data);
-    result.fold(
-      (error) => _emitActionError(emit, error),
-      (_) => add(const FetchOnlineIds()),
     );
   }
 

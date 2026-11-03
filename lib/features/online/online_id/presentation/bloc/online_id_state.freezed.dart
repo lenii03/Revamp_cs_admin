@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$OnlineIdState {
 
- OnlineIdStatus get status; List<OnlineUser> get users; List<OnlineUserSuggestion> get suggestions; String get query; int get page; int get pageSize; int get totalItems; int get totalPages; OnlineUser? get selectedUser; String get errorMessage; OnlineIdAction? get action; OnlineIdActionStatus get actionStatus; String get actionTarget; String get actionMessage;/// Set when a reset or link account request fails; the list stays.
+ OnlineIdStatus get status; List<OnlineUser> get users; List<OnlineUserSuggestion> get suggestions; String get query; int get page; int get pageSize; int get totalItems; int get totalPages; OnlineUser? get selectedUser; String get errorMessage; OnlineIdAction? get action; OnlineIdActionStatus get actionStatus; String get actionTarget; String get actionMessage;/// Set when a reset request fails; the list stays.
  String get actionError; int get actionErrorId;
 /// Create a copy of OnlineIdState
 /// with the given fields replaced by the non-null parameter values.
@@ -252,7 +252,7 @@ class _OnlineIdState extends OnlineIdState {
 @override@JsonKey() final  OnlineIdActionStatus actionStatus;
 @override@JsonKey() final  String actionTarget;
 @override@JsonKey() final  String actionMessage;
-/// Set when a reset or link account request fails; the list stays.
+/// Set when a reset request fails; the list stays.
 @override@JsonKey() final  String actionError;
 @override@JsonKey() final  int actionErrorId;
 

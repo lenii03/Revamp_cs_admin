@@ -16,6 +16,8 @@ abstract class OnlineIdRemoteDataSource {
   Future<List<AccountLinkModel>> fetchAccountLinks();
   Future<List<AccountLinkModel>> fetchLinkedAccounts(String loginId);
   Future<String> resetPasswordOrPin(Map<String, dynamic> payload);
+  Future<void> updateUserStatus(Map<String, dynamic> payload);
+  Future<void> sendOpeningAccountEmail(Map<String, dynamic> payload);
 }
 
 class OnlineIdRemoteDataSourceImpl implements OnlineIdRemoteDataSource {
@@ -161,5 +163,15 @@ class OnlineIdRemoteDataSourceImpl implements OnlineIdRemoteDataSource {
           ? data['message'] ?? 'Failed to reset Password/PIN'
           : 'Failed to reset Password/PIN',
     );
+  }
+
+  @override
+  Future<void> updateUserStatus(Map<String, dynamic> payload) async {
+    await _client.put(Endpoint.updateStatusUser, data: payload);
+  }
+
+  @override
+  Future<void> sendOpeningAccountEmail(Map<String, dynamic> payload) async {
+    await _client.post(Endpoint.sendEmailOpeningAccount, data: payload);
   }
 }

@@ -23,4 +23,6 @@ abstract class OnlineIdRepository {
   Future<Either<String, String>> resetPasswordOrPin(
     Map<String, dynamic> payload,
   );
+  Future<Either<String, Unit>> updateUserStatus(String loginId, int status);
+  Future<Either<String, Unit>> sendOpeningAccountEmail(String loginId);
 }

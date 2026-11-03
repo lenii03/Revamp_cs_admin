@@ -9,6 +9,7 @@ import '../../../../../injector.dart';
 import '../bloc/online_id_bloc.dart';
 import '../bloc/online_id_state.dart';
 import '../widgets/online_id_action_feedback.dart';
+import '../widgets/online_id_shortcuts.dart';
 
 class CreateOnlineIdPage extends StatelessWidget {
   const CreateOnlineIdPage({super.key});
@@ -22,7 +23,8 @@ class CreateOnlineIdPage extends StatelessWidget {
       child: BlocListener<OnlineIdBloc, OnlineIdState>(
         // Add and edit report from their own dialog.
         listenWhen: (previous, current) =>
-            current.action == OnlineIdAction.delete &&
+            current.action != OnlineIdAction.add &&
+            current.action != OnlineIdAction.edit &&
             previous.actionStatus == OnlineIdActionStatus.inProgress &&
             current.actionStatus != OnlineIdActionStatus.inProgress,
         listener: showOnlineIdActionResult,
@@ -38,7 +40,9 @@ class CreateOnlineIdPage extends StatelessWidget {
                 children: [
                   const OnlineIdTopBarWidget(),
                   SizedBox(height: spacing),
-                  const Expanded(child: OnlineIdTableWidget()),
+                  const Expanded(
+                    child: OnlineIdShortcuts(child: OnlineIdTableWidget()),
+                  ),
                   const OnlineIdPaginationWidget(),
                   const OnlineIdActionButtonsWidget(),
                 ],

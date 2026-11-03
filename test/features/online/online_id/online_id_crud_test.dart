@@ -34,6 +34,18 @@ class _FakeRemote implements OnlineIdRemoteDataSource {
   }
 
   @override
+  Future<void> updateUserStatus(Map<String, dynamic> payload) async {
+    payloads.add(payload);
+    if (failSave) throw Exception('rejected');
+  }
+
+  @override
+  Future<void> sendOpeningAccountEmail(Map<String, dynamic> payload) async {
+    payloads.add(payload);
+    if (failSave) throw Exception('rejected');
+  }
+
+  @override
   Future<List<AccountLinkModel>> fetchLinkedAccounts(String loginId) async {
     if (failLinked) throw Exception('linked down');
     return linked;
@@ -167,6 +179,20 @@ void main() {
       expect(remote.payloads, isEmpty);
     });
 
+    test('update status sends LoginId, ModifiedBy and Status', () async {
+      await repository.updateUserStatus('demo1', 3);
+      expect(remote.payloads.single, {
+        'LoginId': 'demo1',
+        'ModifiedBy': 'cs01',
+        'Status': 3,
+      });
+    });
+
+    test('send opening email sends LoginId and CSLoginId', () async {
+      await repository.sendOpeningAccountEmail('demo1');
+      expect(remote.payloads.single, {'LoginId': 'demo1', 'CSLoginId': 'cs01'});
+    });
+
     test('server error is returned without the Exception prefix', () async {
       remote.failSave = true;
       final result = await repository.saveOnlineUser(_params());
@@ -209,6 +235,8 @@ void main() {
         saveOnlineUser: SaveOnlineUserUseCase(repository),
         deleteOnlineUser: DeleteOnlineUserUseCase(repository),
         resetOnlineId: ResetOnlineIdUseCase(repository),
+        updateStatus: UpdateOnlineUserStatusUseCase(repository),
+        sendOpeningEmail: SendOnlineUserOpeningEmailUseCase(repository),
         sessionService: SessionService(),
         queueRepository: SendEmailQueueRepository(SessionService()),
       );
@@ -233,6 +261,35 @@ void main() {
       expect(bloc.state.actionStatus, OnlineIdActionStatus.failure);
       expect(bloc.state.actionMessage, 'rejected');
       expect(remote.fetches, 0);
+    });
+
+    test('update status reloads the list', () async {
+      bloc.add(const UpdateOnlineIdStatus(loginId: 'demo1', status: 0));
+      await _settle();
+      expect(bloc.state.action, OnlineIdAction.updateStatus);
+      expect(bloc.state.actionStatus, OnlineIdActionStatus.success);
+      expect(remote.fetches, 1);
+    });
+
+    test('send email and link do not reload the list', () async {
+      bloc.add(const SendOpeningAccountEmail('demo1'));
+      await _settle();
+      expect(bloc.state.action, OnlineIdAction.sendEmail);
+      expect(bloc.state.actionStatus, OnlineIdActionStatus.success);
+
+      bloc.add(const LinkOnlineIdAccounts({'LoginId': 'demo1'}));
+      await _settle();
+      expect(bloc.state.action, OnlineIdAction.link);
+      expect(bloc.state.actionStatus, OnlineIdActionStatus.success);
+      expect(remote.fetches, 0);
+    });
+
+    test('link failure keeps the server message', () async {
+      remote.failSave = true;
+      bloc.add(const LinkOnlineIdAccounts({'LoginId': 'demo1'}));
+      await _settle();
+      expect(bloc.state.actionStatus, OnlineIdActionStatus.failure);
+      expect(bloc.state.actionMessage, 'rejected');
     });
 
     test('delete reports its own action', () async {

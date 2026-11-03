@@ -53,6 +53,20 @@ class DeleteOnlineUserUseCase {
   }
 }
 
+class UpdateOnlineUserStatusUseCase {
+  const UpdateOnlineUserStatusUseCase(this._repository);
+  final OnlineIdRepository _repository;
+  Future<Either<String, Unit>> call(String loginId, int status) =>
+      _repository.updateUserStatus(loginId, status);
+}
+
+class SendOnlineUserOpeningEmailUseCase {
+  const SendOnlineUserOpeningEmailUseCase(this._repository);
+  final OnlineIdRepository _repository;
+  Future<Either<String, Unit>> call(String loginId) =>
+      _repository.sendOpeningAccountEmail(loginId);
+}
+
 class ResetOnlineIdUseCase {
   const ResetOnlineIdUseCase(this._repository);
   final OnlineIdRepository _repository;

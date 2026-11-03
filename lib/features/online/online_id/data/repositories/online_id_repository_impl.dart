@@ -58,7 +58,7 @@ class OnlineIdRepositoryImpl implements OnlineIdRepository {
       final result = await _remoteDataSource.saveOnlineId(payload);
       return Right(result);
     } catch (e) {
-      return Left(e.toString());
+      return Left(e.toString().replaceFirst('Exception: ', ''));
     }
   }
 
@@ -144,6 +144,38 @@ class OnlineIdRepositoryImpl implements OnlineIdRepository {
     if (createdBy.isEmpty) return const Left(_missingSessionMessage);
     try {
       return Right(await _remoteDataSource.saveOnlineId(payload(createdBy)));
+    } catch (e) {
+      return Left(e.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
+  @override
+  Future<Either<String, Unit>> updateUserStatus(String loginId, int status) =>
+      _sendAsActiveCs(
+        (activeLoginId) => _remoteDataSource.updateUserStatus({
+          'LoginId': loginId,
+          'ModifiedBy': activeLoginId,
+          'Status': status,
+        }),
+      );
+
+  @override
+  Future<Either<String, Unit>> sendOpeningAccountEmail(String loginId) =>
+      _sendAsActiveCs(
+        (activeLoginId) => _remoteDataSource.sendOpeningAccountEmail({
+          'LoginId': loginId,
+          'CSLoginId': activeLoginId,
+        }),
+      );
+
+  Future<Either<String, Unit>> _sendAsActiveCs(
+    Future<void> Function(String activeLoginId) request,
+  ) async {
+    final activeLoginId = _localDataSource.activeLoginId;
+    if (activeLoginId.isEmpty) return const Left(_missingSessionMessage);
+    try {
+      await request(activeLoginId);
+      return const Right(unit);
     } catch (e) {
       return Left(e.toString().replaceFirst('Exception: ', ''));
     }

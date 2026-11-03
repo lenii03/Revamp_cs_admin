@@ -56,7 +56,7 @@ extension OnlineIdEventPatterns on OnlineIdEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( FetchOnlineIds value)?  fetchOnlineIds,TResult Function( LoadOnlineUserSuggestions value)?  loadOnlineUserSuggestions,TResult Function( SearchOnlineIds value)?  searchOnlineIds,TResult Function( ChangeOnlineIdPage value)?  changeOnlineIdPage,TResult Function( ChangeOnlineIdPageSize value)?  changeOnlineIdPageSize,TResult Function( SelectOnlineId value)?  selectOnlineId,TResult Function( AddOnlineId value)?  addOnlineId,TResult Function( EditOnlineId value)?  editOnlineId,TResult Function( DeleteOnlineId value)?  deleteOnlineId,TResult Function( LinkOnlineIdAccounts value)?  linkOnlineIdAccounts,TResult Function( ResetOnlineId value)?  resetOnlineId,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( FetchOnlineIds value)?  fetchOnlineIds,TResult Function( LoadOnlineUserSuggestions value)?  loadOnlineUserSuggestions,TResult Function( SearchOnlineIds value)?  searchOnlineIds,TResult Function( ChangeOnlineIdPage value)?  changeOnlineIdPage,TResult Function( ChangeOnlineIdPageSize value)?  changeOnlineIdPageSize,TResult Function( SelectOnlineId value)?  selectOnlineId,TResult Function( AddOnlineId value)?  addOnlineId,TResult Function( EditOnlineId value)?  editOnlineId,TResult Function( DeleteOnlineId value)?  deleteOnlineId,TResult Function( LinkOnlineIdAccounts value)?  linkOnlineIdAccounts,TResult Function( UpdateOnlineIdStatus value)?  updateOnlineIdStatus,TResult Function( SendOpeningAccountEmail value)?  sendOpeningAccountEmail,TResult Function( ResetOnlineId value)?  resetOnlineId,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case FetchOnlineIds() when fetchOnlineIds != null:
@@ -69,7 +69,9 @@ return selectOnlineId(_that);case AddOnlineId() when addOnlineId != null:
 return addOnlineId(_that);case EditOnlineId() when editOnlineId != null:
 return editOnlineId(_that);case DeleteOnlineId() when deleteOnlineId != null:
 return deleteOnlineId(_that);case LinkOnlineIdAccounts() when linkOnlineIdAccounts != null:
-return linkOnlineIdAccounts(_that);case ResetOnlineId() when resetOnlineId != null:
+return linkOnlineIdAccounts(_that);case UpdateOnlineIdStatus() when updateOnlineIdStatus != null:
+return updateOnlineIdStatus(_that);case SendOpeningAccountEmail() when sendOpeningAccountEmail != null:
+return sendOpeningAccountEmail(_that);case ResetOnlineId() when resetOnlineId != null:
 return resetOnlineId(_that);case _:
   return orElse();
 
@@ -88,7 +90,7 @@ return resetOnlineId(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( FetchOnlineIds value)  fetchOnlineIds,required TResult Function( LoadOnlineUserSuggestions value)  loadOnlineUserSuggestions,required TResult Function( SearchOnlineIds value)  searchOnlineIds,required TResult Function( ChangeOnlineIdPage value)  changeOnlineIdPage,required TResult Function( ChangeOnlineIdPageSize value)  changeOnlineIdPageSize,required TResult Function( SelectOnlineId value)  selectOnlineId,required TResult Function( AddOnlineId value)  addOnlineId,required TResult Function( EditOnlineId value)  editOnlineId,required TResult Function( DeleteOnlineId value)  deleteOnlineId,required TResult Function( LinkOnlineIdAccounts value)  linkOnlineIdAccounts,required TResult Function( ResetOnlineId value)  resetOnlineId,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( FetchOnlineIds value)  fetchOnlineIds,required TResult Function( LoadOnlineUserSuggestions value)  loadOnlineUserSuggestions,required TResult Function( SearchOnlineIds value)  searchOnlineIds,required TResult Function( ChangeOnlineIdPage value)  changeOnlineIdPage,required TResult Function( ChangeOnlineIdPageSize value)  changeOnlineIdPageSize,required TResult Function( SelectOnlineId value)  selectOnlineId,required TResult Function( AddOnlineId value)  addOnlineId,required TResult Function( EditOnlineId value)  editOnlineId,required TResult Function( DeleteOnlineId value)  deleteOnlineId,required TResult Function( LinkOnlineIdAccounts value)  linkOnlineIdAccounts,required TResult Function( UpdateOnlineIdStatus value)  updateOnlineIdStatus,required TResult Function( SendOpeningAccountEmail value)  sendOpeningAccountEmail,required TResult Function( ResetOnlineId value)  resetOnlineId,}){
 final _that = this;
 switch (_that) {
 case FetchOnlineIds():
@@ -101,7 +103,9 @@ return selectOnlineId(_that);case AddOnlineId():
 return addOnlineId(_that);case EditOnlineId():
 return editOnlineId(_that);case DeleteOnlineId():
 return deleteOnlineId(_that);case LinkOnlineIdAccounts():
-return linkOnlineIdAccounts(_that);case ResetOnlineId():
+return linkOnlineIdAccounts(_that);case UpdateOnlineIdStatus():
+return updateOnlineIdStatus(_that);case SendOpeningAccountEmail():
+return sendOpeningAccountEmail(_that);case ResetOnlineId():
 return resetOnlineId(_that);case _:
   throw StateError('Unexpected subclass');
 
@@ -119,7 +123,7 @@ return resetOnlineId(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( FetchOnlineIds value)?  fetchOnlineIds,TResult? Function( LoadOnlineUserSuggestions value)?  loadOnlineUserSuggestions,TResult? Function( SearchOnlineIds value)?  searchOnlineIds,TResult? Function( ChangeOnlineIdPage value)?  changeOnlineIdPage,TResult? Function( ChangeOnlineIdPageSize value)?  changeOnlineIdPageSize,TResult? Function( SelectOnlineId value)?  selectOnlineId,TResult? Function( AddOnlineId value)?  addOnlineId,TResult? Function( EditOnlineId value)?  editOnlineId,TResult? Function( DeleteOnlineId value)?  deleteOnlineId,TResult? Function( LinkOnlineIdAccounts value)?  linkOnlineIdAccounts,TResult? Function( ResetOnlineId value)?  resetOnlineId,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( FetchOnlineIds value)?  fetchOnlineIds,TResult? Function( LoadOnlineUserSuggestions value)?  loadOnlineUserSuggestions,TResult? Function( SearchOnlineIds value)?  searchOnlineIds,TResult? Function( ChangeOnlineIdPage value)?  changeOnlineIdPage,TResult? Function( ChangeOnlineIdPageSize value)?  changeOnlineIdPageSize,TResult? Function( SelectOnlineId value)?  selectOnlineId,TResult? Function( AddOnlineId value)?  addOnlineId,TResult? Function( EditOnlineId value)?  editOnlineId,TResult? Function( DeleteOnlineId value)?  deleteOnlineId,TResult? Function( LinkOnlineIdAccounts value)?  linkOnlineIdAccounts,TResult? Function( UpdateOnlineIdStatus value)?  updateOnlineIdStatus,TResult? Function( SendOpeningAccountEmail value)?  sendOpeningAccountEmail,TResult? Function( ResetOnlineId value)?  resetOnlineId,}){
 final _that = this;
 switch (_that) {
 case FetchOnlineIds() when fetchOnlineIds != null:
@@ -132,7 +136,9 @@ return selectOnlineId(_that);case AddOnlineId() when addOnlineId != null:
 return addOnlineId(_that);case EditOnlineId() when editOnlineId != null:
 return editOnlineId(_that);case DeleteOnlineId() when deleteOnlineId != null:
 return deleteOnlineId(_that);case LinkOnlineIdAccounts() when linkOnlineIdAccounts != null:
-return linkOnlineIdAccounts(_that);case ResetOnlineId() when resetOnlineId != null:
+return linkOnlineIdAccounts(_that);case UpdateOnlineIdStatus() when updateOnlineIdStatus != null:
+return updateOnlineIdStatus(_that);case SendOpeningAccountEmail() when sendOpeningAccountEmail != null:
+return sendOpeningAccountEmail(_that);case ResetOnlineId() when resetOnlineId != null:
 return resetOnlineId(_that);case _:
   return null;
 
@@ -150,7 +156,7 @@ return resetOnlineId(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int? page,  int? pageSize)?  fetchOnlineIds,TResult Function()?  loadOnlineUserSuggestions,TResult Function( String query)?  searchOnlineIds,TResult Function( int page)?  changeOnlineIdPage,TResult Function( int pageSize)?  changeOnlineIdPageSize,TResult Function( OnlineUser? selectedUser)?  selectOnlineId,TResult Function( SaveOnlineUserParams params)?  addOnlineId,TResult Function( SaveOnlineUserParams params)?  editOnlineId,TResult Function( OnlineUser user)?  deleteOnlineId,TResult Function( Map<String, dynamic> payload)?  linkOnlineIdAccounts,TResult Function( String loginId,  String resetType)?  resetOnlineId,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int? page,  int? pageSize)?  fetchOnlineIds,TResult Function()?  loadOnlineUserSuggestions,TResult Function( String query)?  searchOnlineIds,TResult Function( int page)?  changeOnlineIdPage,TResult Function( int pageSize)?  changeOnlineIdPageSize,TResult Function( OnlineUser? selectedUser)?  selectOnlineId,TResult Function( SaveOnlineUserParams params)?  addOnlineId,TResult Function( SaveOnlineUserParams params)?  editOnlineId,TResult Function( OnlineUser user)?  deleteOnlineId,TResult Function( Map<String, dynamic> payload)?  linkOnlineIdAccounts,TResult Function( String loginId,  int status)?  updateOnlineIdStatus,TResult Function( String loginId)?  sendOpeningAccountEmail,TResult Function( String loginId,  String resetType)?  resetOnlineId,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case FetchOnlineIds() when fetchOnlineIds != null:
 return fetchOnlineIds(_that.page,_that.pageSize);case LoadOnlineUserSuggestions() when loadOnlineUserSuggestions != null:
@@ -162,7 +168,9 @@ return selectOnlineId(_that.selectedUser);case AddOnlineId() when addOnlineId !=
 return addOnlineId(_that.params);case EditOnlineId() when editOnlineId != null:
 return editOnlineId(_that.params);case DeleteOnlineId() when deleteOnlineId != null:
 return deleteOnlineId(_that.user);case LinkOnlineIdAccounts() when linkOnlineIdAccounts != null:
-return linkOnlineIdAccounts(_that.payload);case ResetOnlineId() when resetOnlineId != null:
+return linkOnlineIdAccounts(_that.payload);case UpdateOnlineIdStatus() when updateOnlineIdStatus != null:
+return updateOnlineIdStatus(_that.loginId,_that.status);case SendOpeningAccountEmail() when sendOpeningAccountEmail != null:
+return sendOpeningAccountEmail(_that.loginId);case ResetOnlineId() when resetOnlineId != null:
 return resetOnlineId(_that.loginId,_that.resetType);case _:
   return orElse();
 
@@ -181,7 +189,7 @@ return resetOnlineId(_that.loginId,_that.resetType);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int? page,  int? pageSize)  fetchOnlineIds,required TResult Function()  loadOnlineUserSuggestions,required TResult Function( String query)  searchOnlineIds,required TResult Function( int page)  changeOnlineIdPage,required TResult Function( int pageSize)  changeOnlineIdPageSize,required TResult Function( OnlineUser? selectedUser)  selectOnlineId,required TResult Function( SaveOnlineUserParams params)  addOnlineId,required TResult Function( SaveOnlineUserParams params)  editOnlineId,required TResult Function( OnlineUser user)  deleteOnlineId,required TResult Function( Map<String, dynamic> payload)  linkOnlineIdAccounts,required TResult Function( String loginId,  String resetType)  resetOnlineId,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int? page,  int? pageSize)  fetchOnlineIds,required TResult Function()  loadOnlineUserSuggestions,required TResult Function( String query)  searchOnlineIds,required TResult Function( int page)  changeOnlineIdPage,required TResult Function( int pageSize)  changeOnlineIdPageSize,required TResult Function( OnlineUser? selectedUser)  selectOnlineId,required TResult Function( SaveOnlineUserParams params)  addOnlineId,required TResult Function( SaveOnlineUserParams params)  editOnlineId,required TResult Function( OnlineUser user)  deleteOnlineId,required TResult Function( Map<String, dynamic> payload)  linkOnlineIdAccounts,required TResult Function( String loginId,  int status)  updateOnlineIdStatus,required TResult Function( String loginId)  sendOpeningAccountEmail,required TResult Function( String loginId,  String resetType)  resetOnlineId,}) {final _that = this;
 switch (_that) {
 case FetchOnlineIds():
 return fetchOnlineIds(_that.page,_that.pageSize);case LoadOnlineUserSuggestions():
@@ -193,7 +201,9 @@ return selectOnlineId(_that.selectedUser);case AddOnlineId():
 return addOnlineId(_that.params);case EditOnlineId():
 return editOnlineId(_that.params);case DeleteOnlineId():
 return deleteOnlineId(_that.user);case LinkOnlineIdAccounts():
-return linkOnlineIdAccounts(_that.payload);case ResetOnlineId():
+return linkOnlineIdAccounts(_that.payload);case UpdateOnlineIdStatus():
+return updateOnlineIdStatus(_that.loginId,_that.status);case SendOpeningAccountEmail():
+return sendOpeningAccountEmail(_that.loginId);case ResetOnlineId():
 return resetOnlineId(_that.loginId,_that.resetType);case _:
   throw StateError('Unexpected subclass');
 
@@ -211,7 +221,7 @@ return resetOnlineId(_that.loginId,_that.resetType);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int? page,  int? pageSize)?  fetchOnlineIds,TResult? Function()?  loadOnlineUserSuggestions,TResult? Function( String query)?  searchOnlineIds,TResult? Function( int page)?  changeOnlineIdPage,TResult? Function( int pageSize)?  changeOnlineIdPageSize,TResult? Function( OnlineUser? selectedUser)?  selectOnlineId,TResult? Function( SaveOnlineUserParams params)?  addOnlineId,TResult? Function( SaveOnlineUserParams params)?  editOnlineId,TResult? Function( OnlineUser user)?  deleteOnlineId,TResult? Function( Map<String, dynamic> payload)?  linkOnlineIdAccounts,TResult? Function( String loginId,  String resetType)?  resetOnlineId,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int? page,  int? pageSize)?  fetchOnlineIds,TResult? Function()?  loadOnlineUserSuggestions,TResult? Function( String query)?  searchOnlineIds,TResult? Function( int page)?  changeOnlineIdPage,TResult? Function( int pageSize)?  changeOnlineIdPageSize,TResult? Function( OnlineUser? selectedUser)?  selectOnlineId,TResult? Function( SaveOnlineUserParams params)?  addOnlineId,TResult? Function( SaveOnlineUserParams params)?  editOnlineId,TResult? Function( OnlineUser user)?  deleteOnlineId,TResult? Function( Map<String, dynamic> payload)?  linkOnlineIdAccounts,TResult? Function( String loginId,  int status)?  updateOnlineIdStatus,TResult? Function( String loginId)?  sendOpeningAccountEmail,TResult? Function( String loginId,  String resetType)?  resetOnlineId,}) {final _that = this;
 switch (_that) {
 case FetchOnlineIds() when fetchOnlineIds != null:
 return fetchOnlineIds(_that.page,_that.pageSize);case LoadOnlineUserSuggestions() when loadOnlineUserSuggestions != null:
@@ -223,7 +233,9 @@ return selectOnlineId(_that.selectedUser);case AddOnlineId() when addOnlineId !=
 return addOnlineId(_that.params);case EditOnlineId() when editOnlineId != null:
 return editOnlineId(_that.params);case DeleteOnlineId() when deleteOnlineId != null:
 return deleteOnlineId(_that.user);case LinkOnlineIdAccounts() when linkOnlineIdAccounts != null:
-return linkOnlineIdAccounts(_that.payload);case ResetOnlineId() when resetOnlineId != null:
+return linkOnlineIdAccounts(_that.payload);case UpdateOnlineIdStatus() when updateOnlineIdStatus != null:
+return updateOnlineIdStatus(_that.loginId,_that.status);case SendOpeningAccountEmail() when sendOpeningAccountEmail != null:
+return sendOpeningAccountEmail(_that.loginId);case ResetOnlineId() when resetOnlineId != null:
 return resetOnlineId(_that.loginId,_that.resetType);case _:
   return null;
 
@@ -860,6 +872,140 @@ class _$LinkOnlineIdAccountsCopyWithImpl<$Res>
   return _then(LinkOnlineIdAccounts(
 null == payload ? _self._payload : payload // ignore: cast_nullable_to_non_nullable
 as Map<String, dynamic>,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class UpdateOnlineIdStatus implements OnlineIdEvent {
+  const UpdateOnlineIdStatus({required this.loginId, required this.status});
+  
+
+ final  String loginId;
+ final  int status;
+
+/// Create a copy of OnlineIdEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$UpdateOnlineIdStatusCopyWith<UpdateOnlineIdStatus> get copyWith => _$UpdateOnlineIdStatusCopyWithImpl<UpdateOnlineIdStatus>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpdateOnlineIdStatus&&(identical(other.loginId, loginId) || other.loginId == loginId)&&(identical(other.status, status) || other.status == status));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,loginId,status);
+
+@override
+String toString() {
+  return 'OnlineIdEvent.updateOnlineIdStatus(loginId: $loginId, status: $status)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $UpdateOnlineIdStatusCopyWith<$Res> implements $OnlineIdEventCopyWith<$Res> {
+  factory $UpdateOnlineIdStatusCopyWith(UpdateOnlineIdStatus value, $Res Function(UpdateOnlineIdStatus) _then) = _$UpdateOnlineIdStatusCopyWithImpl;
+@useResult
+$Res call({
+ String loginId, int status
+});
+
+
+
+
+}
+/// @nodoc
+class _$UpdateOnlineIdStatusCopyWithImpl<$Res>
+    implements $UpdateOnlineIdStatusCopyWith<$Res> {
+  _$UpdateOnlineIdStatusCopyWithImpl(this._self, this._then);
+
+  final UpdateOnlineIdStatus _self;
+  final $Res Function(UpdateOnlineIdStatus) _then;
+
+/// Create a copy of OnlineIdEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? loginId = null,Object? status = null,}) {
+  return _then(UpdateOnlineIdStatus(
+loginId: null == loginId ? _self.loginId : loginId // ignore: cast_nullable_to_non_nullable
+as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class SendOpeningAccountEmail implements OnlineIdEvent {
+  const SendOpeningAccountEmail(this.loginId);
+  
+
+ final  String loginId;
+
+/// Create a copy of OnlineIdEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SendOpeningAccountEmailCopyWith<SendOpeningAccountEmail> get copyWith => _$SendOpeningAccountEmailCopyWithImpl<SendOpeningAccountEmail>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SendOpeningAccountEmail&&(identical(other.loginId, loginId) || other.loginId == loginId));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,loginId);
+
+@override
+String toString() {
+  return 'OnlineIdEvent.sendOpeningAccountEmail(loginId: $loginId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SendOpeningAccountEmailCopyWith<$Res> implements $OnlineIdEventCopyWith<$Res> {
+  factory $SendOpeningAccountEmailCopyWith(SendOpeningAccountEmail value, $Res Function(SendOpeningAccountEmail) _then) = _$SendOpeningAccountEmailCopyWithImpl;
+@useResult
+$Res call({
+ String loginId
+});
+
+
+
+
+}
+/// @nodoc
+class _$SendOpeningAccountEmailCopyWithImpl<$Res>
+    implements $SendOpeningAccountEmailCopyWith<$Res> {
+  _$SendOpeningAccountEmailCopyWithImpl(this._self, this._then);
+
+  final SendOpeningAccountEmail _self;
+  final $Res Function(SendOpeningAccountEmail) _then;
+
+/// Create a copy of OnlineIdEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? loginId = null,}) {
+  return _then(SendOpeningAccountEmail(
+null == loginId ? _self.loginId : loginId // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 

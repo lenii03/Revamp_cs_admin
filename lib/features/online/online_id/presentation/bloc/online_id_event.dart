@@ -34,6 +34,14 @@ abstract class OnlineIdEvent with _$OnlineIdEvent {
     Map<String, dynamic> payload,
   ) = LinkOnlineIdAccounts;
 
+  const factory OnlineIdEvent.updateOnlineIdStatus({
+    required String loginId,
+    required int status,
+  }) = UpdateOnlineIdStatus;
+
+  const factory OnlineIdEvent.sendOpeningAccountEmail(String loginId) =
+      SendOpeningAccountEmail;
+
   const factory OnlineIdEvent.resetOnlineId({
     required String loginId,
     required String resetType,

@@ -205,6 +205,12 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(
     () => ResetOnlineIdUseCase(locator<OnlineIdRepository>()),
   );
+  locator.registerLazySingleton(
+    () => UpdateOnlineUserStatusUseCase(locator<OnlineIdRepository>()),
+  );
+  locator.registerLazySingleton(
+    () => SendOnlineUserOpeningEmailUseCase(locator<OnlineIdRepository>()),
+  );
 
   locator.registerLazySingleton(
     () => GetOnlineUserSuggestionsUseCase(locator<OnlineIdRepository>()),
@@ -217,6 +223,8 @@ Future<void> setupLocator() async {
       saveOnlineUser: locator<SaveOnlineUserUseCase>(),
       deleteOnlineUser: locator<DeleteOnlineUserUseCase>(),
       resetOnlineId: locator<ResetOnlineIdUseCase>(),
+      updateStatus: locator<UpdateOnlineUserStatusUseCase>(),
+      sendOpeningEmail: locator<SendOnlineUserOpeningEmailUseCase>(),
       sessionService: locator<SessionService>(),
       queueRepository: locator<SendEmailQueueRepository>(),
     ),

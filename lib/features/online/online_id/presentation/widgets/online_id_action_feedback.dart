@@ -10,17 +10,26 @@ void showOnlineIdActionResult(BuildContext context, OnlineIdState state) {
   if (action == null) return;
 
   final succeeded = state.actionStatus == OnlineIdActionStatus.success;
-  final name = switch (action) {
-    OnlineIdAction.add => 'Create new',
-    OnlineIdAction.edit => 'Edit',
-    OnlineIdAction.delete => 'Delete',
-  };
-  final message = succeeded
+  final error = state.actionMessage;
+  String approval(String name) => succeeded
       ? '$name online id success, please check for approval'
-      : '$name online id failed, \n ${state.actionMessage}';
+      : '$name online id failed, \n $error';
+  final message = switch (action) {
+    OnlineIdAction.add => approval('Create new'),
+    OnlineIdAction.edit => approval('Edit'),
+    OnlineIdAction.delete => approval('Delete'),
+    OnlineIdAction.updateStatus =>
+      succeeded ? 'Update Status user success' : 'Failed, $error',
+    OnlineIdAction.sendEmail =>
+      succeeded
+          ? 'Sending email success'
+          : 'Sending email with LoginId : ${state.actionTarget} Failed \n $error',
+    OnlineIdAction.link =>
+      succeeded ? 'Done. Awaiting Approval' : 'Link failed, $error',
+  };
 
   DashboardNotificationCenter.instance.add(
-    message: message.replaceAll(', \n ', ': '),
+    message: message.replaceAll(RegExp(r',?\s*\n\s*'), ': '),
     success: succeeded,
   );
 

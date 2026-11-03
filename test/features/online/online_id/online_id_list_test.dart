@@ -60,6 +60,8 @@ OnlineIdBloc _bloc(_FakeRepository repository) => OnlineIdBloc(
   saveOnlineUser: SaveOnlineUserUseCase(repository),
   deleteOnlineUser: DeleteOnlineUserUseCase(repository),
   resetOnlineId: ResetOnlineIdUseCase(repository),
+  updateStatus: UpdateOnlineUserStatusUseCase(repository),
+  sendOpeningEmail: SendOnlineUserOpeningEmailUseCase(repository),
   sessionService: SessionService(),
   queueRepository: SendEmailQueueRepository(SessionService()),
 );
