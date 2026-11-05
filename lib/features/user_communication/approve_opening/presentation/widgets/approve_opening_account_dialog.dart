@@ -231,7 +231,7 @@ class AddOpeningAccountDialog extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             OutlinedButton.icon(
-              onPressed: cubit.load,
+              onPressed: cubit.reload,
               icon: const Icon(Icons.refresh_rounded, size: 18),
               label: const Text('Reload'),
             ),

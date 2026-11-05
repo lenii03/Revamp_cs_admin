@@ -27,6 +27,12 @@ class OpeningAccountPickerCubit extends Cubit<OpeningAccountPickerState> {
     );
   }
 
+  /// Retries what failed when the dialog opened, including the suggestions.
+  Future<void> reload() => Future.wait<void>([
+    load(),
+    if (state.suggestions.isEmpty) loadSuggestions(),
+  ]);
+
   Future<void> search(String query) {
     emit(state.copyWith(query: query.trim()));
     return load(page: 1);

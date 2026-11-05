@@ -22,6 +22,7 @@ import '../../../features/online/approval/presentation/pages/approval_screen_pag
 import '../../../features/dashboard/presentation/pages/dashboard_page.dart';
 import '../../../features/cs/manage_cs/presentation/pages/manage_cs_page.dart';
 import 'app_sidebar.dart';
+import 'logout_confirmation.dart';
 import '../app_drag_to_move_area.dart';
 import '../app_window_controls.dart';
 import '../app_window_resize_frame.dart';
@@ -113,6 +114,10 @@ class _MainLayoutState extends State<MainLayout> {
       );
     }
     setState(() => _selectedRoute = route);
+  }
+
+  Future<void> _confirmAndLogout() async {
+    if (await confirmLogout(context)) await _logout();
   }
 
   Future<void> _logout() async {
@@ -271,7 +276,7 @@ class _MainLayoutState extends State<MainLayout> {
                 context.read<ThemeCubit>().toggleTheme();
               }
               if (value == 'logout') {
-                _logout();
+                _confirmAndLogout();
               }
             },
             itemBuilder: (context) => [

@@ -37,6 +37,7 @@ class _FakeRepository implements ApproveOpeningRepository {
   final failFor = <String, String>{};
   int totalItems = 70;
   String? fetchError;
+  String? suggestionsError;
   Completer<void>? gate;
 
   @override
@@ -60,8 +61,9 @@ class _FakeRepository implements ApproveOpeningRepository {
 
   @override
   Future<Either<String, List<OpeningAccountSuggestion>>>
-  fetchSuggestions() async =>
-      const Right([OpeningAccountSuggestion(custId: 'C1', loginId: 'L1')]);
+  fetchSuggestions() async => suggestionsError != null
+      ? Left(suggestionsError!)
+      : const Right([OpeningAccountSuggestion(custId: 'C1', loginId: 'L1')]);
 
   @override
   Future<Either<String, Unit>> sendEmail(OpeningAccount account) async {
@@ -451,6 +453,27 @@ void main() {
     test('loads suggestions', () async {
       final cubit = _cubit(_FakeRepository());
       await cubit.loadSuggestions();
+      expect(cubit.state.suggestions.single.label, 'C1 - L1');
+      await cubit.close();
+    });
+
+    test('reload retries the accounts and the failed suggestions', () async {
+      final repository = _FakeRepository()
+        ..fetchError = 'timeout'
+        ..suggestionsError = 'timeout';
+      final cubit = _cubit(repository);
+      await cubit.load();
+      await cubit.loadSuggestions();
+      expect(cubit.state.errorMessage, 'timeout');
+      expect(cubit.state.suggestions, isEmpty);
+
+      repository
+        ..fetchError = null
+        ..suggestionsError = null;
+      await cubit.reload();
+
+      expect(cubit.state.errorMessage, isEmpty);
+      expect(cubit.state.items, isNotEmpty);
       expect(cubit.state.suggestions.single.label, 'C1 - L1');
       await cubit.close();
     });
