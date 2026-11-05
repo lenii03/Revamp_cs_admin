@@ -35,11 +35,23 @@ Future<void> showApprovalDetailDialog(
   );
 }
 
-/// Stays open while the decision is sent and when it fails, closes on success.
+/// Stays open while the decision is sent and when it fails, unless the server
+/// closed the request.
 class ApprovalDetailDialog extends StatelessWidget {
   const ApprovalDetailDialog({super.key, required this.request});
 
   final ApprovalRequest request;
+
+  /// A failed Approve can make the server reject the request, so the fresh list
+  /// decides whether it can still be processed here.
+  bool _isFinished(ApprovalScreenState state) {
+    if (state.actionStatus == ApprovalActionStatus.success) return true;
+    if (state.refreshFailed) return false;
+    final fresh = state.items.where(
+      (item) => item.approvalId == request.approvalId,
+    );
+    return fresh.isEmpty || !fresh.first.isPending;
+  }
 
   void _close(BuildContext context) {
     // Removes this dialog even when the result popup is already on top of it.
@@ -62,9 +74,10 @@ class ApprovalDetailDialog extends StatelessWidget {
 
     return BlocConsumer<ApprovalScreenBloc, ApprovalScreenState>(
       listenWhen: (previous, current) =>
-          previous.isActionInProgress &&
-          current.actionStatus == ApprovalActionStatus.success,
-      listener: (context, _) => _close(context),
+          previous.isActionInProgress && !current.isActionInProgress,
+      listener: (context, state) {
+        if (_isFinished(state)) _close(context);
+      },
       buildWhen: (previous, current) =>
           previous.isActionInProgress != current.isActionInProgress,
       builder: (context, state) {

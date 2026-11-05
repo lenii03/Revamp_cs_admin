@@ -12,6 +12,7 @@ import 'package:el_csadmin/features/online/online_id/presentation/bloc/online_id
 import 'package:el_csadmin/features/online/online_id/presentation/bloc/online_id_event.dart';
 import 'package:el_csadmin/features/online/online_id/presentation/bloc/online_id_state.dart';
 import 'package:el_csadmin/features/user_communication/send_email/data/repositories/send_email_queue_repository.dart';
+import 'package:el_csadmin/features/online/online_id/presentation/widgets/online_id_commands.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 OnlineUser _user(String loginId) => OnlineIdModel.fromMap({
@@ -70,6 +71,24 @@ Future<void> _settle() =>
     Future<void>.delayed(const Duration(milliseconds: 20));
 
 void main() {
+  group('onlineIdCommandTarget', () {
+    test('the selected row wins, otherwise the first row like the old app', () {
+      final first = _user('first');
+      final second = _user('second');
+      expect(
+        onlineIdCommandTarget(OnlineIdState(users: [first, second])),
+        first,
+      );
+      expect(
+        onlineIdCommandTarget(
+          OnlineIdState(users: [first, second], selectedUser: second),
+        ),
+        second,
+      );
+      expect(onlineIdCommandTarget(const OnlineIdState()), isNull);
+    });
+  });
+
   group('OnlineIdModel.fromMap (old app columns)', () {
     test('parses API types like the documentation sample', () {
       final user = OnlineIdModel.fromMap({

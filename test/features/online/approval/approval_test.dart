@@ -51,6 +51,9 @@ class _FakeRepository implements ApprovalRepository {
   String? linkedError;
   Completer<void>? decisionGate;
 
+  /// Status the server reports from now on, as after a failed Approve.
+  final statusById = <int, int>{};
+
   @override
   Future<Either<String, PaginatedResult<ApprovalRequest>>> fetchApprovals(
     ApprovalQuery query,
@@ -61,7 +64,10 @@ class _FakeRepository implements ApprovalRepository {
     final count = (totalItems - start).clamp(0, query.size);
     return Right(
       PaginatedResult(
-        items: List.generate(count, (i) => _request(start + i)),
+        items: List.generate(
+          count,
+          (i) => _request(start + i, status: statusById[start + i] ?? 1),
+        ),
         currentPage: query.page,
         perPage: query.size,
         totalItems: totalItems,
@@ -481,9 +487,28 @@ void main() {
       expect(bloc.state.actionStatus, ApprovalActionStatus.failure);
       expect(bloc.state.actionMessage, 'denied');
       expect(bloc.state.items, hasLength(30));
-      expect(repository.queries, hasLength(fetches));
+      expect(repository.queries, hasLength(fetches + 1));
       await bloc.close();
     });
+
+    test(
+      'a failed decision shows what the server did to the request',
+      () async {
+        final repository = _FakeRepository()..decisionError = 'conflict';
+        final bloc = _bloc(repository)..add(const FetchApprovals());
+        await _settle();
+        expect(bloc.state.items[1].statusLabel, 'Pending');
+
+        repository.statusById[1] = 0;
+        bloc.add(ApproveApproval(_request(1)));
+        await _settle();
+
+        expect(bloc.state.actionStatus, ApprovalActionStatus.failure);
+        expect(bloc.state.actionMessage, 'conflict');
+        expect(bloc.state.items[1].statusLabel, 'Rejected');
+        await bloc.close();
+      },
+    );
 
     test('a saved decision with a failed reload is still a success', () async {
       final repository = _FakeRepository();
@@ -626,6 +651,27 @@ void main() {
 
       expect(find.text('Approval'), findsOneWidget);
       expect(find.text('Reject'), findsOneWidget);
+    });
+
+    testWidgets('closes when the failed request is no longer open', (
+      tester,
+    ) async {
+      repository
+        ..decisionError = 'conflict'
+        ..statusById[1] = 0;
+      await pumpAndOpen(tester, _request(1));
+
+      await tester.tap(find.text('Approve'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.textContaining('Approve item failed'), findsOneWidget);
+      await tester.tap(find.text('OK'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('Approval'), findsNothing);
+      expect(find.text('open'), findsOneWidget);
     });
 
     testWidgets('cannot be closed while the decision is running', (

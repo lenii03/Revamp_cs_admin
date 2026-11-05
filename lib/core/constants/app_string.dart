@@ -17,10 +17,9 @@ class AppString {
   static const unauthorized = "Error 401 : Unauthorized";
   static const forbidden = "Error 403 : Forbidden";
   static const notFound = "Error 404 : Address not found";
-  static const conflict = "Error 404 : Conflict";
+  static const conflict = "Error 409 : Conflict";
   static const internalServerError = "Error 500 : Internal server error";
   static const badGateway = "Error 502 : Bad gateway";
-
 
   //Pagenation Message Error
   static const pagenationNoData = "No data available";

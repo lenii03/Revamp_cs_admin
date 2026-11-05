@@ -24,6 +24,10 @@ class AppDataGrid extends StatelessWidget {
   /// so the row lines reach the right edge.
   final bool hideUnneededScrollbars;
 
+  /// In select modes the grid highlights the first row by itself. Set false when
+  /// that row is not really selected.
+  final bool autoSelectFirstRow;
+
   const AppDataGrid({
     super.key,
     required this.columns,
@@ -36,6 +40,7 @@ class AppDataGrid extends StatelessWidget {
     this.selectingMode = TrinaGridSelectingMode.row,
     this.autoSizeMode = TrinaAutoSizeMode.none,
     this.hideUnneededScrollbars = false,
+    this.autoSelectFirstRow = true,
   });
 
   @override
@@ -69,6 +74,7 @@ class AppDataGrid extends StatelessWidget {
         onSelected: onSelected,
         onLoaded: onLoaded,
         configuration: TrinaGridConfiguration(
+          enableAutoSelectFirstRow: autoSelectFirstRow,
           selectingMode: selectingMode,
           columnSize: TrinaGridColumnSizeConfig(
             // Keep useful column widths instead of compressing every label.

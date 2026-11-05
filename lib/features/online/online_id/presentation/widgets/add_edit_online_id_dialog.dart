@@ -68,6 +68,7 @@ class _SearchOption {
 
 class _AddEditOnlineIdDialogState extends State<AddEditOnlineIdDialog> {
   final _formKey = GlobalKey<FormState>();
+  var _autovalidateMode = AutovalidateMode.disabled;
 
   // Controllers
   late TextEditingController _loginIdCtrl;
@@ -334,7 +335,10 @@ class _AddEditOnlineIdDialogState extends State<AddEditOnlineIdDialog> {
   }
 
   Future<void> _submit() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      setState(() => _autovalidateMode = AutovalidateMode.always);
+      return;
+    }
     if (!await confirmOnlineIdSubmit(context)) return;
     if (!mounted) return;
 
@@ -425,6 +429,7 @@ class _AddEditOnlineIdDialogState extends State<AddEditOnlineIdDialog> {
         padding: const EdgeInsets.all(28.0),
         child: Form(
           key: _formKey,
+          autovalidateMode: _autovalidateMode,
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,

@@ -7,6 +7,7 @@ import '../../../../../shared/widgets/app_notice_dialog.dart';
 import '../../domain/entities/online_user.dart';
 import '../bloc/online_id_bloc.dart';
 import '../bloc/online_id_event.dart';
+import '../bloc/online_id_state.dart';
 import 'add_edit_online_id_dialog.dart';
 import 'link_account_dialog.dart';
 import 'reset_online_id_dialog.dart';
@@ -28,8 +29,17 @@ enum OnlineIdCommand {
   final String accessName;
 }
 
+/// Like the old app, a command without a selection uses the first row, which is
+/// the row the table highlights after loading.
+OnlineUser? onlineIdCommandTarget(OnlineIdState state) =>
+    state.selectedUser ?? state.users.firstOrNull;
+
 void runOnlineIdCommand(BuildContext context, OnlineIdCommand command) {
-  final user = context.read<OnlineIdBloc>().state.selectedUser;
+  final bloc = context.read<OnlineIdBloc>();
+  final user = onlineIdCommandTarget(bloc.state);
+  if (user != null && bloc.state.selectedUser == null) {
+    bloc.add(SelectOnlineId(user));
+  }
   final hasFullAccess = AppPermissionGate.canCreateOnlineUsers;
   final hasDemoOnlyAccess =
       !hasFullAccess && AppPermissionGate.canCreateDemoAccounts;
@@ -90,12 +100,7 @@ void runOnlineIdCommand(BuildContext context, OnlineIdCommand command) {
 }
 
 void _showSelectUser(BuildContext context) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    const SnackBar(
-      content: Text("Please select a user from the table first."),
-      backgroundColor: Colors.orange,
-    ),
-  );
+  _showWarning(context, 'Please select a user from the table first.');
 }
 
 void _showWarning(BuildContext context, String message) {

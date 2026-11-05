@@ -69,12 +69,7 @@ class OpeningAccountGrid extends StatelessWidget {
       rows: rows,
       autoSizeMode: TrinaAutoSizeMode.scale,
       hideUnneededScrollbars: true,
-      onLoaded: !highlightFirstRow || rows.isEmpty
-          ? null
-          : (event) {
-              final first = event.stateManager.refRows.first;
-              event.stateManager.setCurrentCell(first.cells['loginId'], 0);
-            },
+      autoSelectFirstRow: highlightFirstRow,
       onSelected: (event) {
         final TrinaRow? row = event.row;
         final account = row == null ? null : accountsByRow[row];

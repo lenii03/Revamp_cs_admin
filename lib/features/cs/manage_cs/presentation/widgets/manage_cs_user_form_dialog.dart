@@ -56,6 +56,7 @@ class ManageCsUserFormDialog extends StatefulWidget {
 
 class _ManageCsUserFormDialogState extends State<ManageCsUserFormDialog> {
   final _formKey = GlobalKey<FormState>();
+  var _autovalidateMode = AutovalidateMode.disabled;
   late final TextEditingController _loginId;
   late final TextEditingController _employeeId;
   late final TextEditingController _email;
@@ -107,7 +108,10 @@ class _ManageCsUserFormDialogState extends State<ManageCsUserFormDialog> {
   }
 
   Future<void> _submit() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      setState(() => _autovalidateMode = AutovalidateMode.always);
+      return;
+    }
     if (!await confirmManageCsSubmit(context)) return;
     if (!mounted) return;
 
@@ -170,6 +174,7 @@ class _ManageCsUserFormDialogState extends State<ManageCsUserFormDialog> {
           onSubmit: _submit,
           child: Form(
             key: _formKey,
+            autovalidateMode: _autovalidateMode,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -255,8 +260,9 @@ class _ManageCsUserFormDialogState extends State<ManageCsUserFormDialog> {
                         child: ManageCsCheckbox(
                           label: manageCsPermissionLabels[bit],
                           value: _permissions[bit],
-                          onChanged: (value) =>
-                              setState(() => _permissions[bit] = value ?? false),
+                          onChanged: (value) => setState(
+                            () => _permissions[bit] = value ?? false,
+                          ),
                         ),
                       );
                     }),

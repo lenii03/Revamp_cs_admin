@@ -157,35 +157,44 @@ class ApprovalScreenBloc
       approve: action == ApprovalAction.approve,
     );
     final error = saved.fold((error) => error, (_) => null);
-    if (error != null) {
-      emit(
-        state.copyWith(
-          actionStatus: ApprovalActionStatus.failure,
-          actionMessage: error,
-        ),
-      );
-      return;
-    }
 
     final page = state.page;
     final pageSize = state.pageSize;
     final fetchId = ++_latestFetch;
     final refreshed = await _load(page, pageSize);
+    final actionStatus = error == null
+        ? ApprovalActionStatus.success
+        : ApprovalActionStatus.failure;
+    final actionMessage = error ?? '';
+
     if (fetchId != _latestFetch) {
-      emit(state.copyWith(actionStatus: ApprovalActionStatus.success));
+      // A newer load will show the list; only a failure must stay undecided.
+      emit(
+        state.copyWith(
+          actionStatus: actionStatus,
+          actionMessage: actionMessage,
+          refreshFailed: error != null,
+        ),
+      );
       return;
     }
 
     refreshed.fold(
       (_) => emit(
         state.copyWith(
-          actionStatus: ApprovalActionStatus.success,
+          actionStatus: actionStatus,
+          actionMessage: actionMessage,
           refreshFailed: true,
         ),
       ),
       (result) {
         if (_isPastLastPage(result, page)) {
-          emit(state.copyWith(actionStatus: ApprovalActionStatus.success));
+          emit(
+            state.copyWith(
+              actionStatus: actionStatus,
+              actionMessage: actionMessage,
+            ),
+          );
           add(FetchApprovals(page: result.totalPages, pageSize: pageSize));
           return;
         }
@@ -193,7 +202,7 @@ class ApprovalScreenBloc
           _withResult(
             result,
             pageSize,
-          ).copyWith(actionStatus: ApprovalActionStatus.success),
+          ).copyWith(actionStatus: actionStatus, actionMessage: actionMessage),
         );
       },
     );

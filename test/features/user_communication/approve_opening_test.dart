@@ -19,6 +19,7 @@ import 'package:el_csadmin/features/user_communication/approve_opening/presentat
 import 'package:el_csadmin/features/user_communication/approve_opening/presentation/bloc/opening_account_picker_cubit.dart';
 import 'package:el_csadmin/features/user_communication/approve_opening/presentation/widgets/approve_opening_account_dialog.dart';
 import 'package:el_csadmin/injector.dart';
+import 'package:el_csadmin/shared/widgets/app_data_grid.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -528,6 +529,14 @@ void main() {
         findsOneWidget,
       );
       expect(bloc.state.staged, hasLength(1));
+    });
+
+    testWidgets('only the Add dialog highlights its first row', (tester) async {
+      await open(tester);
+      expect(
+        tester.widget<AppDataGrid>(find.byType(AppDataGrid)).autoSelectFirstRow,
+        isTrue,
+      );
     });
 
     testWidgets('a tapped row is the one that gets added', (tester) async {

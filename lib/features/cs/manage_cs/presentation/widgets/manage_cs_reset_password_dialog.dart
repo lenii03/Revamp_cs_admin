@@ -44,6 +44,7 @@ class ManageCsResetPasswordDialog extends StatefulWidget {
 class _ManageCsResetPasswordDialogState
     extends State<ManageCsResetPasswordDialog> {
   final _formKey = GlobalKey<FormState>();
+  var _autovalidateMode = AutovalidateMode.disabled;
   late final TextEditingController _email;
   final _retypeEmail = TextEditingController();
   final _newPassword = TextEditingController();
@@ -69,7 +70,10 @@ class _ManageCsResetPasswordDialogState
   }
 
   Future<void> _submit() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      setState(() => _autovalidateMode = AutovalidateMode.always);
+      return;
+    }
     if (!await confirmManageCsSubmit(context)) return;
     if (!mounted) return;
 
@@ -120,6 +124,7 @@ class _ManageCsResetPasswordDialogState
           onSubmit: _submit,
           child: Form(
             key: _formKey,
+            autovalidateMode: _autovalidateMode,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
