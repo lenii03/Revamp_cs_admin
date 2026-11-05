@@ -40,7 +40,7 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
   }
 
   Future<void> _loadInitialConfig() async {
-    final host = await ServerConfig.getHost();
+    final host = await ServerConfig.getHostInput();
     final port = await ServerConfig.getPort();
     if (mounted) {
       setState(() {
@@ -61,7 +61,7 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
     final host = _hostController.text.trim();
     final port = _portController.text.trim();
 
-    if (host.isEmpty) {
+    if (ServerAddress.parse(host).host.isEmpty) {
       setState(() {
         _statusMessage = "Host / IP Address cannot be empty.";
         _isSuccess = false;
@@ -90,7 +90,7 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
     final host = _hostController.text.trim();
     final port = _portController.text.trim();
 
-    if (host.isEmpty) {
+    if (ServerAddress.parse(host).host.isEmpty) {
       setState(() {
         _statusMessage = "Host / IP Address cannot be empty.";
         _isSuccess = false;
@@ -176,7 +176,7 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
             ),
             const SizedBox(height: 8),
             CustomTextField(
-              hintText: "Example: 115.85.84.52 or localhost",
+              hintText: "Example: 115.85.84.52 or https://server.co.id",
               controller: _hostController,
               prefixIcon: Icons.dns_outlined,
               maxLength: 253,
