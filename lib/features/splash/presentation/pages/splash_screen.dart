@@ -55,8 +55,7 @@ class _SplashScreenState extends State<SplashScreen> {
     );
 
     final isConnected = await ServerConfig.checkConnection(
-      host: 'localhost',
-      port: '9008',
+      address: 'localhost:9008/csAdmin',
     );
 
     if (!isConnected) {

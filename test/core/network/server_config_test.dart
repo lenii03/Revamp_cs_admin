@@ -8,103 +8,89 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   group('ServerAddress.parse', () {
-    test('keeps plain hosts on http like old CS Admin', () {
-      final address = ServerAddress.parse('115.85.84.52', port: '9001');
+    test('uses the address as written, on http by default', () {
+      final address = ServerAddress.parse('192.168.3.61:8080');
 
       expect(address.scheme, 'http');
-      expect(address.host, '115.85.84.52');
-      expect(address.port, '9001');
-      expect(address.baseUrl, 'http://115.85.84.52:9001/csAdmin/');
+      expect(address.host, '192.168.3.61');
+      expect(address.port, '8080');
+      expect(address.baseUrl, 'http://192.168.3.61:8080/');
     });
 
-    test('reads scheme, host and port from a full address', () {
-      final address = ServerAddress.parse(
-        'https://greenvest.evergreensekuritas.co.id:29001/',
-      );
-
-      expect(address.scheme, 'https');
-      expect(address.host, 'greenvest.evergreensekuritas.co.id');
-      expect(address.port, '29001');
+    test('uses https when the connection is secure', () {
       expect(
-        address.baseUrl,
-        'https://greenvest.evergreensekuritas.co.id:29001/',
+        ServerAddress.parse('server.id:29001', secure: true).baseUrl,
+        'https://server.id:29001/',
       );
     });
 
-    test('uses the port field when the address has no port', () {
-      final address = ServerAddress.parse('https://server.id', port: '29001');
-
-      expect(address.baseUrl, 'https://server.id:29001/');
+    test('keeps a written path', () {
+      for (final input in [
+        '115.85.84.52:9001/csAdmin',
+        '115.85.84.52:9001/csAdmin/',
+      ]) {
+        expect(
+          ServerAddress.parse(input).baseUrl,
+          'http://115.85.84.52:9001/csAdmin/',
+        );
+      }
     });
 
-    test('prefers the port written in the address over a stale field', () {
-      final address = ServerAddress.parse('https://server.id:29001', port: '9001');
-
-      expect(address.port, '29001');
+    test('a pasted scheme wins over the secure option', () {
+      expect(
+        ServerAddress.parse('HTTPS://server.id:29001/').baseUrl,
+        'https://server.id:29001/',
+      );
+      expect(
+        ServerAddress.parse('http://server.id', secure: true).baseUrl,
+        'http://server.id/',
+      );
     });
 
     test('leaves the port out when there is none', () {
-      expect(
-        ServerAddress.parse('https://server.id').baseUrl,
-        'https://server.id/',
-      );
+      expect(ServerAddress.parse('server.id').baseUrl, 'http://server.id/');
     });
 
-    test('uses the path written in a full address as is', () {
-      expect(
-        ServerAddress.parse('https://server.id:29001/csAdmin/').baseUrl,
-        'https://server.id:29001/csAdmin/',
-      );
-      expect(
-        ServerAddress.parse('https://server.id:29001/api/v1').baseUrl,
-        'https://server.id:29001/api/v1/',
-      );
-    });
-
-    test('adds csAdmin only when the address has no scheme', () {
-      expect(
-        ServerAddress.parse('server.id', port: '9001').baseUrl,
-        'http://server.id:9001/csAdmin/',
-      );
-      expect(
-        ServerAddress.parse('server.id:9001/').baseUrl,
-        'http://server.id:9001/csAdmin/',
-      );
-      expect(
-        ServerAddress.parse('http://server.id:9001').baseUrl,
-        'http://server.id:9001/',
-      );
-    });
-
-    test('accepts any letter case and surrounding spaces in the scheme', () {
-      final address = ServerAddress.parse('  HTTPS://server.id  ');
-
-      expect(address.scheme, 'https');
-      expect(address.host, 'server.id');
-    });
-
-    test('has no host when only a scheme is written', () {
+    test('has no host when only a scheme or spaces are written', () {
       expect(ServerAddress.parse('https://').host, isEmpty);
       expect(ServerAddress.parse('   ').host, isEmpty);
+      expect(ServerAddress.parse(':8080').host, isEmpty);
     });
   });
 
   group('ServerConfig', () {
-    test('saves a full address and builds the https base url', () async {
-      await ServerConfig.saveServer(
-        'https://greenvest.evergreensekuritas.co.id:29001/',
-        '',
-      );
-
-      expect(await ServerConfig.getHost(), 'greenvest.evergreensekuritas.co.id');
-      expect(await ServerConfig.getPort(), '29001');
-      expect(
-        await ServerConfig.getBaseUrl(),
-        'https://greenvest.evergreensekuritas.co.id:29001/',
-      );
+    test('has no base url when nothing is saved', () async {
+      expect(await ServerConfig.getBaseUrl(), isEmpty);
+      expect(await ServerConfig.getAddressInput(), isEmpty);
+      expect(await ServerConfig.isSecure(), isFalse);
     });
 
-    test('config saved before https existed stays on http', () async {
+    test('saves the address and the secure option', () async {
+      await ServerConfig.saveServer('server.id:29001', secure: true);
+
+      expect(await ServerConfig.getBaseUrl(), 'https://server.id:29001/');
+      expect(await ServerConfig.getAddressInput(), 'server.id:29001');
+      expect(await ServerConfig.isSecure(), isTrue);
+    });
+
+    test('saving again what the dialog shows keeps the address', () async {
+      for (final address in [
+        'http://192.168.3.61:8080/',
+        'http://115.85.84.52:9001/csAdmin/',
+        'https://server.id:29001/',
+        'https://server.id/api/v1/',
+      ]) {
+        await ServerConfig.saveServer(address);
+
+        await ServerConfig.saveServer(
+          await ServerConfig.getAddressInput(),
+          secure: await ServerConfig.isSecure(),
+        );
+        expect(await ServerConfig.getBaseUrl(), address);
+      }
+    });
+
+    test('config saved before https existed keeps http and csAdmin', () async {
       SharedPreferences.setMockInitialValues({
         'server_host': '115.85.84.52',
         'server_port': '9001',
@@ -114,72 +100,35 @@ void main() {
         await ServerConfig.getBaseUrl(),
         'http://115.85.84.52:9001/csAdmin/',
       );
-      expect(await ServerConfig.getHostInput(), '115.85.84.52');
-    });
-
-    test('saving a plain host after https goes back to http', () async {
-      await ServerConfig.saveServer('https://server.id', '29001');
-      await ServerConfig.saveServer('115.85.84.52', '9001');
-
       expect(
-        await ServerConfig.getBaseUrl(),
-        'http://115.85.84.52:9001/csAdmin/',
+        await ServerConfig.getAddressInput(),
+        '115.85.84.52:9001/csAdmin',
       );
+      expect(await ServerConfig.isSecure(), isFalse);
     });
 
-    test('shows the scheme again so saving the dialog keeps https', () async {
-      await ServerConfig.saveServer('https://server.id:29001', '');
-
-      final input = await ServerConfig.getHostInput();
-      expect(input, 'https://server.id/');
-
-      await ServerConfig.saveServer(input, await ServerConfig.getPort());
-      expect(await ServerConfig.getBaseUrl(), 'https://server.id:29001/');
-    });
-
-    test('shows the address so saving the dialog keeps its path', () async {
-      for (final address in [
-        'https://server.id:29001/csAdmin/',
-        'http://server.id:9001/',
-        'http://server.id:9001/api/',
-      ]) {
-        await ServerConfig.saveServer(address, '');
-
-        await ServerConfig.saveServer(
-          await ServerConfig.getHostInput(),
-          await ServerConfig.getPort(),
-        );
-        expect(await ServerConfig.getBaseUrl(), address);
-      }
-    });
-
-    test('shows a plain host for the old http csAdmin address', () async {
-      await ServerConfig.saveServer('115.85.84.52', '9001');
-
-      expect(await ServerConfig.getHostInput(), '115.85.84.52');
-    });
-
-    test('https saved before paths existed keeps csAdmin', () async {
+    test('config saved with its own path keeps it', () async {
       SharedPreferences.setMockInitialValues({
-        'server_scheme': 'https',
-        'server_host': 'server.id',
-        'server_port': '29001',
+        'server_scheme': 'http',
+        'server_host': '192.168.3.61',
+        'server_port': '8080',
+        'server_path': '/',
       });
 
-      expect(await ServerConfig.getBaseUrl(), 'https://server.id:29001/csAdmin/');
-    });
-
-    test('has no base url when nothing is saved', () async {
-      expect(await ServerConfig.getBaseUrl(), isEmpty);
+      expect(await ServerConfig.getBaseUrl(), 'http://192.168.3.61:8080/');
+      expect(await ServerConfig.getAddressInput(), '192.168.3.61:8080');
     });
   });
 
   group('ServerConfig.checkConnection', () {
     late HttpServer server;
+    late List<String> paths;
 
     setUp(() async {
+      paths = [];
       server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
+        paths.add(request.uri.path);
         request.response.statusCode = 404;
         request.response.close();
       });
@@ -187,32 +136,33 @@ void main() {
 
     tearDown(() => server.close(force: true));
 
-    test('accepts a full address in the host field', () async {
+    test('requests the address as written', () async {
       final ok = await ServerConfig.checkConnection(
-        host: 'http://127.0.0.1:${server.port}/',
-        port: '',
+        address: '127.0.0.1:${server.port}/csAdmin',
       );
 
       expect(ok, isTrue);
+      expect(paths, ['/csAdmin/']);
     });
 
-    test('fails when https is used on a port that only speaks http', () async {
+    test('fails when secure is used on a port that only speaks http', () async {
       final ok = await ServerConfig.checkConnection(
-        host: 'https://127.0.0.1:${server.port}',
-        port: '',
+        address: '127.0.0.1:${server.port}',
+        secure: true,
       );
 
       expect(ok, isFalse);
     });
 
-    test('uses the saved scheme when no host is given', () async {
-      await ServerConfig.saveServer('https://127.0.0.1:${server.port}', '');
+    test('uses the saved address when none is given', () async {
+      await ServerConfig.saveServer('127.0.0.1:${server.port}');
 
-      expect(await ServerConfig.checkConnection(), isFalse);
+      expect(await ServerConfig.checkConnection(), isTrue);
+      expect(paths, ['/']);
     });
 
     test('fails without a host', () async {
-      expect(await ServerConfig.checkConnection(host: 'https://'), isFalse);
+      expect(await ServerConfig.checkConnection(address: ' '), isFalse);
     });
   });
 }

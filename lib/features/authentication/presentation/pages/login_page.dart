@@ -33,8 +33,6 @@ class _LoginPageState extends State<LoginPage> {
 
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _hostController = TextEditingController();
-  final TextEditingController _portController = TextEditingController();
   final FocusNode _usernameFocus = FocusNode();
   final FocusNode _passwordFocus = FocusNode();
   final TextEditingController _resetPasswordController =
@@ -54,8 +52,6 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _loadSavedConfig() async {
-    final host = await ServerConfig.getHost();
-    final port = await ServerConfig.getPort();
     String appVersion = 'Unavailable';
     try {
       final packageInfo = await PackageInfo.fromPlatform();
@@ -64,13 +60,13 @@ class _LoginPageState extends State<LoginPage> {
     final savedBaseUrl = await ServerConfig.getBaseUrl();
     if (!mounted) return;
     setState(() {
-      _hostController.text = host;
-      _portController.text = port;
       _appVersion = appVersion;
       _activeServerUrl = savedBaseUrl.replaceFirst(RegExp(r'/$'), '');
     });
     if (savedBaseUrl.isNotEmpty) {
       locator<DioClient>().setBaseUrl(savedBaseUrl);
+    } else {
+      await _showIpConfigDialog();
     }
   }
 
@@ -78,8 +74,6 @@ class _LoginPageState extends State<LoginPage> {
   void dispose() {
     _usernameController.dispose();
     _passwordController.dispose();
-    _hostController.dispose();
-    _portController.dispose();
     _usernameFocus.dispose();
     _passwordFocus.dispose();
     _resetPasswordController.dispose();
@@ -87,6 +81,10 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void _submitLogin() {
+    if (_activeServerUrl.isEmpty) {
+      _showIpConfigDialog();
+      return;
+    }
     if (context.read<AuthenticationBloc>().state is AuthLoading) return;
 
     final username = _usernameController.text.trim();
@@ -107,6 +105,10 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _showForgotPasswordDialog() async {
+    if (_activeServerUrl.isEmpty) {
+      await _showIpConfigDialog();
+      return;
+    }
     _resetPasswordController.text = _usernameController.text.trim();
 
     final formKey = GlobalKey<FormState>();

@@ -1,6 +1,5 @@
 import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../../core/network/server_config.dart';
 import '../../core/theme/src/app_colors.dart';
 import '../../data/remote/dio_client.dart';
@@ -25,9 +24,9 @@ class ServerConfigDialog extends StatefulWidget {
 }
 
 class _ServerConfigDialogState extends State<ServerConfigDialog> {
-  final TextEditingController _hostController = TextEditingController();
-  final TextEditingController _portController = TextEditingController();
+  final TextEditingController _addressController = TextEditingController();
 
+  bool _isSecure = false;
   bool _isTesting = false;
   bool _isSaving = false;
   String? _statusMessage;
@@ -36,34 +35,41 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
   @override
   void initState() {
     super.initState();
+    _addressController.addListener(_moveSchemeToSecureOption);
     _loadInitialConfig();
   }
 
   Future<void> _loadInitialConfig() async {
-    final host = await ServerConfig.getHostInput();
-    final port = await ServerConfig.getPort();
+    final address = await ServerConfig.getAddressInput();
+    final isSecure = await ServerConfig.isSecure();
     if (mounted) {
       setState(() {
-        _hostController.text = host;
-        _portController.text = port;
+        _addressController.text = address;
+        _isSecure = isSecure;
       });
     }
   }
 
+  void _moveSchemeToSecureOption() {
+    final text = _addressController.text.trimLeft();
+    final match = ServerAddress.schemePattern.firstMatch(text);
+    if (match == null) return;
+    setState(() => _isSecure = match.group(1)!.toLowerCase() == 'https');
+    _addressController.text = text.substring(match.end);
+  }
+
   @override
   void dispose() {
-    _hostController.dispose();
-    _portController.dispose();
+    _addressController.dispose();
     super.dispose();
   }
 
   Future<void> _testConnection() async {
-    final host = _hostController.text.trim();
-    final port = _portController.text.trim();
+    final address = _addressController.text.trim();
 
-    if (ServerAddress.parse(host).host.isEmpty) {
+    if (ServerAddress.parse(address).host.isEmpty) {
       setState(() {
-        _statusMessage = "Host / IP Address cannot be empty.";
+        _statusMessage = "Server host cannot be empty.";
         _isSuccess = false;
       });
       return;
@@ -74,7 +80,10 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
       _statusMessage = null;
     });
 
-    final ok = await ServerConfig.checkConnection(host: host, port: port);
+    final ok = await ServerConfig.checkConnection(
+      address: address,
+      secure: _isSecure,
+    );
 
     if (!mounted) return;
     setState(() {
@@ -82,17 +91,16 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
       _isSuccess = ok;
       _statusMessage = ok
           ? "Successfully connected to the server."
-          : "Unable to connect to the server. Check the IP address and port.";
+          : "Unable to connect to the server. Check the server host and port.";
     });
   }
 
   Future<void> _saveConfig() async {
-    final host = _hostController.text.trim();
-    final port = _portController.text.trim();
+    final address = _addressController.text.trim();
 
-    if (ServerAddress.parse(host).host.isEmpty) {
+    if (ServerAddress.parse(address).host.isEmpty) {
       setState(() {
-        _statusMessage = "Host / IP Address cannot be empty.";
+        _statusMessage = "Server host cannot be empty.";
         _isSuccess = false;
       });
       return;
@@ -103,7 +111,10 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
       _statusMessage = null;
     });
 
-    final ok = await ServerConfig.checkConnection(host: host, port: port);
+    final ok = await ServerConfig.checkConnection(
+      address: address,
+      secure: _isSecure,
+    );
 
     if (!mounted) return;
 
@@ -112,12 +123,12 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
         _isSaving = false;
         _isSuccess = false;
         _statusMessage =
-            "Unable to connect to the server. Make sure the server is running and check the IP address and port.";
+            "Unable to connect to the server. Make sure the server is running and check the server host and port.";
       });
       return;
     }
 
-    await ServerConfig.saveServer(host, port);
+    await ServerConfig.saveServer(address, secure: _isSecure);
     final newBaseUrl = await ServerConfig.getBaseUrl();
     if (newBaseUrl.isNotEmpty) {
       locator<DioClient>().setBaseUrl(newBaseUrl);
@@ -167,7 +178,7 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
             ),
             const SizedBox(height: 20),
             Text(
-              "Host / IP Address",
+              "Server Host & Port",
               style: TextStyle(
                 color: secondaryColor,
                 fontSize: 13,
@@ -176,28 +187,49 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
             ),
             const SizedBox(height: 8),
             CustomTextField(
-              hintText: "Example: 115.85.84.52 or https://server.co.id",
-              controller: _hostController,
+              hintText: "Example: 192.168.3.61:8080",
+              controller: _addressController,
               prefixIcon: Icons.dns_outlined,
               maxLength: 253,
             ),
             const SizedBox(height: 16),
-            Text(
-              "Port",
-              style: TextStyle(
-                color: secondaryColor,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
+            InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () => setState(() => _isSecure = !_isSecure),
+              child: Row(
+                children: [
+                  Checkbox(
+                    value: _isSecure,
+                    activeColor: AppColors.primaryColor,
+                    onChanged: (value) =>
+                        setState(() => _isSecure = value ?? false),
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Use Secure Connection (HTTPS)",
+                          style: TextStyle(
+                            color: textColor,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        Text(
+                          "Enable TLS / SSL encryption for API",
+                          style: TextStyle(
+                            color: secondaryColor,
+                            fontSize: 11,
+                            height: 1.3,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: 8),
-            CustomTextField(
-              hintText: "Example: 9001 or 8080",
-              controller: _portController,
-              prefixIcon: Icons.tag,
-              maxLength: 5,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             ),
             if (_statusMessage != null) ...[
               const SizedBox(height: 14),
