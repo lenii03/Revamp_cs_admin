@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import '../../core/theme/src/app_colors.dart';
 import '../../core/theme/theme.dart';
 
-/// Server-side pagination bar with the same controls as the old CS Admin:
-/// page size 30/50/75/100, "x - y of N entries", first/prev/next/last.
 class AppPaginationBar extends StatelessWidget {
   const AppPaginationBar({
     super.key,
