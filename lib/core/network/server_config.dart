@@ -1,14 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Server location typed in the configuration dialog.
 class ServerAddress {
   const ServerAddress({
     required this.scheme,
     required this.host,
     required this.port,
+    this.path = defaultPath,
   });
-
   factory ServerAddress.parse(String input, {String port = ''}) {
     var rest = input.trim();
 
@@ -22,8 +21,13 @@ class ServerAddress {
       rest = rest.substring(schemeMatch.end);
     }
 
+    var path = schemeMatch != null ? '/' : defaultPath;
     final pathStart = rest.indexOf('/');
-    if (pathStart != -1) rest = rest.substring(0, pathStart);
+    if (pathStart != -1) {
+      final written = rest.substring(pathStart);
+      rest = rest.substring(0, pathStart);
+      if (written != '/') path = written.endsWith('/') ? written : '$written/';
+    }
 
     var targetPort = port.trim();
     final portMatch = RegExp(r':(\d+)$').firstMatch(rest);
@@ -32,24 +36,32 @@ class ServerAddress {
       rest = rest.substring(0, portMatch.start);
     }
 
-    return ServerAddress(scheme: scheme, host: rest, port: targetPort);
+    return ServerAddress(
+      scheme: scheme,
+      host: rest,
+      port: targetPort,
+      path: path,
+    );
   }
 
+  static const String defaultPath = '/csAdmin/';
   static const String _defaultScheme = 'http';
 
   final String scheme;
   final String host;
   final String port;
+  final String path;
 
   String get baseUrl => port.isNotEmpty
-      ? '$scheme://$host:$port/csAdmin/'
-      : '$scheme://$host/csAdmin/';
+      ? '$scheme://$host:$port$path'
+      : '$scheme://$host$path';
 }
 
 class ServerConfig {
   static const String _schemeKey = 'server_scheme';
   static const String _hostKey = 'server_host';
   static const String _portKey = 'server_port';
+  static const String _pathKey = 'server_path';
 
   static Future<void> saveServer(String host, String port) async {
     final address = ServerAddress.parse(host, port: port);
@@ -57,6 +69,7 @@ class ServerConfig {
     await prefs.setString(_schemeKey, address.scheme);
     await prefs.setString(_hostKey, address.host);
     await prefs.setString(_portKey, address.port);
+    await prefs.setString(_pathKey, address.path);
   }
 
   static Future<String> getHost() async {
@@ -68,14 +81,13 @@ class ServerConfig {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString(_portKey) ?? '';
   }
-
-  /// The host as shown in the dialog. Keeps https visible, otherwise saving
-  /// the dialog again would move the server back to http.
   static Future<String> getHostInput() async {
     final address = await _savedAddress();
-    return address.scheme == 'https'
-        ? 'https://${address.host}'
-        : address.host;
+    final isPlainHost =
+        address.scheme == 'http' && address.path == ServerAddress.defaultPath;
+    return isPlainHost || address.host.isEmpty
+        ? address.host
+        : '${address.scheme}://${address.host}${address.path}';
   }
 
   static Future<String> getBaseUrl() async {
@@ -120,6 +132,7 @@ class ServerConfig {
       scheme: prefs.getString(_schemeKey) ?? ServerAddress._defaultScheme,
       host: prefs.getString(_hostKey) ?? '',
       port: prefs.getString(_portKey) ?? '',
+      path: prefs.getString(_pathKey) ?? ServerAddress.defaultPath,
     );
   }
 }

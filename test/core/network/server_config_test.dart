@@ -27,14 +27,14 @@ void main() {
       expect(address.port, '29001');
       expect(
         address.baseUrl,
-        'https://greenvest.evergreensekuritas.co.id:29001/csAdmin/',
+        'https://greenvest.evergreensekuritas.co.id:29001/',
       );
     });
 
     test('uses the port field when the address has no port', () {
       final address = ServerAddress.parse('https://server.id', port: '29001');
 
-      expect(address.baseUrl, 'https://server.id:29001/csAdmin/');
+      expect(address.baseUrl, 'https://server.id:29001/');
     });
 
     test('prefers the port written in the address over a stale field', () {
@@ -46,14 +46,33 @@ void main() {
     test('leaves the port out when there is none', () {
       expect(
         ServerAddress.parse('https://server.id').baseUrl,
-        'https://server.id/csAdmin/',
+        'https://server.id/',
       );
     });
 
-    test('does not duplicate a pasted csAdmin path', () {
+    test('uses the path written in a full address as is', () {
       expect(
         ServerAddress.parse('https://server.id:29001/csAdmin/').baseUrl,
         'https://server.id:29001/csAdmin/',
+      );
+      expect(
+        ServerAddress.parse('https://server.id:29001/api/v1').baseUrl,
+        'https://server.id:29001/api/v1/',
+      );
+    });
+
+    test('adds csAdmin only when the address has no scheme', () {
+      expect(
+        ServerAddress.parse('server.id', port: '9001').baseUrl,
+        'http://server.id:9001/csAdmin/',
+      );
+      expect(
+        ServerAddress.parse('server.id:9001/').baseUrl,
+        'http://server.id:9001/csAdmin/',
+      );
+      expect(
+        ServerAddress.parse('http://server.id:9001').baseUrl,
+        'http://server.id:9001/',
       );
     });
 
@@ -81,7 +100,7 @@ void main() {
       expect(await ServerConfig.getPort(), '29001');
       expect(
         await ServerConfig.getBaseUrl(),
-        'https://greenvest.evergreensekuritas.co.id:29001/csAdmin/',
+        'https://greenvest.evergreensekuritas.co.id:29001/',
       );
     });
 
@@ -112,9 +131,41 @@ void main() {
       await ServerConfig.saveServer('https://server.id:29001', '');
 
       final input = await ServerConfig.getHostInput();
-      expect(input, 'https://server.id');
+      expect(input, 'https://server.id/');
 
       await ServerConfig.saveServer(input, await ServerConfig.getPort());
+      expect(await ServerConfig.getBaseUrl(), 'https://server.id:29001/');
+    });
+
+    test('shows the address so saving the dialog keeps its path', () async {
+      for (final address in [
+        'https://server.id:29001/csAdmin/',
+        'http://server.id:9001/',
+        'http://server.id:9001/api/',
+      ]) {
+        await ServerConfig.saveServer(address, '');
+
+        await ServerConfig.saveServer(
+          await ServerConfig.getHostInput(),
+          await ServerConfig.getPort(),
+        );
+        expect(await ServerConfig.getBaseUrl(), address);
+      }
+    });
+
+    test('shows a plain host for the old http csAdmin address', () async {
+      await ServerConfig.saveServer('115.85.84.52', '9001');
+
+      expect(await ServerConfig.getHostInput(), '115.85.84.52');
+    });
+
+    test('https saved before paths existed keeps csAdmin', () async {
+      SharedPreferences.setMockInitialValues({
+        'server_scheme': 'https',
+        'server_host': 'server.id',
+        'server_port': '29001',
+      });
+
       expect(await ServerConfig.getBaseUrl(), 'https://server.id:29001/csAdmin/');
     });
 
