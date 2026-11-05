@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dartz/dartz.dart';
+import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:el_csadmin/data/local/session_service.dart';
 import 'package:el_csadmin/features/user_communication/send_email/data/datasources/send_email_remote_data_source.dart';
 import 'package:el_csadmin/features/user_communication/send_email/data/models/send_email_forgot_model.dart';
@@ -38,6 +39,7 @@ class SendEmailQueueRepository implements SendEmailRepository {
       await _writeToLegacyQueue(item);
       return unit;
     }),
+    logName: 'addSendEmailForgotPasswordData',
   );
 
   @override
@@ -46,6 +48,7 @@ class SendEmailQueueRepository implements SendEmailRepository {
       await _markSent(requestKey);
       return unit;
     }),
+    logName: 'updateSendEmailForgotPasswordData',
   );
 
   @override
@@ -102,10 +105,14 @@ class SendEmailQueueRepository implements SendEmailRepository {
     await _writeToLegacyQueue(_items[index]);
   }
 
-  Future<Either<String, T>> _guard<T>(Future<T> Function() run) async {
+  Future<Either<String, T>> _guard<T>(
+    Future<T> Function() run, {
+    String? logName,
+  }) async {
     try {
       return Right(await run());
     } catch (error) {
+      if (logName != null) WLog.error(name: logName, description: '$error');
       return Left(error.toString().replaceFirst('Exception: ', ''));
     }
   }

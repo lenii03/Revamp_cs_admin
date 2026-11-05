@@ -1,3 +1,4 @@
+import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/src/app_colors.dart';
@@ -234,7 +235,9 @@ class ManageCsDialogFrame extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 OutlinedButton(
-                  onPressed: isSubmitting ? null : () => Navigator.pop(context),
+                  onPressed: isSubmitting
+                      ? null
+                      : WLog.logged(LogId.btnCsCloseDialog, () => Navigator.pop(context)),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: textColor,
                     side: BorderSide(color: separatorColor),
@@ -246,7 +249,9 @@ class ManageCsDialogFrame extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 ElevatedButton(
-                  onPressed: isSubmitting ? null : onSubmit,
+                  onPressed: isSubmitting
+                      ? null
+                      : WLog.logged(LogId.btnCsSaveDialog, onSubmit),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primaryColor,
                     shape: RoundedRectangleBorder(

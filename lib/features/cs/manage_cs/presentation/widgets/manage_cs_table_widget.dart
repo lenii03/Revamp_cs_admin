@@ -1,3 +1,4 @@
+import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:el_csadmin/core/theme/theme.dart';
 import 'package:el_csadmin/features/cs/manage_cs/presentation/bloc/manage_cs_event.dart';
 import 'package:flutter/material.dart';
@@ -177,10 +178,13 @@ class ManageCsTableWidget extends StatelessWidget {
               if (user == null) return;
               switch (result) {
                 case 'Edit':
+                  WLog.click(LogId.btnCsEdit);
                   showManageCsUserFormDialog(context, user: user);
                 case 'Delete':
+                  WLog.click(LogId.btnCsDelete);
                   _confirmDelete(context, user);
                 case 'Reset':
+                  WLog.click(LogId.btnCsResetPassword);
                   showManageCsResetPasswordDialog(context, user);
               }
             },

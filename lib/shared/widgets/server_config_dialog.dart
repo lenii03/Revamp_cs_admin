@@ -1,3 +1,4 @@
+import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/network/server_config.dart';
@@ -269,7 +270,9 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
                   ),
                 const SizedBox(width: 8),
                 ElevatedButton(
-                  onPressed: (_isTesting || _isSaving) ? null : _saveConfig,
+                  onPressed: (_isTesting || _isSaving)
+                      ? null
+                      : WLog.logged(LogId.btnLoginConfirmConfig, _saveConfig),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primaryColor,
                     foregroundColor: const Color(0xFF07111A),

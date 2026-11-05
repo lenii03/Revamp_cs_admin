@@ -1,3 +1,4 @@
+import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -18,6 +19,7 @@ Future<void> showManageCsResetPasswordDialog(
   final bloc = context.read<ManageCsBloc>();
   return showDialog<void>(
     context: context,
+    routeSettings: const RouteSettings(name: LogId.mdiManageCsAddEdit),
     barrierDismissible: false,
     builder: (_) => BlocProvider.value(
       value: bloc,

@@ -1,3 +1,4 @@
+import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -15,6 +16,7 @@ Future<void> showResetOnlineIdDialog(
   final bloc = context.read<OnlineIdBloc>();
   return showDialog<void>(
     context: context,
+    routeSettings: const RouteSettings(name: LogId.mdiOnlineResetPwdOrPin),
     builder: (_) => ResetOnlineIdDialog(
       isPassword: isPassword,
       loginId: loginId,
@@ -132,7 +134,7 @@ class ResetOnlineIdDialog extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   OutlinedButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: WLog.logged(LogId.btnOnlineResetClose, () => Navigator.pop(context)),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: textColor,
                       side: BorderSide(color: borderColor),
@@ -145,7 +147,10 @@ class ResetOnlineIdDialog extends StatelessWidget {
                   const SizedBox(width: 12),
                   ElevatedButton(
                     autofocus: true,
-                    onPressed: () => _submit(context),
+                    onPressed: WLog.logged(
+                      LogId.btnOnlineResetSubmit,
+                      () => _submit(context),
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryColor,
                       shape: RoundedRectangleBorder(

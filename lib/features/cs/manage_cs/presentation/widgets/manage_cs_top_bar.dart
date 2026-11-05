@@ -1,3 +1,4 @@
+import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:el_csadmin/core/theme/theme.dart';
 import 'package:el_csadmin/core/authorization/app_permission.dart';
 import 'package:flutter/material.dart';
@@ -69,7 +70,10 @@ class ManageCsTopBar extends StatelessWidget {
 
         if (AppPermissionGate.canManageCs)
           ElevatedButton.icon(
-            onPressed: () => showManageCsUserFormDialog(context),
+            onPressed: WLog.logged(
+              LogId.btnCsAdd,
+              () => showManageCsUserFormDialog(context),
+            ),
             icon: const Icon(Icons.add, color: Colors.white, size: 20),
             label: const Text(
               "Add New User",

@@ -1,3 +1,4 @@
+import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:el_csadmin/data/remote/dio_client.dart';
 import 'package:el_csadmin/injector.dart';
 import 'package:flutter/material.dart';
@@ -365,6 +366,7 @@ class _LoginPageState extends State<LoginPage> {
     GlobalKey<FormState> formKey,
     TextEditingController controller,
   ) {
+    WLog.click(LogId.btnLoginResetConfig);
     if (formKey.currentState?.validate() != true) return;
 
     context.read<AuthenticationBloc>().add(
@@ -557,7 +559,7 @@ class _LoginPageState extends State<LoginPage> {
                                   foregroundColor: titleColor,
                                   side: BorderSide(color: borderColor),
                                 ),
-                                onPressed: _showIpConfigDialog,
+                                onPressed: WLog.logged(LogId.btnLoginConfig, _showIpConfigDialog),
                                 icon: const Icon(
                                   Icons.settings_ethernet,
                                   size: 18,
@@ -727,7 +729,10 @@ class _LoginPageState extends State<LoginPage> {
                                       return CustomButton(
                                         text: "Login",
                                         isLoading: state is AuthLoading,
-                                        onPressed: _submitLogin,
+                                        onPressed: () {
+                                          WLog.click(LogId.btnLogin);
+                                          _submitLogin();
+                                        },
                                       );
                                     },
                                   ),

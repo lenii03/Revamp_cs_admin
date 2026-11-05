@@ -1,3 +1,4 @@
+import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:el_csadmin/core/notifications/dashboard_notification_center.dart';
 import 'package:el_csadmin/shared/widgets/app_notice_dialog.dart';
 import 'package:flutter/material.dart';
@@ -31,17 +32,23 @@ class ApproveOpeningActionWidget extends StatelessWidget {
                     _ActionButton(
                       'Add',
                       Icons.add,
-                      onPressed: isSending ? null : () => _add(context),
+                      onPressed: isSending
+                          ? null
+                          : WLog.logged(LogId.btnOpeningAdd, () => _add(context)),
                     ),
                     _ActionButton(
                       'Remove',
                       Icons.remove,
-                      onPressed: isSending ? null : () => _remove(context),
+                      onPressed: isSending
+                          ? null
+                          : WLog.logged(LogId.btnOpeningRemove, () => _remove(context)),
                     ),
                     _ActionButton(
                       'Clear',
                       Icons.clear_all,
-                      onPressed: isSending ? null : () => _clear(context),
+                      onPressed: isSending
+                          ? null
+                          : WLog.logged(LogId.btnOpeningClear, () => _clear(context)),
                     ),
                   ],
                 );

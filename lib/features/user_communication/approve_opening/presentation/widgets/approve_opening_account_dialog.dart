@@ -1,3 +1,4 @@
+import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -17,6 +18,7 @@ Future<void> showAddOpeningAccountDialog(BuildContext context) {
   final bloc = context.read<ApproveOpeningBloc>();
   return showDialog<void>(
     context: context,
+    routeSettings: const RouteSettings(name: LogId.mdiOpeningAddAccount),
     builder: (_) => MultiBlocProvider(
       providers: [
         BlocProvider.value(value: bloc),
@@ -177,12 +179,15 @@ class AddOpeningAccountDialog extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 TextButton(
-                  onPressed: () => Navigator.pop(context),
+                  onPressed: WLog.logged(LogId.btnOpeningDialogClose, () => Navigator.pop(context)),
                   child: Text('Close', style: TextStyle(color: hintColor)),
                 ),
                 const SizedBox(width: 16),
                 ElevatedButton(
-                  onPressed: () => _add(context),
+                  onPressed: WLog.logged(
+                    LogId.btnOpeningDialogAdd,
+                    () => _add(context),
+                  ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primaryColor,
                   ),

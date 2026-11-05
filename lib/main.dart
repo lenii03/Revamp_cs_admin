@@ -1,3 +1,7 @@
+import 'dart:io';
+
+import 'package:el_csadmin/core/logging/cs_log_navigator_observer.dart';
+import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:el_csadmin/core/theme/theme.dart';
 import 'package:el_csadmin/core/theme/theme_cubit.dart';
 import 'package:el_csadmin/features/splash/presentation/pages/splash_screen.dart';
@@ -15,6 +19,11 @@ const bool _forceUpdateSplash = bool.fromEnvironment(
 );
 
 void main() async {
+  WLog.config(
+    logPath: '${Directory.current.path}\\csLog.csv',
+    showDebugPrint: true,
+    debugPrintExcludeFilter: [LogId.dio],
+  );
   WidgetsFlutterBinding.ensureInitialized();
   await setupLocator();
   await windowManager.ensureInitialized();
@@ -31,8 +40,19 @@ void main() async {
     await windowManager.show();
     await windowManager.focus();
   });
+  final presentError = FlutterError.onError;
+  FlutterError.onError = (details) {
+    WLog.error(name: LogId.exception, description: '${details.exception}');
+    WLog.error(
+      name: '${LogId.exception} :: Stack',
+      description: '${details.stack}',
+    );
+    presentError?.call(details);
+  };
   runApp(const MainApp());
 }
+
+final _csLogObserver = CsLogNavigatorObserver();
 
 class MainApp extends StatelessWidget {
   const MainApp({super.key});
@@ -48,6 +68,7 @@ class MainApp extends StatelessWidget {
         builder: (context, themeMode) {
           return MaterialApp(
             navigatorKey: AppNavigator.navigatorKey,
+            navigatorObservers: [_csLogObserver],
             title: 'CS Admin',
             debugShowCheckedModeBanner: false,
             builder: (context, child) => AppWindowResizeFrame(

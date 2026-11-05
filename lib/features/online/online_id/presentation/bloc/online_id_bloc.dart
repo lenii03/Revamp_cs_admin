@@ -1,3 +1,4 @@
+import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:el_csadmin/data/local/session_service.dart';
@@ -253,6 +254,7 @@ class OnlineIdBloc extends Bloc<OnlineIdEvent, OnlineIdState> {
     final queued = await queueRepository.enqueue(request);
     final queueError = queued.fold((error) => error, (_) => null);
     if (queueError != null) {
+      WLog.error(name: 'ResetPWDOrPIN', description: queueError);
       _emitActionError(emit, 'Failed to add request to queue: $queueError');
       return;
     }

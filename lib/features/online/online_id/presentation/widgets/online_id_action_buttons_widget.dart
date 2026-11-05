@@ -1,3 +1,4 @@
+import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:el_csadmin/features/online/online_id/presentation/widgets/online_id_commands.dart';
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/src/app_colors.dart';
@@ -105,7 +106,10 @@ class OnlineIdActionButtonsWidget extends StatelessWidget {
     }
 
     return ElevatedButton.icon(
-      onPressed: () => runOnlineIdCommand(context, command),
+      onPressed: () {
+        WLog.click(_logId(command));
+        runOnlineIdCommand(context, command);
+      },
       icon: Icon(icon, color: textColor, size: 18),
       label: Text(
         title,
@@ -120,3 +124,16 @@ class OnlineIdActionButtonsWidget extends StatelessWidget {
     );
   }
 }
+
+/// Update Status and Send Email were row menu items in the old CS Admin, so they
+/// keep the old menu ids.
+String _logId(OnlineIdCommand command) => switch (command) {
+  OnlineIdCommand.create => LogId.btnOnlineAdd,
+  OnlineIdCommand.edit => LogId.btnOnlineEdit,
+  OnlineIdCommand.delete => LogId.btnOnlineDelete,
+  OnlineIdCommand.resetPassword => LogId.btnOnlineResetPassword,
+  OnlineIdCommand.resetPin => LogId.btnOnlineResetPin,
+  OnlineIdCommand.updateStatus => LogId.btnOnlineDropDownUpdateStatus,
+  OnlineIdCommand.sendEmail => LogId.btnOnlineDropDownSendEmail,
+  OnlineIdCommand.linkAccount => LogId.btnOnlineLinkAccount,
+};

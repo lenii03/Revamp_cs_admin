@@ -1,3 +1,4 @@
+import 'package:el_csadmin/core/logging/w_log.dart';
 import 'dart:typed_data';
 
 import 'package:el_csadmin/core/theme/src/app_colors.dart';
@@ -96,6 +97,7 @@ class _OnlineIdPrintDialogState extends State<OnlineIdPrintDialog> {
       navigator.pop();
       await showDialog<void>(
         context: navigator.context,
+        routeSettings: const RouteSettings(name: LogId.mdiOnlinePreview),
         barrierDismissible: false,
         builder: (_) => _OnlineIdPdfPreviewDialog(
           fileName: _printAll
@@ -451,12 +453,14 @@ class _OnlineIdPrintDialogState extends State<OnlineIdPrintDialog> {
                     OutlinedButton(
                       onPressed: _isPrinting
                           ? null
-                          : () => Navigator.pop(context),
+                          : WLog.logged(LogId.btnOnlinePrintClose, () => Navigator.pop(context)),
                       child: const Text('Close'),
                     ),
                     const SizedBox(width: 12),
                     ElevatedButton(
-                      onPressed: _isPrinting ? null : _print,
+                      onPressed: _isPrinting
+                          ? null
+                          : WLog.logged(LogId.btnOnlinePrintSubmit, _print),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primaryColor,
                         padding: const EdgeInsets.symmetric(

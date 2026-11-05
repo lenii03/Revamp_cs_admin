@@ -1,3 +1,4 @@
+import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -17,6 +18,7 @@ Future<void> showUpdateStatusDialog(BuildContext context, OnlineUser user) {
   final bloc = context.read<OnlineIdBloc>();
   return showDialog<void>(
     context: context,
+    routeSettings: const RouteSettings(name: LogId.mdiOnlineUpdateStatus),
     builder: (_) => UpdateStatusDialog(
       user: user,
       onSubmit: (status) =>
@@ -161,7 +163,7 @@ class _UpdateStatusDialogState extends State<UpdateStatusDialog> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 OutlinedButton(
-                  onPressed: () => Navigator.pop(context),
+                  onPressed: WLog.logged(LogId.btnOnlineStatusCancel, () => Navigator.pop(context)),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: textColor,
                     side: BorderSide(color: borderColor),
@@ -176,6 +178,7 @@ class _UpdateStatusDialogState extends State<UpdateStatusDialog> {
                   onPressed: _status == null
                       ? null
                       : () {
+                          WLog.click(LogId.btnOnlineStatusUpdate);
                           Navigator.pop(context);
                           widget.onSubmit(_status!);
                         },

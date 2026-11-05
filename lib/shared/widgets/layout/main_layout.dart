@@ -1,5 +1,6 @@
 import 'package:el_csadmin/core/theme/theme.dart';
 import 'package:el_csadmin/core/theme/theme_cubit.dart';
+import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:el_csadmin/core/network/server_config.dart';
 import 'package:el_csadmin/core/authorization/app_permission.dart';
 import 'package:el_csadmin/core/notifications/dashboard_notification_center.dart';
@@ -50,6 +51,18 @@ class _MainLayoutState extends State<MainLayout> {
     'notification': const NotificationPage(),
   };
 
+  /// Page titles the old CS Admin writes to csLog.csv.
+  static const Map<String, String> _pageNames = {
+    'dashboard': 'Dashboard',
+    'manage_cs': 'Manage CS Users',
+    'show_cs_logs': 'Show CS Logs',
+    'create_online_id': 'Create Online Id',
+    'approval_screen': 'Approval Screen',
+    'send_email_forgot': 'Send Email Forgot PIN and Password',
+    'approve_opening': 'Approve Opening Accounts',
+    'notification': 'Notification',
+  };
+
   @override
   void initState() {
     super.initState();
@@ -90,6 +103,14 @@ class _MainLayoutState extends State<MainLayout> {
       ),
       );
       return;
+    }
+    if (route != _selectedRoute) {
+      WLog.info(
+        name: LogId.switchPage,
+        description:
+            'Close Page :: ${_pageNames[_selectedRoute]} :: '
+            'Open Page :: ${_pageNames[route]}',
+      );
     }
     setState(() => _selectedRoute = route);
   }

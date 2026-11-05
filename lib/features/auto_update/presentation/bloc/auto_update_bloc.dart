@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:flutter/foundation.dart';
 import 'package:el_csadmin/features/auto_update/data/models/file_hash_model.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -28,6 +31,7 @@ class AutoUpdateBloc extends Bloc<AutoUpdateEvent, AutoUpdateState> {
         final exePath = Platform.resolvedExecutable;
         final appDir = Directory(File(exePath).parent.path);
         final tempRoot = p.normalize(p.join(appDir.path, 'temp'));
+        WLog.info(name: LogId.checkChecksum, description: appDir.path);
         final allEntities = appDir.listSync(recursive: true);
 
         for (final entity in allEntities) {
@@ -70,6 +74,7 @@ class AutoUpdateBloc extends Bloc<AutoUpdateEvent, AutoUpdateState> {
       }
 
       if (filesToUpdate.isEmpty) {
+        _logFileLists();
         emit(AutoUpdateUpToDate());
         return;
       }
@@ -78,6 +83,13 @@ class AutoUpdateBloc extends Bloc<AutoUpdateEvent, AutoUpdateState> {
         AutoUpdateLoading("Checking update files in the temporary folder..."),
       );
       try {
+        WLog.info(
+          name: LogId.checkChecksum,
+          description: p.join(
+            File(Platform.resolvedExecutable).parent.path,
+            'temp',
+          ),
+        );
         for (final file in filesToUpdate) {
           final tempFile = File(_resolveTempPath(file.fileName));
           if (!await tempFile.exists()) {
@@ -97,7 +109,12 @@ class AutoUpdateBloc extends Bloc<AutoUpdateEvent, AutoUpdateState> {
         return;
       }
 
+      _logFileLists();
       if (filesToDownload.isEmpty) {
+        WLog.info(
+          name: LogId.checkAndUpdate,
+          description: 'Download update files finnish',
+        );
         emit(AutoUpdateReadyToInstall());
       } else {
         emit(
@@ -181,6 +198,10 @@ class AutoUpdateBloc extends Bloc<AutoUpdateEvent, AutoUpdateState> {
         }
       }
 
+      WLog.info(
+        name: LogId.checkAndUpdate,
+        description: 'Download update files finnish',
+      );
       emit(AutoUpdateReadyToInstall());
     });
     on<InstallUpdateStarted>((event, emit) async {
@@ -241,6 +262,27 @@ class AutoUpdateBloc extends Bloc<AutoUpdateEvent, AutoUpdateState> {
         ),
       );
     });
+  }
+
+  /// The file lists the old CS Admin writes to csLog.csv after comparing hashes.
+  void _logFileLists() {
+    void log(String label, List<Map<String, String>> files) => WLog.info(
+      name: '${LogId.checkAndUpdate} :: $label',
+      description: jsonEncode({'data': files}),
+      debugPrint: false,
+    );
+    List<Map<String, String>> toJson(Iterable<FileHashModel> files) => [
+      for (final file in files)
+        {'fileHash': file.fileHash, 'fileName': file.fileName},
+    ];
+
+    log('Local Files', localHashes);
+    log('Server Files', toJson(serverHashes));
+    log(
+      'Difference Files',
+      toJson(filesToUpdate.where((file) => !filesToDownload.contains(file))),
+    );
+    log('Difference Files', toJson(filesToDownload));
   }
 
   String _resolveTempPath(String fileName) {

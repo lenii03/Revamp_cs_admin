@@ -1,3 +1,4 @@
+import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:el_csadmin/features/online/online_id/data/models/account_link_model.dart';
@@ -26,6 +27,7 @@ Future<void> showAddEditOnlineIdDialog(
   final onlineIdBloc = bloc ?? context.read<OnlineIdBloc>();
   return showDialog<void>(
     context: context,
+    routeSettings: const RouteSettings(name: LogId.mdiOnlineAddEdit),
     barrierDismissible: false,
     builder: (_) => BlocProvider.value(
       value: onlineIdBloc,
@@ -643,7 +645,7 @@ class _AddEditOnlineIdDialogState extends State<AddEditOnlineIdDialog> {
                     OutlinedButton(
                       onPressed: isSubmitting
                           ? null
-                          : () => Navigator.pop(context),
+                          : WLog.logged(LogId.btnOnlineFormClose, () => Navigator.pop(context)),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: textColor,
                         side: BorderSide(
@@ -663,7 +665,9 @@ class _AddEditOnlineIdDialogState extends State<AddEditOnlineIdDialog> {
                     ),
                     const SizedBox(width: 12),
                     ElevatedButton(
-                      onPressed: isSubmitting ? null : _submit,
+                      onPressed: isSubmitting
+                          ? null
+                          : WLog.logged(LogId.btnOnlineFormSubmit, _submit),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primaryColor,
                         shape: RoundedRectangleBorder(
@@ -937,8 +941,10 @@ class _AddEditOnlineIdDialogState extends State<AddEditOnlineIdDialog> {
                         ),
                       ),
                       trailing: TextButton.icon(
-                        onPressed: () =>
-                            setState(() => _unlinkedAccountLinks.add(account)),
+                        onPressed: WLog.logged(
+                          LogId.btnOnlineFormUnlink,
+                          () => setState(() => _unlinkedAccountLinks.add(account)),
+                        ),
                         icon: const Icon(Icons.link_off, size: 17),
                         label: const Text('Unlink'),
                         style: TextButton.styleFrom(
@@ -974,8 +980,10 @@ class _AddEditOnlineIdDialogState extends State<AddEditOnlineIdDialog> {
                     style: const TextStyle(color: Colors.grey, fontSize: 12),
                   ),
                   trailing: TextButton.icon(
-                    onPressed: () =>
-                        setState(() => _unlinkedAccountLinks.remove(account)),
+                    onPressed: WLog.logged(
+                      LogId.btnOnlineFormResetUnlink,
+                      () => setState(() => _unlinkedAccountLinks.remove(account)),
+                    ),
                     icon: const Icon(Icons.undo, size: 17),
                     label: const Text('Cancel'),
                   ),
@@ -1012,8 +1020,10 @@ class _AddEditOnlineIdDialogState extends State<AddEditOnlineIdDialog> {
                   ),
                   trailing: IconButton(
                     tooltip: 'Remove account',
-                    onPressed: () =>
-                        setState(() => _selectedAccountLinks.remove(account)),
+                    onPressed: WLog.logged(
+                      LogId.btnOnlineFormRemoveAccount,
+                      () => setState(() => _selectedAccountLinks.remove(account)),
+                    ),
                     icon: const Icon(
                       Icons.delete_outline,
                       color: AppColors.destructiveRedDark,

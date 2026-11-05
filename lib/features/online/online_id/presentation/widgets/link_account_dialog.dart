@@ -1,3 +1,4 @@
+import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:el_csadmin/data/local/session_service.dart';
 import 'package:el_csadmin/features/online/online_id/data/models/account_link_model.dart';
 import '../../domain/entities/online_user.dart';
@@ -184,6 +185,7 @@ class _LinkAccountDialogState extends State<LinkAccountDialog> {
     }
     await showDialog<void>(
       context: context,
+      routeSettings: const RouteSettings(name: LogId.mdiOnlineListNewLink),
       builder: (dialogContext) => AlertDialog(
         title: const Text('List Link Account'),
         content: SizedBox(
@@ -351,7 +353,7 @@ class _LinkAccountDialogState extends State<LinkAccountDialog> {
                           children: [
                             Expanded(
                               child: OutlinedButton.icon(
-                                onPressed: _showChangeList,
+                                onPressed: WLog.logged(LogId.btnLinkList, _showChangeList),
                                 icon: const Icon(Icons.list_alt, size: 18),
                                 label: const Text('List Link Account'),
                               ),
@@ -359,7 +361,10 @@ class _LinkAccountDialogState extends State<LinkAccountDialog> {
                             const SizedBox(width: 12),
                             Expanded(
                               child: ElevatedButton.icon(
-                                onPressed: _stageSelectedCandidate,
+                                onPressed: WLog.logged(
+                                  LogId.btnLinkLink,
+                                  _stageSelectedCandidate,
+                                ),
                                 icon: const Icon(Icons.add_link, size: 18),
                                 label: const Text('Link Account'),
                                 style: ElevatedButton.styleFrom(
@@ -378,8 +383,9 @@ class _LinkAccountDialogState extends State<LinkAccountDialog> {
                           border: border,
                           textColor: textColor,
                           trailing: (account) => TextButton.icon(
-                            onPressed: () => setState(
-                              () => _toUnlink.add(account),
+                            onPressed: WLog.logged(
+                              LogId.btnLinkUnlink,
+                              () => setState(() => _toUnlink.add(account)),
                             ),
                             icon: const Icon(Icons.link_off, size: 17),
                             label: const Text('Unlink'),
@@ -412,8 +418,10 @@ class _LinkAccountDialogState extends State<LinkAccountDialog> {
                             border: border,
                             textColor: textColor,
                             trailing: (account) => TextButton.icon(
-                              onPressed: () =>
-                                  setState(() => _toUnlink.remove(account)),
+                              onPressed: WLog.logged(
+                                LogId.btnLinkReset,
+                                () => setState(() => _toUnlink.remove(account)),
+                              ),
                               icon: const Icon(Icons.undo, size: 17),
                               label: const Text('Cancel'),
                             ),
@@ -427,12 +435,14 @@ class _LinkAccountDialogState extends State<LinkAccountDialog> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   OutlinedButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: WLog.logged(LogId.btnLinkCancel, () => Navigator.pop(context)),
                     child: const Text('Cancel'),
                   ),
                   const SizedBox(width: 12),
                   ElevatedButton(
-                    onPressed: _loading || _error != null ? null : _save,
+                    onPressed: _loading || _error != null
+                        ? null
+                        : WLog.logged(LogId.btnLinkSave, _save),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryColor,
                       foregroundColor: Colors.white,

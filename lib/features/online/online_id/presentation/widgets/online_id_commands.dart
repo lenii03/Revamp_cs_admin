@@ -1,3 +1,4 @@
+import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -131,6 +132,7 @@ Future<void> _confirmSendEmail(BuildContext context, OnlineUser user) async {
 void _showLinkAccountDialog(BuildContext context, OnlineUser user) {
   showDialog(
     context: context,
+    routeSettings: const RouteSettings(name: LogId.mdiOnlineLinkAccount),
     barrierDismissible: false,
     builder: (ctx) => LinkAccountDialog(
       user: user,

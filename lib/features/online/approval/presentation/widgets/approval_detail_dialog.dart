@@ -1,3 +1,4 @@
+import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:el_csadmin/features/online/approval/domain/entities/approval_linked_account.dart';
 import 'package:el_csadmin/features/online/approval/domain/entities/approval_request.dart';
 import 'package:el_csadmin/injector.dart';
@@ -21,6 +22,7 @@ Future<void> showApprovalDetailDialog(
   final bloc = context.read<ApprovalScreenBloc>();
   return showDialog<void>(
     context: context,
+    routeSettings: const RouteSettings(name: LogId.mdiApproval),
     builder: (_) => MultiBlocProvider(
       providers: [
         BlocProvider.value(value: bloc),
@@ -178,11 +180,12 @@ class ApprovalDetailDialog extends StatelessWidget {
       required String label,
       required Color color,
       required ApprovalAction action,
+      required String logId,
       required VoidCallback onPressed,
     }) {
       final isRunning = isBusy && state.action == action;
       return ElevatedButton(
-        onPressed: isBusy ? null : onPressed,
+        onPressed: isBusy ? null : WLog.logged(logId, onPressed),
         style: ElevatedButton.styleFrom(
           backgroundColor: color,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
@@ -211,7 +214,9 @@ class ApprovalDetailDialog extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
         OutlinedButton(
-          onPressed: isBusy ? null : () => Navigator.pop(context),
+          onPressed: isBusy
+              ? null
+              : WLog.logged(LogId.btnApprovalCancel, () => Navigator.pop(context)),
           style: OutlinedButton.styleFrom(
             foregroundColor: textColor,
             side: BorderSide(
@@ -230,6 +235,7 @@ class ApprovalDetailDialog extends StatelessWidget {
             label: 'Approve',
             color: AppColors.primaryColor,
             action: ApprovalAction.approve,
+            logId: LogId.btnApprovalApprove,
             onPressed: () => bloc.add(ApproveApproval(request)),
           ),
           const SizedBox(width: 12),
@@ -237,6 +243,7 @@ class ApprovalDetailDialog extends StatelessWidget {
             label: 'Reject',
             color: AppColors.destructiveRedLight,
             action: ApprovalAction.reject,
+            logId: LogId.btnApprovalReject,
             onPressed: () => bloc.add(RejectApproval(request)),
           ),
         ],
