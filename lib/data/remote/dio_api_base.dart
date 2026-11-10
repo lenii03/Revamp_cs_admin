@@ -10,12 +10,8 @@ import 'dio_exception.dart';
 
 class DioApiBase<T> {
   String _extractErrorMessage(dynamic respons, String fallbackMessage) {
-    if (respons != null) {
-      if (respons is Map<String, dynamic>) {
-        return respons["message"] ?? fallbackMessage;
-      } else if (respons is String) {
-        return 'The server is temporarily unavailable. Please try again later.';
-      }
+    if (respons is Map<String, dynamic>) {
+      return respons["message"] ?? fallbackMessage;
     }
     return fallbackMessage;
   }

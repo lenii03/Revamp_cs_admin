@@ -12,6 +12,7 @@ import 'package:el_csadmin/injector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:window_manager/window_manager.dart';
 import '../../../core/theme/src/app_colors.dart';
 import '../../../features/cs/cs_logs/presentation/pages/show_cs_logs_page.dart';
 import '../../../features/online/online_id/presentation/pages/create_online_id_page.dart';
@@ -34,10 +35,11 @@ class MainLayout extends StatefulWidget {
   State<MainLayout> createState() => _MainLayoutState();
 }
 
-class _MainLayoutState extends State<MainLayout> {
+class _MainLayoutState extends State<MainLayout> with WindowListener {
   String _selectedRoute = 'dashboard';
   bool _isSidebarOpen = true;
   bool _isLoggingOut = false;
+  bool _isAskingToClose = false;
   String _appVersion = '';
   String _serverUrl = '';
 
@@ -69,11 +71,33 @@ class _MainLayoutState extends State<MainLayout> {
     super.initState();
     _loadAppVersion();
     _loadServerUrl();
+    windowManager.addListener(this);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (mounted) {
         await WindowsManageHelper.setMainWindow();
+        await windowManager.setPreventClose(true);
       }
     });
+  }
+
+  @override
+  void dispose() {
+    windowManager.removeListener(this);
+    windowManager.setPreventClose(false);
+    super.dispose();
+  }
+
+  @override
+  Future<void> onWindowClose() async {
+    if (_isAskingToClose || !await windowManager.isPreventClose()) return;
+    if (!mounted) return;
+    _isAskingToClose = true;
+    final confirmed = await confirmCloseWindow(context);
+    _isAskingToClose = false;
+    if (!confirmed) return;
+    await locator<SessionService>().write(SessionKey.password, '');
+    await windowManager.setPreventClose(false);
+    await windowManager.close();
   }
 
   Future<void> _loadAppVersion() async {

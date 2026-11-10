@@ -81,4 +81,7 @@ class SessionKey {
   static String fileHash = base64.encode("fileHash".codeUnits);
   static String listPwdNPIN = base64.encode("listPWDNPIN".codeUnits);
   static String password = base64.encode("password".codeUnits);
+  static String rememberedLoginId = base64.encode(
+    "rememberedLoginId".codeUnits,
+  );
 }

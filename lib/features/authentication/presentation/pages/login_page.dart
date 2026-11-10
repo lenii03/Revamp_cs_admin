@@ -2,12 +2,12 @@ import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:el_csadmin/data/remote/dio_client.dart';
 import 'package:el_csadmin/injector.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lottie/lottie.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../../core/network/server_config.dart';
+import '../../../../data/local/session_service.dart';
 import '../../../../core/theme/src/app_colors.dart';
 import '../../../../core/window_manager/windows_manage_helper.dart';
 import '../../../../shared/widgets/custom_button.dart';
@@ -45,10 +45,35 @@ class _LoginPageState extends State<LoginPage> {
   @override
   void initState() {
     super.initState();
+    _loadRememberedLoginId();
     _loadSavedConfig();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       WindowsManageHelper.setLoginWindow();
     });
+  }
+
+  void _loadRememberedLoginId() {
+    final loginId = locator<SessionService>().read(
+      SessionKey.rememberedLoginId,
+    );
+    if (loginId.isEmpty) return;
+    _rememberMe = true;
+    _usernameController.text = loginId;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _passwordFocus.requestFocus();
+    });
+  }
+
+  Future<void> _saveRememberedLoginId() async {
+    final sessionService = locator<SessionService>();
+    if (_rememberMe) {
+      await sessionService.write(
+        SessionKey.rememberedLoginId,
+        _usernameController.text.trim(),
+      );
+    } else {
+      await sessionService.remove(SessionKey.rememberedLoginId);
+    }
   }
 
   Future<void> _loadSavedConfig() async {
@@ -235,12 +260,6 @@ class _LoginPageState extends State<LoginPage> {
                       // Input Field
                       TextFormField(
                         controller: _resetPasswordController,
-                        maxLength: 32,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(
-                            RegExp(r'[a-zA-Z0-9._]'),
-                          ),
-                        ],
                         autofocus: true,
                         enabled: !isSubmitting,
                         textInputAction: TextInputAction.done,
@@ -609,12 +628,6 @@ class _LoginPageState extends State<LoginPage> {
                                     prefixIcon: Icons.person_outline,
                                     focusNode: _usernameFocus,
                                     autofocus: true,
-                                    maxLength: 32,
-                                    inputFormatters: [
-                                      FilteringTextInputFormatter.allow(
-                                        RegExp(r'[a-zA-Z0-9._]'),
-                                      ),
-                                    ],
                                     textInputAction: TextInputAction.next,
                                     onSubmitted: (_) =>
                                         _passwordFocus.requestFocus(),
@@ -718,6 +731,7 @@ class _LoginPageState extends State<LoginPage> {
                                             ),
                                           );
                                       } else if (state is AuthSuccess) {
+                                        _saveRememberedLoginId();
                                         Navigator.pushReplacement(
                                           context,
                                           MaterialPageRoute(

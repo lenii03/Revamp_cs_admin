@@ -16,3 +16,18 @@ Future<bool> confirmLogout(BuildContext context) async {
   );
   return confirmed ?? false;
 }
+
+/// Asks before closing the window, with the old CS Admin question and answers.
+Future<bool> confirmCloseWindow(BuildContext context) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (_) => const AppConfirmationDialog(
+      title: 'Close',
+      message: 'Are you sure you want to close this window?',
+      confirmLabel: 'Yes',
+      cancelLabel: 'No',
+      isDestructive: true,
+    ),
+  );
+  return confirmed ?? false;
+}
