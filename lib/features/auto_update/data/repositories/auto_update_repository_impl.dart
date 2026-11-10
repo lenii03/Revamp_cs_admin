@@ -2,7 +2,7 @@ import 'dart:isolate';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:el_csadmin/core/constants/api_config.dart';
+import 'package:el_csadmin/core/network/server_config.dart';
 import 'package:el_csadmin/core/constants/endpoint.dart';
 import 'package:el_csadmin/data/remote/dio_client.dart';
 import 'package:el_csadmin/data/remote/dio_exception.dart';
@@ -18,7 +18,7 @@ class AutoUpdateRepositoryImpl implements AutoUpdateRepository {
   Future<Either<String, List<FileHashModel>>> getListHashBinaryFile() async {
     try {
       final client = DioClient.local(
-        baseUrl: ApiConfig.autoUpdateBaseUrl,
+        baseUrl: await ServerConfig.getBaseUrl(),
         responseType: ResponseType.json,
       );
       final response = await client.get(Endpoint.getAppFileHash);
@@ -42,7 +42,9 @@ class AutoUpdateRepositoryImpl implements AutoUpdateRepository {
     Function(int received, int total)? onReceiveProgress,
   }) async {
     try {
-      final client = DioClient.local(baseUrl: ApiConfig.autoUpdateBaseUrl);
+      final client = DioClient.local(
+        baseUrl: await ServerConfig.getBaseUrl(),
+      );
       final response = await client.get(
         Endpoint.getAppFile,
         queryParameters: {

@@ -4,6 +4,7 @@ import '../../core/network/server_config.dart';
 import '../../core/theme/src/app_colors.dart';
 import '../../data/remote/dio_client.dart';
 import '../../injector.dart';
+import 'app_drag_to_move_area.dart';
 import 'custom_text_field.dart';
 
 class ServerConfigDialog extends StatefulWidget {
@@ -11,11 +12,32 @@ class ServerConfigDialog extends StatefulWidget {
 
   const ServerConfigDialog({super.key, this.isDismissible = true});
 
-  static Future<bool?> show(BuildContext context, {bool isDismissible = true}) {
+  /// Cannot be cancelled while no server address is saved yet.
+  static Future<bool?> show(
+    BuildContext context, {
+    bool isDismissible = true,
+  }) async {
+    final hasSavedServer = (await ServerConfig.getBaseUrl()).isNotEmpty;
+    if (!context.mounted) return null;
+    final canCancel = isDismissible && hasSavedServer;
     return showDialog<bool>(
       context: context,
-      barrierDismissible: isDismissible,
-      builder: (context) => ServerConfigDialog(isDismissible: isDismissible),
+      barrierDismissible: canCancel,
+      builder: (context) => PopScope(
+        canPop: canCancel,
+        child: Stack(
+          children: [
+            ServerConfigDialog(isDismissible: canCancel),
+            const Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 28,
+              child: AppDragToMoveArea(child: SizedBox.expand()),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -168,12 +190,17 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              "Server Configuration",
-              style: TextStyle(
-                color: textColor,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
+            AppDragToMoveArea(
+              child: SizedBox(
+                width: double.infinity,
+                child: Text(
+                  "Server Configuration",
+                  style: TextStyle(
+                    color: textColor,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 20),

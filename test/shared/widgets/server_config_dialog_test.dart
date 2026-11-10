@@ -5,6 +5,7 @@ import 'package:el_csadmin/data/remote/dio_client.dart';
 import 'package:el_csadmin/injector.dart';
 import 'package:el_csadmin/shared/widgets/server_config_dialog.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -18,7 +19,10 @@ void main() {
     }
   }
 
-  Future<void> openDialog(WidgetTester tester) async {
+  Future<void> openDialog(
+    WidgetTester tester, {
+    bool isDismissible = false,
+  }) async {
     tester.view.physicalSize = const Size(1400, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -26,13 +30,16 @@ void main() {
       // The test font is wider than the real one, so the dialog buttons need
       // smaller text to fit its fixed width.
       MediaQuery(
-        data: const MediaQueryData(textScaler: TextScaler.linear(0.7)),
+        data: const MediaQueryData(textScaler: TextScaler.linear(0.55)),
         child: MaterialApp(
           home: Scaffold(
             body: Builder(
               builder: (context) => TextButton(
                 onPressed: () =>
-                    ServerConfigDialog.show(context, isDismissible: false),
+                    ServerConfigDialog.show(
+                      context,
+                      isDismissible: isDismissible,
+                    ),
                 child: const Text('open'),
               ),
             ),
@@ -49,6 +56,25 @@ void main() {
 
   bool isSecure(WidgetTester tester) =>
       tester.widget<Checkbox>(find.byType(Checkbox)).value!;
+
+  testWidgets('cannot be cancelled while no server is saved', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await openDialog(tester, isDismissible: true);
+
+    expect(find.text('Cancel'), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settle(tester);
+    expect(find.text('Server Configuration'), findsOneWidget);
+  });
+
+  testWidgets('can be cancelled once a server is saved', (tester) async {
+    SharedPreferences.setMockInitialValues({'server_host': '192.168.3.61'});
+    await openDialog(tester, isDismissible: true);
+
+    await tester.tap(find.text('Cancel'));
+    await settle(tester);
+    expect(find.text('Server Configuration'), findsNothing);
+  });
 
   testWidgets('has one field for host and port', (tester) async {
     SharedPreferences.setMockInitialValues({});

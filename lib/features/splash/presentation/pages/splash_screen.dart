@@ -2,6 +2,7 @@ import 'package:el_csadmin/features/authentication/presentation/pages/login_page
 import 'package:el_csadmin/features/auto_update/presentation/bloc/auto_update_bloc.dart';
 import 'package:el_csadmin/features/auto_update/presentation/bloc/auto_update_event.dart';
 import 'package:el_csadmin/features/auto_update/presentation/bloc/auto_update_state.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lottie/lottie.dart';
@@ -27,6 +28,7 @@ class _SplashScreenState extends State<SplashScreen> {
   bool _downloadStarted = false;
   bool _installStarted = false;
   bool _navigatingToLogin = false;
+  bool _isAskingServer = false;
   AutoUpdateState? _simulatedState;
 
   @override
@@ -50,20 +52,35 @@ class _SplashScreenState extends State<SplashScreen> {
     _downloadStarted = false;
     _installStarted = false;
 
+    if (!kReleaseMode) {
+      _navigateToLogin();
+      return;
+    }
+
+    var serverUrl = await ServerConfig.getBaseUrl();
+    if (serverUrl.isEmpty && showConfigIfFailed && mounted) {
+      await _showServerConfig();
+      serverUrl = await ServerConfig.getBaseUrl();
+    }
+    if (!mounted) return;
+    if (serverUrl.isEmpty) {
+      _setSimulatedState(
+        AutoUpdateFailure('The server address is not set. Set it in Server IP.'),
+      );
+      return;
+    }
+
+    final server = serverUrl.replaceFirst(RegExp(r'/$'), '');
     _setSimulatedState(
-      AutoUpdateLoading('Connecting to the update server (localhost:9008)...'),
+      AutoUpdateLoading('Connecting to the update server ($server)...'),
     );
 
-    final isConnected = await ServerConfig.checkConnection(
-      address: 'localhost:9008/csAdmin',
-    );
+    final isConnected = await ServerConfig.checkConnection();
 
     if (!isConnected) {
       if (!mounted) return;
       _setSimulatedState(
-        AutoUpdateFailure(
-          'Unable to connect to the update server (localhost:9008). Make sure auto-update-server.exe is running.',
-        ),
+        AutoUpdateFailure('Unable to connect to the update server ($server).'),
       );
       return;
     }
@@ -73,8 +90,15 @@ class _SplashScreenState extends State<SplashScreen> {
     _autoUpdateBloc.add(CheckForUpdateStarted());
   }
 
+  Future<bool?> _showServerConfig() async {
+    setState(() => _isAskingServer = true);
+    final saved = await ServerConfigDialog.show(context);
+    if (mounted) setState(() => _isAskingServer = false);
+    return saved;
+  }
+
   Future<void> _openServerConfig() async {
-    final saved = await ServerConfigDialog.show(context, isDismissible: true);
+    final saved = await _showServerConfig();
     if (saved == true && mounted) {
       _checkAndStartUpdate(showConfigIfFailed: true);
     }
@@ -169,6 +193,7 @@ class _SplashScreenState extends State<SplashScreen> {
               child: Stack(
                 children: [
                 const Positioned.fill(child: _SplashBackground()),
+                if (!_isAskingServer)
                 SafeArea(
                   child: LayoutBuilder(
                     builder: (context, constraints) {
