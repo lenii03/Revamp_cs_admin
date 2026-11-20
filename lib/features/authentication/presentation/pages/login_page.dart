@@ -14,6 +14,7 @@ import '../../../../shared/widgets/custom_button.dart';
 import '../../../../shared/widgets/custom_text_field.dart';
 import '../../../../shared/widgets/app_drag_to_move_area.dart';
 import '../../../../shared/widgets/app_window_controls.dart';
+import '../../../../shared/widgets/app_window_resize_frame.dart';
 import '../../../../shared/widgets/layout/main_layout.dart';
 import '../../../../shared/widgets/server_config_dialog.dart';
 import '../bloc/authentication_bloc.dart';
@@ -427,7 +428,9 @@ class _LoginPageState extends State<LoginPage> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(
+          AppWindowResizeFrame.cornerRadiusOf(context, 20),
+        ),
         child: Stack(
           children: [
             Positioned.fill(
@@ -478,88 +481,82 @@ class _LoginPageState extends State<LoginPage> {
                   children: [
                     if (!compact)
                       Expanded(
-                        flex: 9,
-                        child: Container(
-                          padding: const EdgeInsets.all(36.0),
-                          color: Colors.transparent,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Align(
-                                alignment: Alignment.topLeft,
-                                child: Transform.translate(
-                                  offset: const Offset(-36, -36),
-                                  child: Container(
-                                    width: 150,
-                                    height: 86,
-                                    padding: const EdgeInsets.fromLTRB(
-                                      14,
-                                      10,
-                                      16,
-                                      12,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFF8FAFC),
-                                      borderRadius: const BorderRadius.only(
-                                        bottomRight: Radius.circular(24),
+                        flex: 1,
+                        // The logo sits in the corner without taking layout space,
+                        // so the illustration is centred on the full window height.
+                        child: Stack(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.all(36.0),
+                              child: Center(
+                                child: FractionallySizedBox(
+                                  widthFactor: 0.94,
+                                  heightFactor: 0.94,
+                                  child: Image.asset(
+                                    'assets/images/login_illustration.png',
+                                    fit: BoxFit.contain,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              top: 0,
+                              left: 0,
+                              child: Container(
+                                width: 150,
+                                height: 86,
+                                padding: const EdgeInsets.fromLTRB(
+                                  14,
+                                  10,
+                                  16,
+                                  12,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF8FAFC),
+                                  borderRadius: const BorderRadius.only(
+                                    bottomRight: Radius.circular(24),
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(
+                                        alpha: 0.2,
                                       ),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black.withValues(
-                                            alpha: 0.2,
-                                          ),
-                                          blurRadius: 22,
-                                          offset: const Offset(6, 8),
-                                        ),
-                                      ],
+                                      blurRadius: 22,
+                                      offset: const Offset(6, 8),
                                     ),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        const Text(
-                                          'Powered by',
-                                          style: TextStyle(
-                                            color: Color(0xFF64748B),
-                                            fontSize: 8,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Expanded(
-                                          child: Image.asset(
-                                            _defaultCompanyLogoAsset,
-                                            width: double.infinity,
-                                            fit: BoxFit.contain,
-                                            alignment: Alignment.centerLeft,
-                                          ),
-                                        ),
-                                      ],
+                                  ],
+                                ),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      'Powered by',
+                                      style: TextStyle(
+                                        color: Color(0xFF64748B),
+                                        fontSize: 8,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
-                                  ),
+                                    const SizedBox(height: 4),
+                                    Expanded(
+                                      child: Image.asset(
+                                        _defaultCompanyLogoAsset,
+                                        width: double.infinity,
+                                        fit: BoxFit.contain,
+                                        alignment: Alignment.centerLeft,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              const SizedBox(height: 16),
-                              Expanded(
-                                child: Center(
-                                  child: FractionallySizedBox(
-                                    widthFactor: 0.94,
-                                    heightFactor: 0.94,
-                                    child: Image.asset(
-                                      'assets/images/logo_csadmin.png',
-                                      fit: BoxFit.contain,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
 
                     Expanded(
-                      flex: 11,
+                      flex: 1,
                       child: Container(
                         color: Colors.transparent,
                         padding: EdgeInsets.fromLTRB(
@@ -591,7 +588,7 @@ class _LoginPageState extends State<LoginPage> {
 
                             const Spacer(),
                             SizedBox(
-                              width: 360,
+                              width: 320,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -599,7 +596,7 @@ class _LoginPageState extends State<LoginPage> {
                                     "Login Screen",
                                     style: TextStyle(
                                       color: titleColor,
-                                      fontSize: 26,
+                                      fontSize: 22,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
@@ -611,7 +608,7 @@ class _LoginPageState extends State<LoginPage> {
                                       fontSize: 14,
                                     ),
                                   ),
-                                  const SizedBox(height: 24),
+                                  const SizedBox(height: 20),
 
                                   Text(
                                     "USERNAME",
@@ -660,12 +657,12 @@ class _LoginPageState extends State<LoginPage> {
                                   ),
                                   const SizedBox(height: 16),
 
-                                  Wrap(
-                                    alignment: WrapAlignment.spaceBetween,
-                                    crossAxisAlignment:
-                                        WrapCrossAlignment.center,
-                                    spacing: 12,
-                                    runSpacing: 4,
+                                  // One row, so the Login button keeps its
+                                  // distance from the footer on the short
+                                  // login window.
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
                                       Row(
                                         mainAxisSize: MainAxisSize.min,
@@ -697,19 +694,31 @@ class _LoginPageState extends State<LoginPage> {
                                           ),
                                         ],
                                       ),
-                                      TextButton(
-                                        onPressed: _showForgotPasswordDialog,
-                                        child: const Text(
-                                          "Forgot Password? Reset here.",
-                                          style: TextStyle(
-                                            color: AppColors.primaryColor,
-                                            fontSize: 12,
+                                      Flexible(
+                                        child: TextButton(
+                                          style: TextButton.styleFrom(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 6,
+                                            ),
+                                            minimumSize: const Size(0, 32),
+                                            tapTargetSize:
+                                                MaterialTapTargetSize.shrinkWrap,
+                                          ),
+                                          onPressed: _showForgotPasswordDialog,
+                                          child: const Text(
+                                            "Forgot Password? Reset here.",
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              color: AppColors.primaryColor,
+                                              fontSize: 12,
+                                            ),
                                           ),
                                         ),
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 24),
+                                  const SizedBox(height: 20),
                                   BlocConsumer<
                                     AuthenticationBloc,
                                     AuthenticationState
@@ -756,7 +765,8 @@ class _LoginPageState extends State<LoginPage> {
                               ),
                             ),
                             const Spacer(),
-                            SizedBox(height: shortWindow ? 0 : 34),
+                            // Keep clear of the version / active host footer.
+                            SizedBox(height: shortWindow ? 18 : 34),
                           ],
                         ),
                       ),
