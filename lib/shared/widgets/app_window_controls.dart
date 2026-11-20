@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:window_manager/window_manager.dart';
 
 class AppWindowControls extends StatefulWidget {
-  const AppWindowControls({super.key});
+  const AppWindowControls({super.key, this.showMaximize = true});
+
+  /// Login and splash hide it, as old CS Admin did not allow maximizing there.
+  final bool showMaximize;
 
   @override
   State<AppWindowControls> createState() => _AppWindowControlsState();
@@ -61,12 +64,13 @@ class _AppWindowControlsState extends State<AppWindowControls>
           iconColor: iconColor,
           onPressed: windowManager.minimize,
         ),
-        _WindowControlButton(
-          tooltip: _isMaximized ? 'Restore' : 'Maximize',
-          icon: _isMaximized ? Icons.filter_none : Icons.crop_square,
-          iconColor: iconColor,
-          onPressed: _toggleMaximize,
-        ),
+        if (widget.showMaximize)
+          _WindowControlButton(
+            tooltip: _isMaximized ? 'Restore' : 'Maximize',
+            icon: _isMaximized ? Icons.filter_none : Icons.crop_square,
+            iconColor: iconColor,
+            onPressed: _toggleMaximize,
+          ),
         _WindowControlButton(
           tooltip: 'Close',
           icon: Icons.close,
@@ -133,4 +137,3 @@ class _WindowControlButtonState extends State<_WindowControlButton> {
     );
   }
 }
-

@@ -7,6 +7,8 @@ import 'package:window_manager/window_manager.dart';
 class WindowsManageHelper {
   const WindowsManageHelper._();
 
+  static const Size _loginSize = Size(800, 460);
+
   static final bool _isDesktop =
       !kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS);
 
@@ -19,10 +21,13 @@ class WindowsManageHelper {
     if (await windowManager.isMaximized()) {
       await windowManager.unmaximize();
     }
-    await windowManager.setMinimumSize(Size.zero);
-    await windowManager.setSize(const Size(800, 460));
+    // Like old CS Admin, the login window keeps its first size: it cannot
+    // be resized or maximized.
+    await windowManager.setMinimumSize(_loginSize);
+    await windowManager.setSize(_loginSize);
     await windowManager.center();
-    await windowManager.setResizable(true);
+    await windowManager.setResizable(false);
+    await windowManager.setMaximizable(false);
     await windowManager.setAsFrameless();
     await windowManager.setBackgroundColor(Colors.transparent);
     await windowManager.show();
@@ -41,6 +46,7 @@ class WindowsManageHelper {
     await windowManager.setSize(const Size(1280, 800));
     await windowManager.center();
     await windowManager.setResizable(true);
+    await windowManager.setMaximizable(true);
     await windowManager.setAsFrameless();
     await windowManager.setBackgroundColor(Colors.transparent);
     await windowManager.show();
@@ -53,7 +59,7 @@ class WindowsManageHelper {
     await windowManager.ensureInitialized();
     if (await windowManager.isMaximized()) {
       await windowManager.unmaximize();
-    } else {
+    } else if (await windowManager.isMaximizable()) {
       await windowManager.maximize();
     }
   }

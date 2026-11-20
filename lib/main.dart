@@ -76,6 +76,7 @@ class MainApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             builder: (context, child) => AppWindowResizeFrame(
               showWindowFrame: false,
+              resizable: false,
               child: child ?? const SizedBox.shrink(),
             ),
             theme: lightTheme(),

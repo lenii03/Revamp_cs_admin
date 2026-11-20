@@ -800,7 +800,11 @@ class _LoginPageState extends State<LoginPage> {
               height: 28,
               child: AppDragToMoveArea(child: SizedBox.expand()),
             ),
-            const Positioned(top: 0, right: 0, child: AppWindowControls()),
+            const Positioned(
+              top: 0,
+              right: 0,
+              child: AppWindowControls(showMaximize: false),
+            ),
           ],
         ),
       ),

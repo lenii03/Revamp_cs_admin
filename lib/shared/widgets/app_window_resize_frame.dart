@@ -10,10 +10,16 @@ class AppWindowResizeFrame extends StatefulWidget {
     super.key,
     required this.child,
     this.showWindowFrame = true,
+    this.resizable = true,
   });
 
   final Widget child;
   final bool showWindowFrame;
+
+  /// Whether the edges resize the window. The app-wide frame turns this off
+  /// so the fixed-size login and splash cannot be resized; the main layout
+  /// adds its own resizable frame.
+  final bool resizable;
 
   /// The corner radius pages should use for their own clipping: [radius]
   /// normally, and 0 while the window fills the screen.
@@ -99,22 +105,26 @@ class _AppWindowResizeFrameState extends State<AppWindowResizeFrame>
       fit: StackFit.expand,
       children: [
         content,
-        if (!fillsScreen) ..._buildEdges(borderRadius, borderColor),
+        if (!fillsScreen && widget.showWindowFrame)
+          _buildBorder(borderRadius, borderColor),
+        if (!fillsScreen && widget.resizable) ..._buildResizeAreas(),
       ],
     );
   }
 
-  List<Widget> _buildEdges(BorderRadius borderRadius, Color borderColor) {
-    return [
-      if (widget.showWindowFrame)
-        IgnorePointer(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: borderRadius,
-              border: Border.all(color: borderColor),
-            ),
-          ),
+  Widget _buildBorder(BorderRadius borderRadius, Color borderColor) {
+    return IgnorePointer(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: borderRadius,
+          border: Border.all(color: borderColor),
         ),
+      ),
+    );
+  }
+
+  List<Widget> _buildResizeAreas() {
+    return [
       _ResizeArea(
         alignment: Alignment.topCenter,
         cursor: SystemMouseCursors.resizeUpDown,

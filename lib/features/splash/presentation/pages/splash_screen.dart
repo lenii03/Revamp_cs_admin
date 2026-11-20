@@ -336,7 +336,7 @@ class _SplashScreenState extends State<SplashScreen> {
                   const Positioned(
                     top: 0,
                     right: 0,
-                    child: AppWindowControls(),
+                    child: AppWindowControls(showMaximize: false),
                   ),
                 ],
               ),
