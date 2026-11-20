@@ -13,6 +13,7 @@ import '../../../../core/window_manager/windows_manage_helper.dart';
 import '../../../../injector.dart';
 import '../../../../shared/widgets/app_drag_to_move_area.dart';
 import '../../../../shared/widgets/app_window_controls.dart';
+import '../../../../shared/widgets/app_window_resize_frame.dart';
 import '../../../../shared/widgets/server_config_dialog.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -188,7 +189,9 @@ class _SplashScreenState extends State<SplashScreen> {
           return Scaffold(
             backgroundColor: Colors.transparent,
             body: ClipRRect(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(
+                AppWindowResizeFrame.cornerRadiusOf(context, 20),
+              ),
               clipBehavior: Clip.antiAlias,
               child: Stack(
                 children: [
