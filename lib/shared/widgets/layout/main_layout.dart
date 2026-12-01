@@ -8,6 +8,11 @@ import 'package:el_csadmin/core/window_manager/windows_manage_helper.dart';
 import 'package:el_csadmin/data/local/session_service.dart';
 import 'package:el_csadmin/data/repositories/login_repository.dart';
 import 'package:el_csadmin/features/authentication/presentation/pages/login_page.dart';
+import 'package:el_csadmin/features/updater/presentation/bloc/update_cubit.dart';
+import 'package:el_csadmin/features/updater/presentation/widgets/update_header_button.dart';
+import 'package:el_csadmin/features/updater/presentation/widgets/update_notice_listener.dart';
+import 'package:el_csadmin/features/updater/presentation/widgets/update_prompt_card.dart';
+import 'package:el_csadmin/features/updater/presentation/pages/updates_page.dart';
 import 'package:el_csadmin/injector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -42,6 +47,7 @@ class _MainLayoutState extends State<MainLayout> with WindowListener {
   bool _isAskingToClose = false;
   String _appVersion = '';
   String _serverUrl = '';
+  late final UpdateCubit _updateCubit;
 
   final Map<String, Widget> _pages = {
     'dashboard': const DashboardPage(),
@@ -52,6 +58,7 @@ class _MainLayoutState extends State<MainLayout> with WindowListener {
     'send_email_forgot': const SendEmailForgotPage(),
     'approve_opening': const ApproveOpeningAccountPage(),
     'notification': const NotificationPage(),
+    'updates': const UpdatesPage(),
   };
 
   /// Page titles the old CS Admin writes to csLog.csv.
@@ -64,6 +71,7 @@ class _MainLayoutState extends State<MainLayout> with WindowListener {
     'send_email_forgot': 'Send Email Forgot PIN and Password',
     'approve_opening': 'Approve Opening Accounts',
     'notification': 'Notification',
+    'updates': 'Updates',
   };
 
   @override
@@ -71,6 +79,8 @@ class _MainLayoutState extends State<MainLayout> with WindowListener {
     super.initState();
     _loadAppVersion();
     _loadServerUrl();
+    // Update checks run while someone is logged in.
+    _updateCubit = context.read<UpdateCubit>()..loggedInChanged(true);
     windowManager.addListener(this);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (mounted) {
@@ -82,6 +92,7 @@ class _MainLayoutState extends State<MainLayout> with WindowListener {
 
   @override
   void dispose() {
+    _updateCubit.loggedInChanged(false);
     windowManager.removeListener(this);
     windowManager.setPreventClose(false);
     super.dispose();
@@ -227,6 +238,7 @@ class _MainLayoutState extends State<MainLayout> with WindowListener {
               ),
             ),
             actions: [
+          const UpdateHeaderButton(),
           ValueListenableBuilder<List<DashboardNotificationItem>>(
             valueListenable:
                 DashboardNotificationCenter.instance.notifications,
@@ -327,41 +339,53 @@ class _MainLayoutState extends State<MainLayout> with WindowListener {
             ],
         ),
 
-        body: Row(
-          children: [
-            TweenAnimationBuilder<double>(
-              duration: const Duration(milliseconds: 180),
-              curve: Curves.easeOutCubic,
-              tween: Tween<double>(end: _isSidebarOpen ? 260 : 60),
-              builder: (context, sidebarWidth, _) {
-                final showLabels = sidebarWidth >= 190;
-                return SizedBox(
-                  width: sidebarWidth,
-                  child: RepaintBoundary(
-                    child: _buildSidebar(
-                      isExpanded: showLabels,
-                      expandedWidth: sidebarWidth,
+        body: UpdateNoticeListener(
+          // expand: the hidden prompt card is a 0x0 child; a loose Stack
+          // would shrink to it and hide the whole page.
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Positioned.fill(
+                child: Row(
+                  children: [
+                    TweenAnimationBuilder<double>(
+                      duration: const Duration(milliseconds: 180),
+                      curve: Curves.easeOutCubic,
+                      tween: Tween<double>(end: _isSidebarOpen ? 260 : 60),
+                      builder: (context, sidebarWidth, _) {
+                        final showLabels = sidebarWidth >= 190;
+                        return SizedBox(
+                          width: sidebarWidth,
+                          child: RepaintBoundary(
+                            child: _buildSidebar(
+                              isExpanded: showLabels,
+                              expandedWidth: sidebarWidth,
+                            ),
+                          ),
+                        );
+                      },
                     ),
-                  ),
-                );
-              },
-            ),
-            Expanded(
-              child: RepaintBoundary(
-                child: !AppPermissionGate.canAccessRoute(_selectedRoute)
-                    ? const _PermissionDeniedPage()
-                    : _pages[_selectedRoute] ??
-                    const Center(
-                      child: Text(
-                        'This page is under development',
-                        style: TextStyle(
-                          color: AppColors.secondaryTextColorDark,
-                        ),
+                    Expanded(
+                      child: RepaintBoundary(
+                        child: !AppPermissionGate.canAccessRoute(_selectedRoute)
+                            ? const _PermissionDeniedPage()
+                            : _pages[_selectedRoute] ??
+                            const Center(
+                              child: Text(
+                                'This page is under development',
+                                style: TextStyle(
+                                  color: AppColors.secondaryTextColorDark,
+                                ),
+                              ),
+                            ),
                       ),
                     ),
+                  ],
+                ),
               ),
-            ),
-          ],
+              const UpdatePromptCard(),
+            ],
+          ),
         ),
       ),
     );

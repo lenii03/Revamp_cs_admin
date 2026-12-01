@@ -84,4 +84,8 @@ class SessionKey {
   static String rememberedLoginId = base64.encode(
     "rememberedLoginId".codeUnits,
   );
+  static String updaterSkippedVersion = base64.encode(
+    "updaterSkippedVersion".codeUnits,
+  );
+  static String updaterReminder = base64.encode("updaterReminder".codeUnits);
 }

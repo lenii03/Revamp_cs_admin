@@ -4,7 +4,10 @@ import 'package:el_csadmin/core/logging/cs_log_navigator_observer.dart';
 import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:el_csadmin/core/theme/theme.dart';
 import 'package:el_csadmin/core/theme/theme_cubit.dart';
+import 'package:el_csadmin/core/window_manager/windows_manage_helper.dart';
 import 'package:el_csadmin/features/splash/presentation/pages/splash_screen.dart';
+import 'package:el_csadmin/features/updater/presentation/bloc/update_cubit.dart';
+import 'package:el_csadmin/features/updater/presentation/widgets/update_force_gate.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:window_manager/window_manager.dart';
@@ -13,11 +16,6 @@ import 'data/local/session_service.dart';
 import 'features/authentication/presentation/bloc/authentication_bloc.dart';
 import 'injector.dart';
 import 'shared/widgets/app_window_resize_frame.dart';
-
-const bool _forceUpdateSplash = bool.fromEnvironment(
-  'FORCE_UPDATE_SPLASH',
-  defaultValue: false,
-);
 
 void main() async {
   WLog.config(
@@ -66,6 +64,7 @@ class MainApp extends StatelessWidget {
         BlocProvider(
           create: (context) => ThemeCubit(locator<SessionService>()),
         ),
+        BlocProvider<UpdateCubit>.value(value: locator<UpdateCubit>()),
       ],
       child: BlocBuilder<ThemeCubit, ThemeMode>(
         builder: (context, themeMode) {
@@ -77,12 +76,15 @@ class MainApp extends StatelessWidget {
             builder: (context, child) => AppWindowResizeFrame(
               showWindowFrame: false,
               resizable: false,
-              child: child ?? const SizedBox.shrink(),
+              child: UpdateForceGate(
+                onQuit: WindowsManageHelper.closeApp,
+                child: child ?? const SizedBox.shrink(),
+              ),
             ),
             theme: lightTheme(),
             darkTheme: darkTheme(),
             themeMode: themeMode,
-            home: const SplashScreen(simulateUpdate: _forceUpdateSplash),
+            home: const SplashScreen(),
           );
         },
       ),

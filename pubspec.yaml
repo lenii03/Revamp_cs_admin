@@ -1,7 +1,7 @@
 name: el_csadmin
 description: "A new Flutter project."
 publish_to: "none"
-version: 2.0.0+1
+version: 2.0.12+13
 
 environment:
   sdk: ^3.11.0
@@ -31,6 +31,7 @@ dependencies:
   mask_text_input_formatter: ^2.9.0
   bloc: ^9.2.1
   email_validator: ^3.0.0
+  xml: ^7.0.1
 
 dev_dependencies:
   flutter_test:
@@ -43,4 +44,5 @@ flutter:
   assets:
     - assets/images/
     - assets/animations/
+    - assets/update/
   uses-material-design: true

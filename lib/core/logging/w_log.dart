@@ -115,8 +115,7 @@ abstract final class LogId {
   static const buttonPress = 'ButtonAction';
   static const mdi = 'Mdi::Windows';
   static const exception = 'Exception';
-  static const checkChecksum = 'checkChecksum';
-  static const checkAndUpdate = 'checkAndUpdate';
+  static const updater = 'Updater::Appcast';
   static const setIp = 'LOGIN::Set IP';
 
   static const mdiManageCsAddEdit = 'ID.ManageCSUser.Mdi.AddEditCsDialog';

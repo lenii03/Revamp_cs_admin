@@ -1,4 +1,4 @@
-import 'dart:io' show Platform;
+import 'dart:io' show Platform, exit;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -62,5 +62,23 @@ class WindowsManageHelper {
     } else if (await windowManager.isMaximizable()) {
       await windowManager.maximize();
     }
+  }
+
+  /// Closes the app without the close confirmation (used to restart into an
+  /// update and by "Close CS Admin" on the "Update required" screen).
+  ///
+  /// destroy() only removes the window; the process keeps running, so it is
+  /// ended with exit(0). The update helper waits for this process to end
+  /// before it replaces the app folder.
+  static Future<void> closeApp() async {
+    if (!_isDesktop) return;
+
+    try {
+      await windowManager.setPreventClose(false);
+      await windowManager.destroy().timeout(const Duration(seconds: 2));
+    } catch (_) {
+      // Exit anyway.
+    }
+    exit(0);
   }
 }

@@ -1,5 +1,6 @@
 import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:el_csadmin/data/remote/dio_client.dart';
+import 'package:el_csadmin/features/updater/presentation/widgets/update_login_notice.dart';
 import 'package:el_csadmin/injector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,6 +11,8 @@ import '../../../../core/network/server_config.dart';
 import '../../../../data/local/session_service.dart';
 import '../../../../core/theme/src/app_colors.dart';
 import '../../../../core/window_manager/windows_manage_helper.dart';
+import '../../../../shared/widgets/app_dialog_button.dart';
+import '../../../../shared/widgets/app_notice_dialog.dart';
 import '../../../../shared/widgets/custom_button.dart';
 import '../../../../shared/widgets/custom_text_field.dart';
 import '../../../../shared/widgets/app_drag_to_move_area.dart';
@@ -139,6 +142,7 @@ class _LoginPageState extends State<LoginPage> {
 
     final formKey = GlobalKey<FormState>();
     final authBloc = context.read<AuthenticationBloc>();
+    final pageContext = context;
 
     await showDialog<void>(
       context: context,
@@ -147,24 +151,29 @@ class _LoginPageState extends State<LoginPage> {
       builder: (dialogContext) => BlocProvider.value(
         value: authBloc,
         child: BlocConsumer<AuthenticationBloc, AuthenticationState>(
+          // A popup like the other results, so the CS cannot miss it (a
+          // snackbar was hidden behind this dialog when the reset failed).
           listener: (context, state) {
             if (state is ForgotPasswordFailure) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  backgroundColor: AppColors.errorRed,
-                  content: Text('Password reset failed: ${state.errorMessage}'),
+              showDialog<void>(
+                context: dialogContext,
+                builder: (_) => AppNoticeDialog(
+                  title: 'Reset Password Failed',
+                  message: state.errorMessage,
+                  type: AppNoticeType.error,
                 ),
               );
             } else if (state is ForgotPasswordSuccess) {
               Navigator.pop(dialogContext);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  backgroundColor: AppColors.successGreen,
-                  content: Text(
-                    state.message.isEmpty
-                        ? 'Password reset request completed successfully.'
-                        : state.message,
-                  ),
+              if (!pageContext.mounted) return;
+              showDialog<void>(
+                context: pageContext,
+                builder: (_) => AppNoticeDialog(
+                  title: 'Reset Password Success',
+                  message: state.message.isEmpty
+                      ? 'Password reset request completed successfully.'
+                      : state.message,
+                  type: AppNoticeType.success,
                 ),
               );
             }
@@ -309,66 +318,24 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       ),
                       const SizedBox(height: 32),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
+                      AppDialogActions(
+                        alignment: MainAxisAlignment.end,
                         children: [
-                          TextButton(
+                          AppDialogButton(
+                            label: 'Cancel',
+                            type: AppDialogButtonType.secondary,
                             onPressed: isSubmitting
                                 ? null
                                 : () => Navigator.pop(dialogContext),
-                            style: TextButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 20,
-                                vertical: 16,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
-                            child: Text(
-                              'Cancel',
-                              style: TextStyle(
-                                color: secondaryColor,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
                           ),
-                          const SizedBox(width: 12),
-                          ElevatedButton(
-                            onPressed: isSubmitting
-                                ? null
-                                : () => _resetPassword(
-                                    context,
-                                    formKey,
-                                    _resetPasswordController,
-                                  ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primaryColor,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 24,
-                                vertical: 16,
-                              ),
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
+                          AppDialogButton(
+                            label: 'Send Request',
+                            loading: isSubmitting,
+                            onPressed: () => _resetPassword(
+                              context,
+                              formKey,
+                              _resetPasswordController,
                             ),
-                            child: isSubmitting
-                                ? const SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2.5,
-                                      color: AppColors.backgroundDark,
-                                    ),
-                                  )
-                                : const Text(
-                                    'Send Request',
-                                    style: TextStyle(
-                                      color: AppColors.backgroundDark,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
                           ),
                         ],
                       ),
@@ -383,17 +350,27 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  void _resetPassword(
+  /// Asks first, like the old CS Admin.
+  Future<void> _resetPassword(
     BuildContext context,
     GlobalKey<FormState> formKey,
     TextEditingController controller,
-  ) {
+  ) async {
     WLog.click(LogId.btnLoginResetConfig);
     if (formKey.currentState?.validate() != true) return;
-
-    context.read<AuthenticationBloc>().add(
-      ForgotPasswordSubmitted(loginId: controller.text.trim()),
+    final bloc = context.read<AuthenticationBloc>();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => const AppConfirmationDialog(
+        title: 'Confirmation',
+        message: 'This action will reset your password, continue?',
+        confirmLabel: 'Yes',
+        cancelLabel: 'No',
+        autofocusConfirm: true,
+      ),
     );
+    if (confirmed != true) return;
+    bloc.add(ForgotPasswordSubmitted(loginId: controller.text.trim()));
   }
 
   Future<void> _showIpConfigDialog() async {
@@ -761,6 +738,8 @@ class _LoginPageState extends State<LoginPage> {
                                       );
                                     },
                                   ),
+                                  // Like OLT: a newer version is shown here.
+                                  const UpdateLoginNotice(),
                                 ],
                               ),
                             ),

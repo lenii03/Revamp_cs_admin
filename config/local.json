@@ -1,0 +1,4 @@
+{
+  "APPCAST_URL": "http://127.0.0.1:5500/cs-admin/appcast.xml",
+  "APPCAST_INITIAL_DELAY_SECONDS": 15
+}

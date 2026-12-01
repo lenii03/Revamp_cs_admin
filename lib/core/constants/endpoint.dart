@@ -2,8 +2,6 @@ class Endpoint {
   Endpoint._();
 
   static const String resetPasswordCs = "cs/reset-password";
-  static const String getAppFileHash = "auto-update/get-list-hash-binary-file";
-  static const String getAppFile = "auto-update/get-binary-file";
   static const String signIn = "cs/login";
   static const String signOut = "cs/logout";
   // static const String getEmployee = "cs/get-sales"; //Get salees

@@ -1,6 +1,17 @@
-import 'package:el_csadmin/features/auto_update/data/repositories/auto_update_repository_impl.dart';
-import 'package:el_csadmin/features/auto_update/domain/repositories/auto_update_repository.dart';
-import 'package:el_csadmin/features/auto_update/presentation/bloc/auto_update_bloc.dart';
+import 'dart:io';
+
+import 'package:el_csadmin/core/config/app_update_config.dart';
+import 'package:el_csadmin/core/window_manager/windows_manage_helper.dart';
+import 'package:el_csadmin/features/updater/data/appcast_client_impl.dart';
+import 'package:el_csadmin/features/updater/data/update_preferences_impl.dart';
+import 'package:el_csadmin/features/updater/data/windows/windows_signature_verifier.dart';
+import 'package:el_csadmin/features/updater/data/windows/windows_update_installer.dart';
+import 'package:el_csadmin/features/updater/domain/entities/app_version.dart';
+import 'package:el_csadmin/features/updater/domain/repositories/appcast_client.dart';
+import 'package:el_csadmin/features/updater/domain/repositories/update_preferences.dart';
+import 'package:el_csadmin/features/updater/domain/services/update_installer.dart';
+import 'package:el_csadmin/features/updater/presentation/bloc/update_cubit.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:el_csadmin/features/cs/cs_logs/presentation/bloc/cs_logs_bloc.dart';
 import 'package:el_csadmin/features/dashboard/data/datasources/dashboard_remote_data_source.dart';
 import 'package:el_csadmin/features/dashboard/data/repositories/dashboard_repository_impl.dart';
@@ -337,8 +348,56 @@ Future<void> setupLocator() async {
       createScheduler: locator<CreateSchedulerUseCase>(),
     ),
   );
-  locator.registerLazySingleton<AutoUpdateRepository>(
-    () => const AutoUpdateRepositoryImpl(),
+  await _setupUpdater();
+}
+
+/// Auto update through appcast.xml at APPCAST_URL (like the OLT app). Off
+/// when APPCAST_URL is empty (dev builds) or the update public key is
+/// missing.
+Future<void> _setupUpdater() async {
+  const config = AppUpdateConfig.fromEnvironment();
+
+  UpdateInstaller? installer;
+  if (config.isEnabled && Platform.isWindows) {
+    final baseDir = WindowsUpdateInstaller.defaultBaseDir();
+    final verifier = await WindowsSignatureVerifier.load(workDir: baseDir);
+    if (verifier != null) {
+      installer = WindowsUpdateInstaller(verifier: verifier, baseDir: baseDir);
+    }
+  }
+
+  locator.registerLazySingleton<AppcastClient>(() => AppcastClientImpl());
+  locator.registerLazySingleton<UpdatePreferences>(
+    () => UpdatePreferencesImpl(locator<SessionService>()),
   );
-  locator.registerFactory(() => AutoUpdateBloc(repository: locator()));
+  if (installer != null) {
+    locator.registerSingleton<UpdateInstaller>(installer);
+  }
+
+  var current = AppVersion([0, 0, 0]);
+  try {
+    final info = await PackageInfo.fromPlatform();
+    current =
+        AppVersion.tryParse('${info.version}+${info.buildNumber}') ??
+        AppVersion.tryParse(info.version) ??
+        current;
+  } catch (_) {}
+
+  locator.registerSingleton<UpdateCubit>(
+    UpdateCubit(
+      feed: installer == null ? null : config.feedUri,
+      client: locator<AppcastClient>(),
+      preferences: locator<UpdatePreferences>(),
+      installer: installer,
+      currentVersion: current,
+      quitApp: () async {
+        // Same as closing CS Admin: the saved session password is cleared.
+        await locator<SessionService>().write(SessionKey.password, '');
+        await WindowsManageHelper.closeApp();
+      },
+      initialDelay: config.initialDelay,
+      checkInterval: config.checkInterval,
+      remindAfter: config.remindAfter,
+    ),
+  );
 }

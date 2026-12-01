@@ -49,3 +49,8 @@ app.*.map.json
 
 # Runtime log, contains session tokens
 csLog.csv
+
+# Auto update: the private signing key must never be committed (back it up).
+.release_keys/
+# Release output of tool/appcast.dart when run without --dist
+/dist/
