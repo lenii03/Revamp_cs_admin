@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../data/local/session_service.dart';
 import '../../features/authentication/presentation/pages/login_page.dart';
 import '../../injector.dart';
+import '../../shared/widgets/app_dialog_button.dart';
 import '../navigation/app_navigator.dart';
 import '../theme/src/app_colors.dart';
 
@@ -78,23 +79,9 @@ class SessionExpiredHandler {
                     style: TextStyle(color: secondaryTextColor, fontSize: 14),
                   ),
                   const SizedBox(height: 24),
-                  SizedBox(
-                    width: 150,
-                    child: ElevatedButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryColor,
-                        foregroundColor: AppColors.textWhite,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                      ),
-                      child: const Text(
-                        'Log In Again',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                    ),
+                  AppDialogButton(
+                    label: 'Log In Again',
+                    onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
               ),

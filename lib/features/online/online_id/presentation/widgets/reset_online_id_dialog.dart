@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/theme/src/app_colors.dart';
+import '../../../../../shared/widgets/app_dialog_button.dart';
 import '../../../../../shared/widgets/app_notice_dialog.dart';
 import '../../../../../shared/widgets/ignore_key_repeat.dart';
 import '../bloc/online_id_bloc.dart';
@@ -130,39 +131,22 @@ class ResetOnlineIdDialog extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              AppDialogActions(
                 children: [
-                  OutlinedButton(
-                    onPressed: WLog.logged(LogId.btnOnlineResetClose, () => Navigator.pop(context)),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: textColor,
-                      side: BorderSide(color: borderColor),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
+                  AppDialogButton(
+                    label: 'Close',
+                    type: AppDialogButtonType.secondary,
+                    onPressed: WLog.logged(
+                      LogId.btnOnlineResetClose,
+                      () => Navigator.pop(context),
                     ),
-                    child: const Text('Close'),
                   ),
-                  const SizedBox(width: 12),
-                  ElevatedButton(
+                  AppDialogButton(
+                    label: 'Submit',
                     autofocus: true,
                     onPressed: WLog.logged(
                       LogId.btnOnlineResetSubmit,
                       () => _submit(context),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryColor,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    child: const Text(
-                      'Submit',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
                     ),
                   ),
                 ],

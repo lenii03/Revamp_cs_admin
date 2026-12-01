@@ -12,6 +12,7 @@ Future<bool> confirmLogout(BuildContext context) async {
       confirmLabel: 'Yes',
       cancelLabel: 'No',
       isDestructive: true,
+      icon: Icons.logout_rounded,
     ),
   );
   return confirmed ?? false;
@@ -27,6 +28,7 @@ Future<bool> confirmCloseWindow(BuildContext context) async {
       confirmLabel: 'Yes',
       cancelLabel: 'No',
       isDestructive: true,
+      icon: Icons.power_settings_new_rounded,
     ),
   );
   return confirmed ?? false;

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/theme/src/app_colors.dart';
 import '../../../../../injector.dart';
+import '../../../../../shared/widgets/app_dialog_button.dart';
 import '../../../../../shared/widgets/app_notice_dialog.dart';
 import '../../../../../shared/widgets/app_pagination_bar.dart';
 import '../../../../../shared/widgets/app_suggestion_field.dart';
@@ -175,28 +176,22 @@ class AddOpeningAccountDialog extends StatelessWidget {
                 onPageSizeChanged: cubit.changePageSize,
               ),
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            AppDialogActions(
+              alignment: MainAxisAlignment.end,
               children: [
-                TextButton(
-                  onPressed: WLog.logged(LogId.btnOpeningDialogClose, () => Navigator.pop(context)),
-                  child: Text('Close', style: TextStyle(color: hintColor)),
+                AppDialogButton(
+                  label: 'Close',
+                  type: AppDialogButtonType.secondary,
+                  onPressed: WLog.logged(
+                    LogId.btnOpeningDialogClose,
+                    () => Navigator.pop(context),
+                  ),
                 ),
-                const SizedBox(width: 16),
-                ElevatedButton(
+                AppDialogButton(
+                  label: 'Add',
                   onPressed: WLog.logged(
                     LogId.btnOpeningDialogAdd,
                     () => _add(context),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryColor,
-                  ),
-                  child: const Text(
-                    'Add',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
                   ),
                 ),
               ],

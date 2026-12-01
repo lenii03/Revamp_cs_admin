@@ -116,9 +116,7 @@ class OnlineIdBloc extends Bloc<OnlineIdEvent, OnlineIdState> {
         run: () => _sendOpeningEmail(event.loginId),
       ),
     );
-    on<ResetOnlineId>(
-      (event, emit) => _onResetOnlineId(event.loginId, event.resetType, emit),
-    );
+    on<ResetOnlineId>(_onResetOnlineId);
   }
 
   Future<void> _onFetchOnlineIds(
@@ -182,16 +180,6 @@ class OnlineIdBloc extends Bloc<OnlineIdEvent, OnlineIdState> {
     );
   }
 
-  void _emitActionError(Emitter<OnlineIdState> emit, String message) {
-    emit(
-      state.copyWith(
-        status: OnlineIdStatus.success,
-        actionError: message.replaceAll('Exception: ', ''),
-        actionErrorId: state.actionErrorId + 1,
-      ),
-    );
-  }
-
   Future<void> _onAction(
     Emitter<OnlineIdState> emit,
     OnlineIdAction action, {
@@ -224,29 +212,44 @@ class OnlineIdBloc extends Bloc<OnlineIdEvent, OnlineIdState> {
     );
   }
 
+  /// Reports through the action status like the other actions, so the page
+  /// shows Success or Failed (the old app showed the server message).
   Future<void> _onResetOnlineId(
-    String loginId,
-    String resetType,
+    ResetOnlineId event,
     Emitter<OnlineIdState> emit,
   ) async {
+    if (state.isActionInProgress) return;
+    final isPassword = event.resetType == 'password';
+    emit(
+      state.copyWith(
+        action: isPassword
+            ? OnlineIdAction.resetPassword
+            : OnlineIdAction.resetPin,
+        actionStatus: OnlineIdActionStatus.inProgress,
+        actionTarget: event.loginId,
+        actionMessage: '',
+      ),
+    );
+    void fail(String message) => emit(
+      state.copyWith(
+        actionStatus: OnlineIdActionStatus.failure,
+        actionMessage: message.replaceAll('Exception: ', ''),
+      ),
+    );
+
     final selectedUser = state.selectedUser;
     final email = selectedUser?.email ?? '';
     final loginType = selectedUser?.loginType ?? 1;
-
-    emit(state.copyWith(status: OnlineIdStatus.loading));
-
-    final int actionType = resetType == "password" ? 0 : 1;
+    final int actionType = isPassword ? 0 : 1;
     final modifiedBy = _sessionService.read(SessionKey.loginId);
     if (modifiedBy.isEmpty) {
-      _emitActionError(
-        emit,
-        'CS LoginId session was not found. Please log in again.',
-      );
+      fail('CS LoginId session was not found. Please log in again.');
       return;
     }
 
+    // Queued first: a failed reset stays Pending in Send Email Forgot.
     final request = ForgotEmailRequest.pending(
-      loginId: loginId,
+      loginId: event.loginId,
       email: email,
       loginType: loginType,
       actionType: actionType,
@@ -255,23 +258,31 @@ class OnlineIdBloc extends Bloc<OnlineIdEvent, OnlineIdState> {
     final queueError = queued.fold((error) => error, (_) => null);
     if (queueError != null) {
       WLog.error(name: 'ResetPWDOrPIN', description: queueError);
-      _emitActionError(emit, 'Failed to add request to queue: $queueError');
+      fail('Failed to add request to queue: $queueError');
       return;
     }
 
     final Either<String, String> resetResult = await _resetOnlineId({
-      'LoginId': loginId,
+      'LoginId': event.loginId,
       'ModifiedBy': modifiedBy,
       'ActionType': actionType,
       'Email': email,
     });
-    final resetError = resetResult.fold((error) => error, (_) => null);
-    if (resetError != null) {
-      _emitActionError(emit, 'Failed to reset Password/PIN: $resetError');
-      return;
-    }
-
-    await queueRepository.markEmailSent(request.key);
-    add(const FetchOnlineIds());
+    await resetResult.fold(
+      (error) async {
+        WLog.error(name: 'ResetPWDOrPIN', description: error);
+        fail(error);
+      },
+      (message) async {
+        await queueRepository.markEmailSent(request.key);
+        emit(
+          state.copyWith(
+            actionStatus: OnlineIdActionStatus.success,
+            actionMessage: message,
+          ),
+        );
+        add(const FetchOnlineIds());
+      },
+    );
   }
 }

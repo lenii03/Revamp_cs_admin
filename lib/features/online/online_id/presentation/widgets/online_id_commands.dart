@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/authorization/app_permission.dart';
 import '../../../../../core/theme/src/app_colors.dart';
+import '../../../../../shared/widgets/app_dialog_button.dart';
 import '../../../../../shared/widgets/app_notice_dialog.dart';
 import '../../domain/entities/online_user.dart';
 import '../bloc/online_id_bloc.dart';
@@ -155,9 +156,6 @@ void _showDeleteDialog(BuildContext context, OnlineUser user) {
       final subTextColor = isDark
           ? AppColors.secondaryTextColorDark
           : AppColors.secondaryTextColorLight;
-      final borderColor = isDark
-          ? AppColors.separatorDark
-          : AppColors.lighterGrey;
 
       return Dialog(
         backgroundColor: dialogBgColor,
@@ -190,49 +188,22 @@ void _showDeleteDialog(BuildContext context, OnlineUser user) {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              AppDialogActions(
                 children: [
-                  OutlinedButton(
+                  AppDialogButton(
+                    label: 'Cancel',
+                    type: AppDialogButtonType.secondary,
                     onPressed: () => Navigator.pop(ctx),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: textColor,
-                      side: BorderSide(color: borderColor),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 12,
-                      ),
-                    ),
-                    child: const Text('Cancel'),
                   ),
-                  const SizedBox(width: 16),
-                  ElevatedButton(
+                  AppDialogButton(
+                    label: 'Confirm',
+                    type: AppDialogButtonType.destructive,
                     onPressed: () {
                       context.read<OnlineIdBloc>().add(
                         OnlineIdEvent.deleteOnlineId(user),
                       );
                       Navigator.pop(ctx);
                     },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryColor,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 12,
-                      ),
-                    ),
-                    child: const Text(
-                      'Confirm',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
                   ),
                 ],
               ),

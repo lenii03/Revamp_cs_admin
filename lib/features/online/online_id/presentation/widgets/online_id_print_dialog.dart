@@ -7,6 +7,7 @@ import 'package:el_csadmin/features/online/online_id/domain/entities/online_user
 import 'package:el_csadmin/features/online/online_id/domain/entities/online_user_query.dart';
 import 'package:el_csadmin/features/online/online_id/domain/repositories/online_id_repository.dart';
 import 'package:el_csadmin/injector.dart';
+import 'package:el_csadmin/shared/widgets/app_dialog_button.dart';
 import 'package:flutter/material.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -447,40 +448,26 @@ class _OnlineIdPrintDialogState extends State<OnlineIdPrintDialog> {
                   textColor,
                 ),
                 const SizedBox(height: 28),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
+                AppDialogActions(
+                  alignment: MainAxisAlignment.end,
                   children: [
-                    OutlinedButton(
+                    AppDialogButton(
+                      label: 'Close',
+                      type: AppDialogButtonType.secondary,
                       onPressed: _isPrinting
                           ? null
-                          : WLog.logged(LogId.btnOnlinePrintClose, () => Navigator.pop(context)),
-                      child: const Text('Close'),
-                    ),
-                    const SizedBox(width: 12),
-                    ElevatedButton(
-                      onPressed: _isPrinting
-                          ? null
-                          : WLog.logged(LogId.btnOnlinePrintSubmit, _print),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryColor,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 12,
-                        ),
-                      ),
-                      child: _isPrinting
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Text(
-                              'Submit',
-                              style: TextStyle(color: Colors.white),
+                          : WLog.logged(
+                              LogId.btnOnlinePrintClose,
+                              () => Navigator.pop(context),
                             ),
+                    ),
+                    AppDialogButton(
+                      label: 'Submit',
+                      loading: _isPrinting,
+                      onPressed: WLog.logged(
+                        LogId.btnOnlinePrintSubmit,
+                        _print,
+                      ),
                     ),
                   ],
                 ),

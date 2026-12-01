@@ -15,8 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$OnlineIdState {
 
- OnlineIdStatus get status; List<OnlineUser> get users; List<OnlineUserSuggestion> get suggestions; String get query; int get page; int get pageSize; int get totalItems; int get totalPages; OnlineUser? get selectedUser; String get errorMessage; OnlineIdAction? get action; OnlineIdActionStatus get actionStatus; String get actionTarget; String get actionMessage;/// Set when a reset request fails; the list stays.
- String get actionError; int get actionErrorId;
+ OnlineIdStatus get status; List<OnlineUser> get users; List<OnlineUserSuggestion> get suggestions; String get query; int get page; int get pageSize; int get totalItems; int get totalPages; OnlineUser? get selectedUser; String get errorMessage; OnlineIdAction? get action; OnlineIdActionStatus get actionStatus; String get actionTarget;/// The error after a failed action, or the server message after a reset.
+ String get actionMessage;
 /// Create a copy of OnlineIdState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,16 +27,16 @@ $OnlineIdStateCopyWith<OnlineIdState> get copyWith => _$OnlineIdStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnlineIdState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.users, users)&&const DeepCollectionEquality().equals(other.suggestions, suggestions)&&(identical(other.query, query) || other.query == query)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageSize, pageSize) || other.pageSize == pageSize)&&(identical(other.totalItems, totalItems) || other.totalItems == totalItems)&&(identical(other.totalPages, totalPages) || other.totalPages == totalPages)&&(identical(other.selectedUser, selectedUser) || other.selectedUser == selectedUser)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.action, action) || other.action == action)&&(identical(other.actionStatus, actionStatus) || other.actionStatus == actionStatus)&&(identical(other.actionTarget, actionTarget) || other.actionTarget == actionTarget)&&(identical(other.actionMessage, actionMessage) || other.actionMessage == actionMessage)&&(identical(other.actionError, actionError) || other.actionError == actionError)&&(identical(other.actionErrorId, actionErrorId) || other.actionErrorId == actionErrorId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnlineIdState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.users, users)&&const DeepCollectionEquality().equals(other.suggestions, suggestions)&&(identical(other.query, query) || other.query == query)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageSize, pageSize) || other.pageSize == pageSize)&&(identical(other.totalItems, totalItems) || other.totalItems == totalItems)&&(identical(other.totalPages, totalPages) || other.totalPages == totalPages)&&(identical(other.selectedUser, selectedUser) || other.selectedUser == selectedUser)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.action, action) || other.action == action)&&(identical(other.actionStatus, actionStatus) || other.actionStatus == actionStatus)&&(identical(other.actionTarget, actionTarget) || other.actionTarget == actionTarget)&&(identical(other.actionMessage, actionMessage) || other.actionMessage == actionMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(users),const DeepCollectionEquality().hash(suggestions),query,page,pageSize,totalItems,totalPages,selectedUser,errorMessage,action,actionStatus,actionTarget,actionMessage,actionError,actionErrorId);
+int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(users),const DeepCollectionEquality().hash(suggestions),query,page,pageSize,totalItems,totalPages,selectedUser,errorMessage,action,actionStatus,actionTarget,actionMessage);
 
 @override
 String toString() {
-  return 'OnlineIdState(status: $status, users: $users, suggestions: $suggestions, query: $query, page: $page, pageSize: $pageSize, totalItems: $totalItems, totalPages: $totalPages, selectedUser: $selectedUser, errorMessage: $errorMessage, action: $action, actionStatus: $actionStatus, actionTarget: $actionTarget, actionMessage: $actionMessage, actionError: $actionError, actionErrorId: $actionErrorId)';
+  return 'OnlineIdState(status: $status, users: $users, suggestions: $suggestions, query: $query, page: $page, pageSize: $pageSize, totalItems: $totalItems, totalPages: $totalPages, selectedUser: $selectedUser, errorMessage: $errorMessage, action: $action, actionStatus: $actionStatus, actionTarget: $actionTarget, actionMessage: $actionMessage)';
 }
 
 
@@ -47,7 +47,7 @@ abstract mixin class $OnlineIdStateCopyWith<$Res>  {
   factory $OnlineIdStateCopyWith(OnlineIdState value, $Res Function(OnlineIdState) _then) = _$OnlineIdStateCopyWithImpl;
 @useResult
 $Res call({
- OnlineIdStatus status, List<OnlineUser> users, List<OnlineUserSuggestion> suggestions, String query, int page, int pageSize, int totalItems, int totalPages, OnlineUser? selectedUser, String errorMessage, OnlineIdAction? action, OnlineIdActionStatus actionStatus, String actionTarget, String actionMessage, String actionError, int actionErrorId
+ OnlineIdStatus status, List<OnlineUser> users, List<OnlineUserSuggestion> suggestions, String query, int page, int pageSize, int totalItems, int totalPages, OnlineUser? selectedUser, String errorMessage, OnlineIdAction? action, OnlineIdActionStatus actionStatus, String actionTarget, String actionMessage
 });
 
 
@@ -64,7 +64,7 @@ class _$OnlineIdStateCopyWithImpl<$Res>
 
 /// Create a copy of OnlineIdState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? users = null,Object? suggestions = null,Object? query = null,Object? page = null,Object? pageSize = null,Object? totalItems = null,Object? totalPages = null,Object? selectedUser = freezed,Object? errorMessage = null,Object? action = freezed,Object? actionStatus = null,Object? actionTarget = null,Object? actionMessage = null,Object? actionError = null,Object? actionErrorId = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? users = null,Object? suggestions = null,Object? query = null,Object? page = null,Object? pageSize = null,Object? totalItems = null,Object? totalPages = null,Object? selectedUser = freezed,Object? errorMessage = null,Object? action = freezed,Object? actionStatus = null,Object? actionTarget = null,Object? actionMessage = null,}) {
   return _then(OnlineIdState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as OnlineIdStatus,users: null == users ? _self.users : users // ignore: cast_nullable_to_non_nullable
@@ -80,9 +80,7 @@ as String,action: freezed == action ? _self.action : action // ignore: cast_null
 as OnlineIdAction?,actionStatus: null == actionStatus ? _self.actionStatus : actionStatus // ignore: cast_nullable_to_non_nullable
 as OnlineIdActionStatus,actionTarget: null == actionTarget ? _self.actionTarget : actionTarget // ignore: cast_nullable_to_non_nullable
 as String,actionMessage: null == actionMessage ? _self.actionMessage : actionMessage // ignore: cast_nullable_to_non_nullable
-as String,actionError: null == actionError ? _self.actionError : actionError // ignore: cast_nullable_to_non_nullable
-as String,actionErrorId: null == actionErrorId ? _self.actionErrorId : actionErrorId // ignore: cast_nullable_to_non_nullable
-as int,
+as String,
   ));
 }
 
@@ -167,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( OnlineIdStatus status,  List<OnlineUser> users,  List<OnlineUserSuggestion> suggestions,  String query,  int page,  int pageSize,  int totalItems,  int totalPages,  OnlineUser? selectedUser,  String errorMessage,  OnlineIdAction? action,  OnlineIdActionStatus actionStatus,  String actionTarget,  String actionMessage,  String actionError,  int actionErrorId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( OnlineIdStatus status,  List<OnlineUser> users,  List<OnlineUserSuggestion> suggestions,  String query,  int page,  int pageSize,  int totalItems,  int totalPages,  OnlineUser? selectedUser,  String errorMessage,  OnlineIdAction? action,  OnlineIdActionStatus actionStatus,  String actionTarget,  String actionMessage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OnlineIdState() when $default != null:
-return $default(_that.status,_that.users,_that.suggestions,_that.query,_that.page,_that.pageSize,_that.totalItems,_that.totalPages,_that.selectedUser,_that.errorMessage,_that.action,_that.actionStatus,_that.actionTarget,_that.actionMessage,_that.actionError,_that.actionErrorId);case _:
+return $default(_that.status,_that.users,_that.suggestions,_that.query,_that.page,_that.pageSize,_that.totalItems,_that.totalPages,_that.selectedUser,_that.errorMessage,_that.action,_that.actionStatus,_that.actionTarget,_that.actionMessage);case _:
   return orElse();
 
 }
@@ -188,10 +186,10 @@ return $default(_that.status,_that.users,_that.suggestions,_that.query,_that.pag
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( OnlineIdStatus status,  List<OnlineUser> users,  List<OnlineUserSuggestion> suggestions,  String query,  int page,  int pageSize,  int totalItems,  int totalPages,  OnlineUser? selectedUser,  String errorMessage,  OnlineIdAction? action,  OnlineIdActionStatus actionStatus,  String actionTarget,  String actionMessage,  String actionError,  int actionErrorId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( OnlineIdStatus status,  List<OnlineUser> users,  List<OnlineUserSuggestion> suggestions,  String query,  int page,  int pageSize,  int totalItems,  int totalPages,  OnlineUser? selectedUser,  String errorMessage,  OnlineIdAction? action,  OnlineIdActionStatus actionStatus,  String actionTarget,  String actionMessage)  $default,) {final _that = this;
 switch (_that) {
 case _OnlineIdState():
-return $default(_that.status,_that.users,_that.suggestions,_that.query,_that.page,_that.pageSize,_that.totalItems,_that.totalPages,_that.selectedUser,_that.errorMessage,_that.action,_that.actionStatus,_that.actionTarget,_that.actionMessage,_that.actionError,_that.actionErrorId);case _:
+return $default(_that.status,_that.users,_that.suggestions,_that.query,_that.page,_that.pageSize,_that.totalItems,_that.totalPages,_that.selectedUser,_that.errorMessage,_that.action,_that.actionStatus,_that.actionTarget,_that.actionMessage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -208,10 +206,10 @@ return $default(_that.status,_that.users,_that.suggestions,_that.query,_that.pag
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( OnlineIdStatus status,  List<OnlineUser> users,  List<OnlineUserSuggestion> suggestions,  String query,  int page,  int pageSize,  int totalItems,  int totalPages,  OnlineUser? selectedUser,  String errorMessage,  OnlineIdAction? action,  OnlineIdActionStatus actionStatus,  String actionTarget,  String actionMessage,  String actionError,  int actionErrorId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( OnlineIdStatus status,  List<OnlineUser> users,  List<OnlineUserSuggestion> suggestions,  String query,  int page,  int pageSize,  int totalItems,  int totalPages,  OnlineUser? selectedUser,  String errorMessage,  OnlineIdAction? action,  OnlineIdActionStatus actionStatus,  String actionTarget,  String actionMessage)?  $default,) {final _that = this;
 switch (_that) {
 case _OnlineIdState() when $default != null:
-return $default(_that.status,_that.users,_that.suggestions,_that.query,_that.page,_that.pageSize,_that.totalItems,_that.totalPages,_that.selectedUser,_that.errorMessage,_that.action,_that.actionStatus,_that.actionTarget,_that.actionMessage,_that.actionError,_that.actionErrorId);case _:
+return $default(_that.status,_that.users,_that.suggestions,_that.query,_that.page,_that.pageSize,_that.totalItems,_that.totalPages,_that.selectedUser,_that.errorMessage,_that.action,_that.actionStatus,_that.actionTarget,_that.actionMessage);case _:
   return null;
 
 }
@@ -223,7 +221,7 @@ return $default(_that.status,_that.users,_that.suggestions,_that.query,_that.pag
 
 
 class _OnlineIdState extends OnlineIdState {
-  const _OnlineIdState({this.status = OnlineIdStatus.initial,  List<OnlineUser> users = const <OnlineUser>[],  List<OnlineUserSuggestion> suggestions = const <OnlineUserSuggestion>[], this.query = '', this.page = 1, this.pageSize = 30, this.totalItems = 0, this.totalPages = 0, this.selectedUser, this.errorMessage = '', this.action, this.actionStatus = OnlineIdActionStatus.idle, this.actionTarget = '', this.actionMessage = '', this.actionError = '', this.actionErrorId = 0}): _users = users,_suggestions = suggestions,super._();
+  const _OnlineIdState({this.status = OnlineIdStatus.initial,  List<OnlineUser> users = const <OnlineUser>[],  List<OnlineUserSuggestion> suggestions = const <OnlineUserSuggestion>[], this.query = '', this.page = 1, this.pageSize = 30, this.totalItems = 0, this.totalPages = 0, this.selectedUser, this.errorMessage = '', this.action, this.actionStatus = OnlineIdActionStatus.idle, this.actionTarget = '', this.actionMessage = ''}): _users = users,_suggestions = suggestions,super._();
   
 
 @override@JsonKey() final  OnlineIdStatus status;
@@ -251,10 +249,8 @@ class _OnlineIdState extends OnlineIdState {
 @override final  OnlineIdAction? action;
 @override@JsonKey() final  OnlineIdActionStatus actionStatus;
 @override@JsonKey() final  String actionTarget;
+/// The error after a failed action, or the server message after a reset.
 @override@JsonKey() final  String actionMessage;
-/// Set when a reset request fails; the list stays.
-@override@JsonKey() final  String actionError;
-@override@JsonKey() final  int actionErrorId;
 
 /// Create a copy of OnlineIdState
 /// with the given fields replaced by the non-null parameter values.
@@ -266,16 +262,16 @@ _$OnlineIdStateCopyWith<_OnlineIdState> get copyWith => __$OnlineIdStateCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _OnlineIdState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other._users, _users)&&const DeepCollectionEquality().equals(other._suggestions, _suggestions)&&(identical(other.query, query) || other.query == query)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageSize, pageSize) || other.pageSize == pageSize)&&(identical(other.totalItems, totalItems) || other.totalItems == totalItems)&&(identical(other.totalPages, totalPages) || other.totalPages == totalPages)&&(identical(other.selectedUser, selectedUser) || other.selectedUser == selectedUser)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.action, action) || other.action == action)&&(identical(other.actionStatus, actionStatus) || other.actionStatus == actionStatus)&&(identical(other.actionTarget, actionTarget) || other.actionTarget == actionTarget)&&(identical(other.actionMessage, actionMessage) || other.actionMessage == actionMessage)&&(identical(other.actionError, actionError) || other.actionError == actionError)&&(identical(other.actionErrorId, actionErrorId) || other.actionErrorId == actionErrorId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _OnlineIdState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other._users, _users)&&const DeepCollectionEquality().equals(other._suggestions, _suggestions)&&(identical(other.query, query) || other.query == query)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageSize, pageSize) || other.pageSize == pageSize)&&(identical(other.totalItems, totalItems) || other.totalItems == totalItems)&&(identical(other.totalPages, totalPages) || other.totalPages == totalPages)&&(identical(other.selectedUser, selectedUser) || other.selectedUser == selectedUser)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.action, action) || other.action == action)&&(identical(other.actionStatus, actionStatus) || other.actionStatus == actionStatus)&&(identical(other.actionTarget, actionTarget) || other.actionTarget == actionTarget)&&(identical(other.actionMessage, actionMessage) || other.actionMessage == actionMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_users),const DeepCollectionEquality().hash(_suggestions),query,page,pageSize,totalItems,totalPages,selectedUser,errorMessage,action,actionStatus,actionTarget,actionMessage,actionError,actionErrorId);
+int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_users),const DeepCollectionEquality().hash(_suggestions),query,page,pageSize,totalItems,totalPages,selectedUser,errorMessage,action,actionStatus,actionTarget,actionMessage);
 
 @override
 String toString() {
-  return 'OnlineIdState(status: $status, users: $users, suggestions: $suggestions, query: $query, page: $page, pageSize: $pageSize, totalItems: $totalItems, totalPages: $totalPages, selectedUser: $selectedUser, errorMessage: $errorMessage, action: $action, actionStatus: $actionStatus, actionTarget: $actionTarget, actionMessage: $actionMessage, actionError: $actionError, actionErrorId: $actionErrorId)';
+  return 'OnlineIdState(status: $status, users: $users, suggestions: $suggestions, query: $query, page: $page, pageSize: $pageSize, totalItems: $totalItems, totalPages: $totalPages, selectedUser: $selectedUser, errorMessage: $errorMessage, action: $action, actionStatus: $actionStatus, actionTarget: $actionTarget, actionMessage: $actionMessage)';
 }
 
 
@@ -286,7 +282,7 @@ abstract mixin class _$OnlineIdStateCopyWith<$Res> implements $OnlineIdStateCopy
   factory _$OnlineIdStateCopyWith(_OnlineIdState value, $Res Function(_OnlineIdState) _then) = __$OnlineIdStateCopyWithImpl;
 @override @useResult
 $Res call({
- OnlineIdStatus status, List<OnlineUser> users, List<OnlineUserSuggestion> suggestions, String query, int page, int pageSize, int totalItems, int totalPages, OnlineUser? selectedUser, String errorMessage, OnlineIdAction? action, OnlineIdActionStatus actionStatus, String actionTarget, String actionMessage, String actionError, int actionErrorId
+ OnlineIdStatus status, List<OnlineUser> users, List<OnlineUserSuggestion> suggestions, String query, int page, int pageSize, int totalItems, int totalPages, OnlineUser? selectedUser, String errorMessage, OnlineIdAction? action, OnlineIdActionStatus actionStatus, String actionTarget, String actionMessage
 });
 
 
@@ -303,7 +299,7 @@ class __$OnlineIdStateCopyWithImpl<$Res>
 
 /// Create a copy of OnlineIdState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? users = null,Object? suggestions = null,Object? query = null,Object? page = null,Object? pageSize = null,Object? totalItems = null,Object? totalPages = null,Object? selectedUser = freezed,Object? errorMessage = null,Object? action = freezed,Object? actionStatus = null,Object? actionTarget = null,Object? actionMessage = null,Object? actionError = null,Object? actionErrorId = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? users = null,Object? suggestions = null,Object? query = null,Object? page = null,Object? pageSize = null,Object? totalItems = null,Object? totalPages = null,Object? selectedUser = freezed,Object? errorMessage = null,Object? action = freezed,Object? actionStatus = null,Object? actionTarget = null,Object? actionMessage = null,}) {
   return _then(_OnlineIdState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as OnlineIdStatus,users: null == users ? _self._users : users // ignore: cast_nullable_to_non_nullable
@@ -319,9 +315,7 @@ as String,action: freezed == action ? _self.action : action // ignore: cast_null
 as OnlineIdAction?,actionStatus: null == actionStatus ? _self.actionStatus : actionStatus // ignore: cast_nullable_to_non_nullable
 as OnlineIdActionStatus,actionTarget: null == actionTarget ? _self.actionTarget : actionTarget // ignore: cast_nullable_to_non_nullable
 as String,actionMessage: null == actionMessage ? _self.actionMessage : actionMessage // ignore: cast_nullable_to_non_nullable
-as String,actionError: null == actionError ? _self.actionError : actionError // ignore: cast_nullable_to_non_nullable
-as String,actionErrorId: null == actionErrorId ? _self.actionErrorId : actionErrorId // ignore: cast_nullable_to_non_nullable
-as int,
+as String,
   ));
 }
 

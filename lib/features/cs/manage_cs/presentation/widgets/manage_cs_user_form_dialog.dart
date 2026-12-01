@@ -109,11 +109,15 @@ class _ManageCsUserFormDialogState extends State<ManageCsUserFormDialog> {
     return value;
   }
 
+  /// Validates the form and, when invalid, keeps showing the errors.
+  bool _validate() {
+    final valid = _formKey.currentState?.validate() ?? false;
+    if (!valid) setState(() => _autovalidateMode = AutovalidateMode.always);
+    return valid;
+  }
+
   Future<void> _submit() async {
-    if (!(_formKey.currentState?.validate() ?? false)) {
-      setState(() => _autovalidateMode = AutovalidateMode.always);
-      return;
-    }
+    if (!_validate()) return;
     if (!await confirmManageCsSubmit(context)) return;
     if (!mounted) return;
 
@@ -243,8 +247,10 @@ class _ManageCsUserFormDialogState extends State<ManageCsUserFormDialog> {
                       if (AppValidators.retypeEmail(value, _email.text) ==
                           null) {
                         _submit();
-                      } else if (!_isEdit) {
-                        _loginIdFocus.requestFocus();
+                      } else {
+                        // Show why Enter did not save and stay on the field.
+                        _validate();
+                        _retypeEmailFocus.requestFocus();
                       }
                     },
                   ),

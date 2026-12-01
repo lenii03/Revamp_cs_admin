@@ -14,6 +14,10 @@ void showOnlineIdActionResult(BuildContext context, OnlineIdState state) {
   String approval(String name) => succeeded
       ? '$name online id success, please check for approval'
       : '$name online id failed, \n $error';
+  // Like the old app: the server message on success.
+  String reset(String what) => succeeded
+      ? (error.isEmpty ? 'Reset $what success' : error)
+      : 'Reset $what with LoginId : ${state.actionTarget} failed \n $error';
   final message = switch (action) {
     OnlineIdAction.add => approval('Create new'),
     OnlineIdAction.edit => approval('Edit'),
@@ -26,6 +30,8 @@ void showOnlineIdActionResult(BuildContext context, OnlineIdState state) {
           : 'Sending email with LoginId : ${state.actionTarget} Failed \n $error',
     OnlineIdAction.link =>
       succeeded ? 'Done. Awaiting Approval' : 'Link failed, $error',
+    OnlineIdAction.resetPassword => reset('Password'),
+    OnlineIdAction.resetPin => reset('PIN'),
   };
 
   DashboardNotificationCenter.instance.add(

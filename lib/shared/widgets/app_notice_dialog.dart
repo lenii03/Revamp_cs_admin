@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/src/app_colors.dart';
 import '../../core/theme/theme.dart';
+import 'app_dialog_button.dart';
 import 'ignore_key_repeat.dart';
 
 enum AppNoticeType { info, warning, success, error }
@@ -15,6 +16,7 @@ class AppConfirmationDialog extends StatelessWidget {
     this.cancelLabel = 'Cancel',
     this.isDestructive = false,
     this.autofocusConfirm = false,
+    this.icon,
   });
 
   final String title;
@@ -22,6 +24,10 @@ class AppConfirmationDialog extends StatelessWidget {
   final String confirmLabel;
   final String cancelLabel;
   final bool isDestructive;
+
+  /// The round icon on top; by default a bin for destructive questions and
+  /// a question mark for the others.
+  final IconData? icon;
 
   /// Lets Enter confirm. A held Enter is ignored so it cannot confirm by itself.
   final bool autofocusConfirm;
@@ -69,9 +75,10 @@ class AppConfirmationDialog extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               child: Icon(
-                isDestructive
-                    ? Icons.delete_outline_rounded
-                    : Icons.help_outline_rounded,
+                icon ??
+                    (isDestructive
+                        ? Icons.delete_outline_rounded
+                        : Icons.help_outline_rounded),
                 color: accentColor,
                 size: 30,
               ),
@@ -97,37 +104,20 @@ class AppConfirmationDialog extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 22),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            AppDialogActions(
               children: [
-                SizedBox(
-                  width: 120,
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.of(context).pop(false),
-                    child: Text(cancelLabel),
-                  ),
+                AppDialogButton(
+                  label: cancelLabel,
+                  type: AppDialogButtonType.secondary,
+                  onPressed: () => Navigator.of(context).pop(false),
                 ),
-                const SizedBox(width: 12),
-                SizedBox(
-                  width: 120,
-                  child: ElevatedButton(
-                    autofocus: autofocusConfirm,
-                    onPressed: () => Navigator.of(context).pop(true),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: isDestructive
-                          ? AppColors.destructiveRedDark
-                          : AppColors.primaryColor,
-                      foregroundColor: AppColors.textWhite,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    child: Text(
-                      confirmLabel,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ),
+                AppDialogButton(
+                  label: confirmLabel,
+                  type: isDestructive
+                      ? AppDialogButtonType.destructive
+                      : AppDialogButtonType.primary,
+                  autofocus: autofocusConfirm,
+                  onPressed: () => Navigator.of(context).pop(true),
                 ),
               ],
             ),
@@ -237,23 +227,9 @@ class AppNoticeDialog extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 22),
-            SizedBox(
-              width: 150,
-              child: ElevatedButton(
-                onPressed: () => Navigator.of(context).pop(),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryColor,
-                  foregroundColor: AppColors.textWhite,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                child: Text(
-                  buttonLabel,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-              ),
+            AppDialogButton(
+              label: buttonLabel,
+              onPressed: () => Navigator.of(context).pop(),
             ),
           ],
         ),

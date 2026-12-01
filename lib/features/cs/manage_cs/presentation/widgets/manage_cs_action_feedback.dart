@@ -47,6 +47,8 @@ Future<bool> confirmManageCsSubmit(BuildContext context) async {
       title: 'Confirmation',
       message: 'Is the entered data accurate and ready to be submitted?',
       confirmLabel: 'Submit',
+      // Enter on the last field opens this dialog; Enter again submits.
+      autofocusConfirm: true,
     ),
   );
   return confirmed ?? false;

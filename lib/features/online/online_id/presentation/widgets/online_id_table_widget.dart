@@ -30,11 +30,7 @@ class OnlineIdTableWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: separatorColor),
       ),
-      child: BlocConsumer<OnlineIdBloc, OnlineIdState>(
-        listenWhen: (previous, current) =>
-            previous.actionErrorId != current.actionErrorId,
-        listener: (context, state) =>
-            _showNotice(context, state.actionError),
+      child: BlocBuilder<OnlineIdBloc, OnlineIdState>(
         buildWhen: (previous, current) =>
             previous.status != current.status ||
             previous.users != current.users,
@@ -81,80 +77,6 @@ class OnlineIdTableWidget extends StatelessWidget {
           return _buildTable(context, state.users);
         },
       ),
-    );
-  }
-
-  void _showNotice(BuildContext context, String message) {
-    showDialog(
-      context: context,
-      builder: (context) {
-        final isDark = Theme.of(context).brightness == Brightness.dark;
-        final textColor = isDark
-            ? AppColors.textColorDark
-            : AppColors.textColorLight;
-        final secondaryTextColor = isDark
-            ? AppColors.secondaryTextColorDark
-            : AppColors.secondaryTextColorLight;
-        return Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          backgroundColor: Theme.of(
-            context,
-          ).extension<ThemeColors>()?.appContainerBackground,
-          child: Padding(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.warning_rounded,
-                  color: AppColors.systemOrangeDark,
-                  size: 72,
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Notice',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: textColor,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  message,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: secondaryTextColor,
-                    height: 1.5,
-                  ),
-                ),
-                const SizedBox(height: 28),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryColor,
-                    foregroundColor: AppColors.textWhite,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 14,
-                      horizontal: 48,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text(
-                    'Close',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
     );
   }
 

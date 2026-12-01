@@ -3,6 +3,7 @@ import 'package:el_csadmin/features/online/approval/domain/entities/approval_lin
 import 'package:el_csadmin/features/online/approval/domain/entities/approval_request.dart';
 import 'package:el_csadmin/injector.dart';
 import 'package:el_csadmin/shared/widgets/app_data_grid.dart';
+import 'package:el_csadmin/shared/widgets/app_dialog_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:trina_grid/trina_grid.dart';
@@ -156,7 +157,7 @@ class ApprovalDetailDialog extends StatelessWidget {
                     const SizedBox(height: 16),
                     _LinkedAccountsSection(request: request),
                     const SizedBox(height: 32),
-                    _buttons(context, isBusy, state, isDark, textColor),
+                    _buttons(context, isBusy, state),
                   ],
                 ),
               ),
@@ -171,77 +172,48 @@ class ApprovalDetailDialog extends StatelessWidget {
     BuildContext context,
     bool isBusy,
     ApprovalScreenState state,
-    bool isDark,
-    Color textColor,
   ) {
     final bloc = context.read<ApprovalScreenBloc>();
 
     Widget decisionButton({
       required String label,
-      required Color color,
+      required AppDialogButtonType type,
       required ApprovalAction action,
       required String logId,
       required VoidCallback onPressed,
     }) {
-      final isRunning = isBusy && state.action == action;
-      return ElevatedButton(
+      return AppDialogButton(
+        label: label,
+        type: type,
+        loading: isBusy && state.action == action,
         onPressed: isBusy ? null : WLog.logged(logId, onPressed),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: color,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        ),
-        child: isRunning
-            ? const SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Colors.white,
-                ),
-              )
-            : Text(
-                label,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
       );
     }
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
+    return AppDialogActions(
+      alignment: MainAxisAlignment.end,
       children: [
-        OutlinedButton(
+        AppDialogButton(
+          label: 'Cancel',
+          type: AppDialogButtonType.secondary,
           onPressed: isBusy
               ? null
-              : WLog.logged(LogId.btnApprovalCancel, () => Navigator.pop(context)),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: textColor,
-            side: BorderSide(
-              color: isDark ? AppColors.separatorDark : AppColors.lighterGrey,
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
-          child: const Text('Cancel'),
+              : WLog.logged(
+                  LogId.btnApprovalCancel,
+                  () => Navigator.pop(context),
+                ),
         ),
         if (request.isPending) ...[
-          const SizedBox(width: 12),
           decisionButton(
             label: 'Approve',
-            color: AppColors.primaryColor,
+            type: AppDialogButtonType.primary,
             action: ApprovalAction.approve,
             logId: LogId.btnApprovalApprove,
             onPressed: () => bloc.add(ApproveApproval(request)),
           ),
-          const SizedBox(width: 12),
           decisionButton(
             label: 'Reject',
-            color: AppColors.destructiveRedLight,
+            type: AppDialogButtonType.destructive,
             action: ApprovalAction.reject,
             logId: LogId.btnApprovalReject,
             onPressed: () => bloc.add(RejectApproval(request)),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../shared/widgets/app_dialog_button.dart';
+
 class CreateSchedulerDialog extends StatefulWidget {
   const CreateSchedulerDialog({super.key});
 
@@ -63,18 +65,7 @@ class _CreateSchedulerDialogState extends State<CreateSchedulerDialog> {
             const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF6C5CE7),
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                ),
-                child: const Text(
-                  "Submit",
-                  style: TextStyle(color: Colors.white),
-                ),
-              ),
+              child: AppDialogButton(label: 'Submit', onPressed: () {}),
             ),
           ],
         ),

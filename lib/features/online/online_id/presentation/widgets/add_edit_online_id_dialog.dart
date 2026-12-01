@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/theme/src/app_colors.dart';
 import '../../../../../core/utils/app_date_formatter.dart';
 import '../../../../../core/utils/app_validators.dart';
+import '../../../../../shared/widgets/app_dialog_button.dart';
 import '../../../../../shared/widgets/app_suggestion_field.dart';
 import '../../domain/entities/online_user.dart';
 import '../../domain/entities/online_user_params.dart';
@@ -639,61 +640,26 @@ class _AddEditOnlineIdDialogState extends State<AddEditOnlineIdDialog> {
                   _buildNewLinkedAccount(isDark, textColor),
                 ],
                 const SizedBox(height: 32),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
+                AppDialogActions(
+                  alignment: MainAxisAlignment.end,
                   children: [
-                    OutlinedButton(
+                    AppDialogButton(
+                      label: 'Close',
+                      type: AppDialogButtonType.secondary,
                       onPressed: isSubmitting
                           ? null
-                          : WLog.logged(LogId.btnOnlineFormClose, () => Navigator.pop(context)),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: textColor,
-                        side: BorderSide(
-                          color: isDark
-                              ? AppColors.separatorDark
-                              : AppColors.lighterGrey,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 12,
-                        ),
-                      ),
-                      child: const Text('Close'),
-                    ),
-                    const SizedBox(width: 12),
-                    ElevatedButton(
-                      onPressed: isSubmitting
-                          ? null
-                          : WLog.logged(LogId.btnOnlineFormSubmit, _submit),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryColor,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 12,
-                        ),
-                      ),
-                      child: isSubmitting
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Text(
-                              'Submit',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                              ),
+                          : WLog.logged(
+                              LogId.btnOnlineFormClose,
+                              () => Navigator.pop(context),
                             ),
+                    ),
+                    AppDialogButton(
+                      label: 'Submit',
+                      loading: isSubmitting,
+                      onPressed: WLog.logged(
+                        LogId.btnOnlineFormSubmit,
+                        _submit,
+                      ),
                     ),
                   ],
                 ),

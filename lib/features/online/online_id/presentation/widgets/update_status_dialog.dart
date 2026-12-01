@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/theme/src/app_colors.dart';
+import '../../../../../shared/widgets/app_dialog_button.dart';
 import '../../domain/entities/online_user.dart';
 import '../bloc/online_id_bloc.dart';
 import '../bloc/online_id_event.dart';
@@ -159,22 +160,18 @@ class _UpdateStatusDialogState extends State<UpdateStatusDialog> {
               ),
             ),
             const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            AppDialogActions(
               children: [
-                OutlinedButton(
-                  onPressed: WLog.logged(LogId.btnOnlineStatusCancel, () => Navigator.pop(context)),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: textColor,
-                    side: BorderSide(color: borderColor),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+                AppDialogButton(
+                  label: 'Cancel',
+                  type: AppDialogButtonType.secondary,
+                  onPressed: WLog.logged(
+                    LogId.btnOnlineStatusCancel,
+                    () => Navigator.pop(context),
                   ),
-                  child: const Text('Cancel'),
                 ),
-                const SizedBox(width: 12),
-                ElevatedButton(
+                AppDialogButton(
+                  label: 'Update',
                   onPressed: _status == null
                       ? null
                       : () {
@@ -182,19 +179,6 @@ class _UpdateStatusDialogState extends State<UpdateStatusDialog> {
                           Navigator.pop(context);
                           widget.onSubmit(_status!);
                         },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryColor,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: const Text(
-                    'Update',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
                 ),
               ],
             ),

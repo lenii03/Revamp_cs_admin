@@ -6,7 +6,16 @@ part 'online_id_state.freezed.dart';
 
 enum OnlineIdStatus { initial, loading, success, failure }
 
-enum OnlineIdAction { add, edit, delete, updateStatus, sendEmail, link }
+enum OnlineIdAction {
+  add,
+  edit,
+  delete,
+  updateStatus,
+  sendEmail,
+  link,
+  resetPassword,
+  resetPin,
+}
 
 enum OnlineIdActionStatus { idle, inProgress, success, failure }
 
@@ -27,11 +36,9 @@ abstract class OnlineIdState with _$OnlineIdState {
     OnlineIdAction? action,
     @Default(OnlineIdActionStatus.idle) OnlineIdActionStatus actionStatus,
     @Default('') String actionTarget,
-    @Default('') String actionMessage,
 
-    /// Set when a reset request fails; the list stays.
-    @Default('') String actionError,
-    @Default(0) int actionErrorId,
+    /// The error after a failed action, or the server message after a reset.
+    @Default('') String actionMessage,
   }) = _OnlineIdState;
 
   const OnlineIdState._();

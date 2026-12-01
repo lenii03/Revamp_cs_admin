@@ -7,6 +7,7 @@ import 'package:el_csadmin/injector.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/src/app_colors.dart';
+import '../../../../../shared/widgets/app_dialog_button.dart';
 import '../../../../../shared/widgets/app_notice_dialog.dart';
 
 class LinkAccountDialog extends StatefulWidget {
@@ -219,9 +220,10 @@ class _LinkAccountDialogState extends State<LinkAccountDialog> {
           ),
         ),
         actions: [
-          TextButton(
+          AppDialogButton(
+            label: 'Close',
+            type: AppDialogButtonType.secondary,
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Close'),
           ),
         ],
       ),
@@ -352,24 +354,24 @@ class _LinkAccountDialogState extends State<LinkAccountDialog> {
                         Row(
                           children: [
                             Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: WLog.logged(LogId.btnLinkList, _showChangeList),
-                                icon: const Icon(Icons.list_alt, size: 18),
-                                label: const Text('List Link Account'),
+                              child: AppDialogButton(
+                                label: 'List Link Account',
+                                icon: Icons.list_alt,
+                                type: AppDialogButtonType.secondary,
+                                onPressed: WLog.logged(
+                                  LogId.btnLinkList,
+                                  _showChangeList,
+                                ),
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: AppDialogButton.gap),
                             Expanded(
-                              child: ElevatedButton.icon(
+                              child: AppDialogButton(
+                                label: 'Link Account',
+                                icon: Icons.add_link,
                                 onPressed: WLog.logged(
                                   LogId.btnLinkLink,
                                   _stageSelectedCandidate,
-                                ),
-                                icon: const Icon(Icons.add_link, size: 18),
-                                label: const Text('Link Account'),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primaryColor,
-                                  foregroundColor: Colors.white,
                                 ),
                               ),
                             ),
@@ -431,23 +433,22 @@ class _LinkAccountDialogState extends State<LinkAccountDialog> {
                   ),
                 ),
               const SizedBox(height: 18),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+              AppDialogActions(
+                alignment: MainAxisAlignment.end,
                 children: [
-                  OutlinedButton(
-                    onPressed: WLog.logged(LogId.btnLinkCancel, () => Navigator.pop(context)),
-                    child: const Text('Cancel'),
+                  AppDialogButton(
+                    label: 'Cancel',
+                    type: AppDialogButtonType.secondary,
+                    onPressed: WLog.logged(
+                      LogId.btnLinkCancel,
+                      () => Navigator.pop(context),
+                    ),
                   ),
-                  const SizedBox(width: 12),
-                  ElevatedButton(
+                  AppDialogButton(
+                    label: 'Save',
                     onPressed: _loading || _error != null
                         ? null
                         : WLog.logged(LogId.btnLinkSave, _save),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryColor,
-                      foregroundColor: Colors.white,
-                    ),
-                    child: const Text('Save'),
                   ),
                 ],
               ),

@@ -12,6 +12,7 @@ import 'package:el_csadmin/features/online/online_id/domain/repositories/online_
 import 'package:el_csadmin/features/online/online_id/domain/usecases/online_id_usecases.dart';
 import 'package:el_csadmin/features/online/online_id/presentation/bloc/online_id_bloc.dart';
 import 'package:el_csadmin/features/online/online_id/presentation/bloc/online_id_event.dart';
+import 'package:el_csadmin/features/online/online_id/presentation/bloc/online_id_state.dart';
 import 'package:el_csadmin/features/user_communication/send_email/data/datasources/send_email_remote_data_source.dart';
 import 'package:el_csadmin/features/user_communication/send_email/data/models/send_email_forgot_model.dart';
 import 'package:el_csadmin/features/user_communication/send_email/data/repositories/send_email_queue_repository.dart';
@@ -478,6 +479,10 @@ void main() {
       expect(repository.queued.single.actionType, 1);
       expect(online.resets.single['ModifiedBy'], 'cs1');
       expect(repository.submitted.single, repository.queued.single.key);
+      // The page shows Success from this (the old app showed a popup).
+      expect(bloc.state.action, OnlineIdAction.resetPin);
+      expect(bloc.state.actionStatus, OnlineIdActionStatus.success);
+      expect(bloc.state.actionTarget, 'A');
       await bloc.close();
     });
 
@@ -490,7 +495,9 @@ void main() {
 
       expect(repository.queued.single.actionType, 0);
       expect(repository.submitted, isEmpty);
-      expect(bloc.state.actionError, contains('denied'));
+      expect(bloc.state.action, OnlineIdAction.resetPassword);
+      expect(bloc.state.actionStatus, OnlineIdActionStatus.failure);
+      expect(bloc.state.actionMessage, contains('denied'));
       await bloc.close();
     });
   });

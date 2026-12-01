@@ -2,6 +2,7 @@ import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/src/app_colors.dart';
+import '../../../../../shared/widgets/app_dialog_button.dart';
 
 class ManageCsFormRow extends StatelessWidget {
   const ManageCsFormRow({super.key, required this.label, required this.child});
@@ -188,9 +189,6 @@ class ManageCsDialogFrame extends StatelessWidget {
     final surfaceColor = isDark
         ? AppColors.systemGroupedBackgroundDark
         : AppColors.systemGroupedBackgroundLight;
-    final separatorColor = isDark
-        ? AppColors.separatorDark
-        : AppColors.separatorLight;
 
     return Dialog(
       backgroundColor: surfaceColor,
@@ -231,53 +229,23 @@ class ManageCsDialogFrame extends StatelessWidget {
             const SizedBox(height: 32),
             Flexible(child: SingleChildScrollView(child: child)),
             const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            AppDialogActions(
+              alignment: MainAxisAlignment.end,
               children: [
-                OutlinedButton(
+                AppDialogButton(
+                  label: 'Close',
+                  type: AppDialogButtonType.secondary,
                   onPressed: isSubmitting
                       ? null
-                      : WLog.logged(LogId.btnCsCloseDialog, () => Navigator.pop(context)),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: textColor,
-                    side: BorderSide(color: separatorColor),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: const Text('Close'),
-                ),
-                const SizedBox(width: 12),
-                ElevatedButton(
-                  onPressed: isSubmitting
-                      ? null
-                      : WLog.logged(LogId.btnCsSaveDialog, onSubmit),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryColor,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 12,
-                    ),
-                  ),
-                  child: isSubmitting
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: AppColors.textWhite,
-                          ),
-                        )
-                      : const Text(
-                          'Save',
-                          style: TextStyle(
-                            color: AppColors.textWhite,
-                            fontWeight: FontWeight.bold,
-                          ),
+                      : WLog.logged(
+                          LogId.btnCsCloseDialog,
+                          () => Navigator.pop(context),
                         ),
+                ),
+                AppDialogButton(
+                  label: 'Save',
+                  loading: isSubmitting,
+                  onPressed: WLog.logged(LogId.btnCsSaveDialog, onSubmit),
                 ),
               ],
             ),

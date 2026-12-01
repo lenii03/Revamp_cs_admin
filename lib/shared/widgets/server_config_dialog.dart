@@ -4,6 +4,7 @@ import '../../core/network/server_config.dart';
 import '../../core/theme/src/app_colors.dart';
 import '../../data/remote/dio_client.dart';
 import '../../injector.dart';
+import 'app_dialog_button.dart';
 import 'app_drag_to_move_area.dart';
 import 'custom_text_field.dart';
 
@@ -289,74 +290,35 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
               ),
             ],
             const SizedBox(height: 24),
-            Row(
+            // Three buttons do not fit next to each other in this width.
+            SizedBox(
+              width: double.infinity,
+              child: AppDialogButton(
+                label: 'Test Connection',
+                icon: Icons.wifi_find_rounded,
+                type: AppDialogButtonType.secondary,
+                loading: _isTesting,
+                onPressed: _isSaving ? null : _testConnection,
+              ),
+            ),
+            const SizedBox(height: AppDialogButton.gap),
+            AppDialogActions(
+              alignment: MainAxisAlignment.end,
               children: [
-                TextButton.icon(
-                  onPressed: (_isTesting || _isSaving) ? null : _testConnection,
-                  icon: _isTesting
-                      ? const SizedBox(
-                          width: 14,
-                          height: 14,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: AppColors.primaryColor,
-                          ),
-                        )
-                      : const Icon(Icons.wifi_find_rounded, size: 16),
-                  label: const Text("Test Connection", style: TextStyle(fontSize: 13)),
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.primaryColor,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 12,
-                    ),
-                  ),
-                ),
-                const Spacer(),
                 if (widget.isDismissible)
-                  TextButton(
+                  AppDialogButton(
+                    label: 'Cancel',
+                    type: AppDialogButtonType.secondary,
                     onPressed: (_isTesting || _isSaving)
                         ? null
                         : () => Navigator.of(context).pop(false),
-                    style: TextButton.styleFrom(
-                      foregroundColor: secondaryColor,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                    ),
-                    child: const Text("Cancel"),
                   ),
-                const SizedBox(width: 8),
-                ElevatedButton(
-                  onPressed: (_isTesting || _isSaving)
+                AppDialogButton(
+                  label: 'Save',
+                  loading: _isSaving,
+                  onPressed: _isTesting
                       ? null
                       : WLog.logged(LogId.btnLoginConfirmConfig, _saveConfig),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryColor,
-                    foregroundColor: const Color(0xFF07111A),
-                    elevation: 0,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 22,
-                      vertical: 12,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: _isSaving
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Color(0xFF07111A),
-                          ),
-                        )
-                      : const Text(
-                          "Save",
-                          style: TextStyle(fontWeight: FontWeight.w700),
-                        ),
                 ),
               ],
             ),

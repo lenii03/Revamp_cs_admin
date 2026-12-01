@@ -71,11 +71,15 @@ class _ManageCsResetPasswordDialogState
     super.dispose();
   }
 
+  /// Validates the form and, when invalid, keeps showing the errors.
+  bool _validate() {
+    final valid = _formKey.currentState?.validate() ?? false;
+    if (!valid) setState(() => _autovalidateMode = AutovalidateMode.always);
+    return valid;
+  }
+
   Future<void> _submit() async {
-    if (!(_formKey.currentState?.validate() ?? false)) {
-      setState(() => _autovalidateMode = AutovalidateMode.always);
-      return;
-    }
+    if (!_validate()) return;
     if (!await confirmManageCsSubmit(context)) return;
     if (!mounted) return;
 
@@ -195,6 +199,8 @@ class _ManageCsResetPasswordDialogState
                           null) {
                         _submit();
                       } else {
+                        // Show why Enter did not save and stay on the field.
+                        _validate();
                         _retypePasswordFocus.requestFocus();
                       }
                     },
