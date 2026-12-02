@@ -450,309 +450,314 @@ class _LoginPageState extends State<LoginPage> {
                 ),
               ),
             ),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final compact = constraints.maxWidth < 760;
-                final shortWindow = constraints.maxHeight < 520;
-                return Row(
-                  children: [
-                    if (!compact)
+            // Drag the window from anywhere on the page (fields and
+            // buttons keep working).
+            AppDragToMoveArea(
+              maximizeOnDoubleTap: false,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final compact = constraints.maxWidth < 760;
+                  final shortWindow = constraints.maxHeight < 520;
+                  return Row(
+                    children: [
+                      if (!compact)
+                        Expanded(
+                          flex: 1,
+                          // The logo sits in the corner without taking layout space,
+                          // so the illustration is centred on the full window height.
+                          child: Stack(
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.all(36.0),
+                                child: Center(
+                                  child: FractionallySizedBox(
+                                    widthFactor: 0.94,
+                                    heightFactor: 0.94,
+                                    child: Image.asset(
+                                      'assets/images/login_illustration.png',
+                                      fit: BoxFit.contain,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              Positioned(
+                                top: 0,
+                                left: 0,
+                                child: Container(
+                                  width: 150,
+                                  height: 86,
+                                  padding: const EdgeInsets.fromLTRB(
+                                    14,
+                                    10,
+                                    16,
+                                    12,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF8FAFC),
+                                    borderRadius: const BorderRadius.only(
+                                      bottomRight: Radius.circular(24),
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(
+                                          alpha: 0.2,
+                                        ),
+                                        blurRadius: 22,
+                                        offset: const Offset(6, 8),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      const Text(
+                                        'Powered by',
+                                        style: TextStyle(
+                                          color: Color(0xFF64748B),
+                                          fontSize: 8,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Expanded(
+                                        child: Image.asset(
+                                          _defaultCompanyLogoAsset,
+                                          width: double.infinity,
+                                          fit: BoxFit.contain,
+                                          alignment: Alignment.centerLeft,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
                       Expanded(
                         flex: 1,
-                        // The logo sits in the corner without taking layout space,
-                        // so the illustration is centred on the full window height.
-                        child: Stack(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.all(36.0),
-                              child: Center(
-                                child: FractionallySizedBox(
-                                  widthFactor: 0.94,
-                                  heightFactor: 0.94,
-                                  child: Image.asset(
-                                    'assets/images/login_illustration.png',
-                                    fit: BoxFit.contain,
+                        child: Container(
+                          color: Colors.transparent,
+                          padding: EdgeInsets.fromLTRB(
+                            compact ? 24 : 36,
+                            shortWindow ? 16 : 36,
+                            compact ? 24 : 36,
+                            shortWindow ? 16 : 36,
+                          ),
+                          child: Column(
+                            children: [
+                              // Reserve the custom title-bar controls area on
+                              // the short 800 x 460 login window.
+                              if (shortWindow) const SizedBox(height: 20),
+                              Align(
+                                alignment: Alignment.topRight,
+                                child: OutlinedButton.icon(
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: titleColor,
+                                    side: BorderSide(color: borderColor),
                                   ),
+                                  onPressed: WLog.logged(LogId.btnLoginConfig, _showIpConfigDialog),
+                                  icon: const Icon(
+                                    Icons.settings_ethernet,
+                                    size: 18,
+                                  ),
+                                  label: const Text("Server Settings"),
                                 ),
                               ),
-                            ),
-                            Positioned(
-                              top: 0,
-                              left: 0,
-                              child: Container(
-                                width: 150,
-                                height: 86,
-                                padding: const EdgeInsets.fromLTRB(
-                                  14,
-                                  10,
-                                  16,
-                                  12,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFF8FAFC),
-                                  borderRadius: const BorderRadius.only(
-                                    bottomRight: Radius.circular(24),
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(
-                                        alpha: 0.2,
-                                      ),
-                                      blurRadius: 22,
-                                      offset: const Offset(6, 8),
-                                    ),
-                                  ],
-                                ),
+
+                              const Spacer(),
+                              SizedBox(
+                                width: 320,
                                 child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Text(
-                                      'Powered by',
+                                    Text(
+                                      "Login Screen",
                                       style: TextStyle(
-                                        color: Color(0xFF64748B),
-                                        fontSize: 8,
-                                        fontWeight: FontWeight.w600,
+                                        color: titleColor,
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.bold,
                                       ),
                                     ),
-                                    const SizedBox(height: 4),
-                                    Expanded(
-                                      child: Image.asset(
-                                        _defaultCompanyLogoAsset,
-                                        width: double.infinity,
-                                        fit: BoxFit.contain,
-                                        alignment: Alignment.centerLeft,
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      "Enter your credentials to continue.",
+                                      style: TextStyle(
+                                        color: secondaryColor,
+                                        fontSize: 14,
                                       ),
                                     ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                                    const SizedBox(height: 20),
 
-                    Expanded(
-                      flex: 1,
-                      child: Container(
-                        color: Colors.transparent,
-                        padding: EdgeInsets.fromLTRB(
-                          compact ? 24 : 36,
-                          shortWindow ? 16 : 36,
-                          compact ? 24 : 36,
-                          shortWindow ? 16 : 36,
-                        ),
-                        child: Column(
-                          children: [
-                            // Reserve the custom title-bar controls area on
-                            // the short 800 x 460 login window.
-                            if (shortWindow) const SizedBox(height: 20),
-                            Align(
-                              alignment: Alignment.topRight,
-                              child: OutlinedButton.icon(
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: titleColor,
-                                  side: BorderSide(color: borderColor),
-                                ),
-                                onPressed: WLog.logged(LogId.btnLoginConfig, _showIpConfigDialog),
-                                icon: const Icon(
-                                  Icons.settings_ethernet,
-                                  size: 18,
-                                ),
-                                label: const Text("Server Settings"),
-                              ),
-                            ),
-
-                            const Spacer(),
-                            SizedBox(
-                              width: 320,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    "Login Screen",
-                                    style: TextStyle(
-                                      color: titleColor,
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    "Enter your credentials to continue.",
-                                    style: TextStyle(
-                                      color: secondaryColor,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 20),
-
-                                  Text(
-                                    "USERNAME",
-                                    style: TextStyle(
-                                      color: secondaryColor,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  CustomTextField(
-                                    hintText: "Username",
-                                    controller: _usernameController,
-                                    prefixIcon: Icons.person_outline,
-                                    focusNode: _usernameFocus,
-                                    autofocus: true,
-                                    textInputAction: TextInputAction.next,
-                                    onSubmitted: (_) =>
-                                        _passwordFocus.requestFocus(),
-                                  ),
-                                  const SizedBox(height: 18),
-
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        "PASSWORD",
-                                        style: TextStyle(
-                                          color: secondaryColor,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.bold,
-                                        ),
+                                    Text(
+                                      "USERNAME",
+                                      style: TextStyle(
+                                        color: secondaryColor,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
                                       ),
-                                    ],
-                                  ),
-                                  CustomTextField(
-                                    hintText: "••••••••",
-                                    controller: _passwordController,
-                                    isPassword: true,
-                                    prefixIcon: Icons.lock_outline,
-                                    focusNode: _passwordFocus,
-                                    maxLength: 64,
-                                    textInputAction: TextInputAction.done,
-                                    onSubmitted: (_) => _submitLogin(),
-                                  ),
-                                  const SizedBox(height: 16),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    CustomTextField(
+                                      hintText: "Username",
+                                      controller: _usernameController,
+                                      prefixIcon: Icons.person_outline,
+                                      focusNode: _usernameFocus,
+                                      autofocus: true,
+                                      textInputAction: TextInputAction.next,
+                                      onSubmitted: (_) =>
+                                          _passwordFocus.requestFocus(),
+                                    ),
+                                    const SizedBox(height: 18),
 
-                                  // One row, so the Login button keeps its
-                                  // distance from the footer on the short
-                                  // login window.
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          SizedBox(
-                                            height: 24,
-                                            width: 24,
-                                            child: Checkbox(
-                                              value: _rememberMe,
-                                              activeColor:
-                                                  AppColors.primaryColor,
-                                              checkColor:
-                                                  AppColors.backgroundDark,
-                                              side: BorderSide(color: secondaryColor),
-                                              onChanged: (value) {
-                                                setState(() {
-                                                  _rememberMe = value ?? false;
-                                                });
-                                              },
-                                            ),
-                                          ),
-                                          const SizedBox(width: 8),
-                                          Text(
-                                            "Remember me",
-                                            style: TextStyle(
-                                              color: secondaryColor,
-                                              fontSize: 14,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      Flexible(
-                                        child: TextButton(
-                                          style: TextButton.styleFrom(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 6,
-                                            ),
-                                            minimumSize: const Size(0, 32),
-                                            tapTargetSize:
-                                                MaterialTapTargetSize.shrinkWrap,
-                                          ),
-                                          onPressed: _showForgotPasswordDialog,
-                                          child: const Text(
-                                            "Forgot Password? Reset here.",
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                              color: AppColors.primaryColor,
-                                              fontSize: 12,
-                                            ),
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          "PASSWORD",
+                                          style: TextStyle(
+                                            color: secondaryColor,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.bold,
                                           ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 20),
-                                  BlocConsumer<
-                                    AuthenticationBloc,
-                                    AuthenticationState
-                                  >(
-                                    listener: (context, state) {
-                                      if (state is AuthFailure) {
-                                        ScaffoldMessenger.of(context)
-                                          ..hideCurrentSnackBar()
-                                          ..showSnackBar(
-                                            SnackBar(
-                                              backgroundColor:
-                                                  AppColors.errorRed,
-                                              content: Text(
-                                                state.message,
-                                                style: const TextStyle(
-                                                  color: AppColors.textWhite,
-                                                ),
+                                      ],
+                                    ),
+                                    CustomTextField(
+                                      hintText: "••••••••",
+                                      controller: _passwordController,
+                                      isPassword: true,
+                                      prefixIcon: Icons.lock_outline,
+                                      focusNode: _passwordFocus,
+                                      maxLength: 64,
+                                      textInputAction: TextInputAction.done,
+                                      onSubmitted: (_) => _submitLogin(),
+                                    ),
+                                    const SizedBox(height: 16),
+
+                                    // One row, so the Login button keeps its
+                                    // distance from the footer on the short
+                                    // login window.
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            SizedBox(
+                                              height: 24,
+                                              width: 24,
+                                              child: Checkbox(
+                                                value: _rememberMe,
+                                                activeColor:
+                                                    AppColors.primaryColor,
+                                                checkColor:
+                                                    AppColors.backgroundDark,
+                                                side: BorderSide(color: secondaryColor),
+                                                onChanged: (value) {
+                                                  setState(() {
+                                                    _rememberMe = value ?? false;
+                                                  });
+                                                },
                                               ),
                                             ),
-                                          );
-                                      } else if (state is AuthSuccess) {
-                                        _saveRememberedLoginId();
-                                        Navigator.pushReplacement(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) =>
-                                                const MainLayout(),
+                                            const SizedBox(width: 8),
+                                            Text(
+                                              "Remember me",
+                                              style: TextStyle(
+                                                color: secondaryColor,
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        Flexible(
+                                          child: TextButton(
+                                            style: TextButton.styleFrom(
+                                              padding: const EdgeInsets.symmetric(
+                                                horizontal: 6,
+                                              ),
+                                              minimumSize: const Size(0, 32),
+                                              tapTargetSize:
+                                                  MaterialTapTargetSize.shrinkWrap,
+                                            ),
+                                            onPressed: _showForgotPasswordDialog,
+                                            child: const Text(
+                                              "Forgot Password? Reset here.",
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                color: AppColors.primaryColor,
+                                                fontSize: 12,
+                                              ),
+                                            ),
                                           ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 20),
+                                    BlocConsumer<
+                                      AuthenticationBloc,
+                                      AuthenticationState
+                                    >(
+                                      listener: (context, state) {
+                                        if (state is AuthFailure) {
+                                          ScaffoldMessenger.of(context)
+                                            ..hideCurrentSnackBar()
+                                            ..showSnackBar(
+                                              SnackBar(
+                                                backgroundColor:
+                                                    AppColors.errorRed,
+                                                content: Text(
+                                                  state.message,
+                                                  style: const TextStyle(
+                                                    color: AppColors.textWhite,
+                                                  ),
+                                                ),
+                                              ),
+                                            );
+                                        } else if (state is AuthSuccess) {
+                                          _saveRememberedLoginId();
+                                          Navigator.pushReplacement(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (context) =>
+                                                  const MainLayout(),
+                                            ),
+                                          );
+                                        }
+                                      },
+                                      builder: (context, state) {
+                                        return CustomButton(
+                                          text: "Login",
+                                          isLoading: state is AuthLoading,
+                                          onPressed: () {
+                                            WLog.click(LogId.btnLogin);
+                                            _submitLogin();
+                                          },
                                         );
-                                      }
-                                    },
-                                    builder: (context, state) {
-                                      return CustomButton(
-                                        text: "Login",
-                                        isLoading: state is AuthLoading,
-                                        onPressed: () {
-                                          WLog.click(LogId.btnLogin);
-                                          _submitLogin();
-                                        },
-                                      );
-                                    },
-                                  ),
-                                  // Like OLT: a newer version is shown here.
-                                  const UpdateLoginNotice(),
-                                ],
+                                      },
+                                    ),
+                                    // Like OLT: a newer version is shown here.
+                                    const UpdateLoginNotice(),
+                                  ],
+                                ),
                               ),
-                            ),
-                            const Spacer(),
-                            // Keep clear of the version / active host footer.
-                            SizedBox(height: shortWindow ? 18 : 34),
-                          ],
+                              const Spacer(),
+                              // Keep clear of the version / active host footer.
+                              SizedBox(height: shortWindow ? 18 : 34),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                );
-              },
+                    ],
+                  );
+                },
+              ),
             ),
             Positioned(
               left: 24,
