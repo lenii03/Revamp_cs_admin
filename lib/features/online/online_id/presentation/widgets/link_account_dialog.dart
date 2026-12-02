@@ -1,11 +1,13 @@
+import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:el_csadmin/data/local/session_service.dart';
 import 'package:el_csadmin/features/online/online_id/data/models/account_link_model.dart';
-import 'package:el_csadmin/features/online/online_id/data/models/online_id_model.dart';
+import '../../domain/entities/online_user.dart';
 import 'package:el_csadmin/features/online/online_id/domain/repositories/online_id_repository.dart';
 import 'package:el_csadmin/injector.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/src/app_colors.dart';
+import '../../../../../shared/widgets/app_dialog_button.dart';
 import '../../../../../shared/widgets/app_notice_dialog.dart';
 
 class LinkAccountDialog extends StatefulWidget {
@@ -15,7 +17,7 @@ class LinkAccountDialog extends StatefulWidget {
     required this.onSave,
   });
 
-  final OnlineIdModel user;
+  final OnlineUser user;
   final ValueChanged<Map<String, dynamic>> onSave;
 
   @override
@@ -108,15 +110,9 @@ class _LinkAccountDialogState extends State<LinkAccountDialog> {
       _showNotice('No changes detected');
       return;
     }
-    final expired = widget.user.accountExpired?.toString() ?? '';
-    final phoneNumber = widget.user.handphoneNo != '-'
-        ? widget.user.handphoneNo
-        : widget.user.handphone != '-'
-        ? widget.user.handphone
-        : '';
-    final birthDate = widget.user.birthDate == '-'
-        ? ''
-        : widget.user.birthDate.trim();
+    final expired = widget.user.accountExpired;
+    final phoneNumber = widget.user.phoneNumber;
+    final birthDate = widget.user.birthDate.trim();
     final missingFields = <String>[
       if (phoneNumber.trim().isEmpty) 'Handphone No',
       if (birthDate.isEmpty) 'Birth Date',
@@ -134,8 +130,8 @@ class _LinkAccountDialogState extends State<LinkAccountDialog> {
       'LoginType': widget.user.loginType,
       'ActionType': 2,
       'Permissions': widget.user.permissions,
-      'SalesId': widget.user.salesId == '-' ? '' : widget.user.salesId,
-      'Email': widget.user.email == '-' ? '' : widget.user.email,
+      'SalesId': widget.user.salesId,
+      'Email': widget.user.email,
       'CreatedBy': locator<SessionService>().read(SessionKey.loginId),
       'LoginStatus': widget.user.status,
       'AccountExpired': expired == '-' || expired == 'Never Expired'
@@ -190,6 +186,7 @@ class _LinkAccountDialogState extends State<LinkAccountDialog> {
     }
     await showDialog<void>(
       context: context,
+      routeSettings: const RouteSettings(name: LogId.mdiOnlineListNewLink),
       builder: (dialogContext) => AlertDialog(
         title: const Text('List Link Account'),
         content: SizedBox(
@@ -223,9 +220,10 @@ class _LinkAccountDialogState extends State<LinkAccountDialog> {
           ),
         ),
         actions: [
-          TextButton(
+          AppDialogButton(
+            label: 'Close',
+            type: AppDialogButtonType.secondary,
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Close'),
           ),
         ],
       ),
@@ -356,21 +354,24 @@ class _LinkAccountDialogState extends State<LinkAccountDialog> {
                         Row(
                           children: [
                             Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: _showChangeList,
-                                icon: const Icon(Icons.list_alt, size: 18),
-                                label: const Text('List Link Account'),
+                              child: AppDialogButton(
+                                label: 'List Link Account',
+                                icon: Icons.list_alt,
+                                type: AppDialogButtonType.secondary,
+                                onPressed: WLog.logged(
+                                  LogId.btnLinkList,
+                                  _showChangeList,
+                                ),
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: AppDialogButton.gap),
                             Expanded(
-                              child: ElevatedButton.icon(
-                                onPressed: _stageSelectedCandidate,
-                                icon: const Icon(Icons.add_link, size: 18),
-                                label: const Text('Link Account'),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primaryColor,
-                                  foregroundColor: Colors.white,
+                              child: AppDialogButton(
+                                label: 'Link Account',
+                                icon: Icons.add_link,
+                                onPressed: WLog.logged(
+                                  LogId.btnLinkLink,
+                                  _stageSelectedCandidate,
                                 ),
                               ),
                             ),
@@ -384,8 +385,9 @@ class _LinkAccountDialogState extends State<LinkAccountDialog> {
                           border: border,
                           textColor: textColor,
                           trailing: (account) => TextButton.icon(
-                            onPressed: () => setState(
-                              () => _toUnlink.add(account),
+                            onPressed: WLog.logged(
+                              LogId.btnLinkUnlink,
+                              () => setState(() => _toUnlink.add(account)),
                             ),
                             icon: const Icon(Icons.link_off, size: 17),
                             label: const Text('Unlink'),
@@ -418,8 +420,10 @@ class _LinkAccountDialogState extends State<LinkAccountDialog> {
                             border: border,
                             textColor: textColor,
                             trailing: (account) => TextButton.icon(
-                              onPressed: () =>
-                                  setState(() => _toUnlink.remove(account)),
+                              onPressed: WLog.logged(
+                                LogId.btnLinkReset,
+                                () => setState(() => _toUnlink.remove(account)),
+                              ),
                               icon: const Icon(Icons.undo, size: 17),
                               label: const Text('Cancel'),
                             ),
@@ -429,21 +433,22 @@ class _LinkAccountDialogState extends State<LinkAccountDialog> {
                   ),
                 ),
               const SizedBox(height: 18),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+              AppDialogActions(
+                alignment: MainAxisAlignment.end,
                 children: [
-                  OutlinedButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text('Cancel'),
-                  ),
-                  const SizedBox(width: 12),
-                  ElevatedButton(
-                    onPressed: _loading || _error != null ? null : _save,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryColor,
-                      foregroundColor: Colors.white,
+                  AppDialogButton(
+                    label: 'Cancel',
+                    type: AppDialogButtonType.secondary,
+                    onPressed: WLog.logged(
+                      LogId.btnLinkCancel,
+                      () => Navigator.pop(context),
                     ),
-                    child: const Text('Save'),
+                  ),
+                  AppDialogButton(
+                    label: 'Save',
+                    onPressed: _loading || _error != null
+                        ? null
+                        : WLog.logged(LogId.btnLinkSave, _save),
                   ),
                 ],
               ),

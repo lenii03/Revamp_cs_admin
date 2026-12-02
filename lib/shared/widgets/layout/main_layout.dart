@@ -1,5 +1,6 @@
 import 'package:el_csadmin/core/theme/theme.dart';
 import 'package:el_csadmin/core/theme/theme_cubit.dart';
+import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:el_csadmin/core/network/server_config.dart';
 import 'package:el_csadmin/core/authorization/app_permission.dart';
 import 'package:el_csadmin/core/notifications/dashboard_notification_center.dart';
@@ -7,10 +8,16 @@ import 'package:el_csadmin/core/window_manager/windows_manage_helper.dart';
 import 'package:el_csadmin/data/local/session_service.dart';
 import 'package:el_csadmin/data/repositories/login_repository.dart';
 import 'package:el_csadmin/features/authentication/presentation/pages/login_page.dart';
+import 'package:el_csadmin/features/updater/presentation/bloc/update_cubit.dart';
+import 'package:el_csadmin/features/updater/presentation/widgets/update_header_button.dart';
+import 'package:el_csadmin/features/updater/presentation/widgets/update_notice_listener.dart';
+import 'package:el_csadmin/features/updater/presentation/widgets/update_prompt_card.dart';
+import 'package:el_csadmin/features/updater/presentation/pages/updates_page.dart';
 import 'package:el_csadmin/injector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:window_manager/window_manager.dart';
 import '../../../core/theme/src/app_colors.dart';
 import '../../../features/cs/cs_logs/presentation/pages/show_cs_logs_page.dart';
 import '../../../features/online/online_id/presentation/pages/create_online_id_page.dart';
@@ -21,6 +28,7 @@ import '../../../features/online/approval/presentation/pages/approval_screen_pag
 import '../../../features/dashboard/presentation/pages/dashboard_page.dart';
 import '../../../features/cs/manage_cs/presentation/pages/manage_cs_page.dart';
 import 'app_sidebar.dart';
+import 'logout_confirmation.dart';
 import '../app_drag_to_move_area.dart';
 import '../app_window_controls.dart';
 import '../app_window_resize_frame.dart';
@@ -32,12 +40,14 @@ class MainLayout extends StatefulWidget {
   State<MainLayout> createState() => _MainLayoutState();
 }
 
-class _MainLayoutState extends State<MainLayout> {
+class _MainLayoutState extends State<MainLayout> with WindowListener {
   String _selectedRoute = 'dashboard';
   bool _isSidebarOpen = true;
   bool _isLoggingOut = false;
+  bool _isAskingToClose = false;
   String _appVersion = '';
   String _serverUrl = '';
+  late final UpdateCubit _updateCubit;
 
   final Map<String, Widget> _pages = {
     'dashboard': const DashboardPage(),
@@ -48,6 +58,20 @@ class _MainLayoutState extends State<MainLayout> {
     'send_email_forgot': const SendEmailForgotPage(),
     'approve_opening': const ApproveOpeningAccountPage(),
     'notification': const NotificationPage(),
+    'updates': const UpdatesPage(),
+  };
+
+  /// Page titles the old CS Admin writes to csLog.csv.
+  static const Map<String, String> _pageNames = {
+    'dashboard': 'Dashboard',
+    'manage_cs': 'Manage CS Users',
+    'show_cs_logs': 'Show CS Logs',
+    'create_online_id': 'Create Online Id',
+    'approval_screen': 'Approval Screen',
+    'send_email_forgot': 'Send Email Forgot PIN and Password',
+    'approve_opening': 'Approve Opening Accounts',
+    'notification': 'Notification',
+    'updates': 'Updates',
   };
 
   @override
@@ -55,11 +79,36 @@ class _MainLayoutState extends State<MainLayout> {
     super.initState();
     _loadAppVersion();
     _loadServerUrl();
+    // Update checks run while someone is logged in.
+    _updateCubit = context.read<UpdateCubit>()..loggedInChanged(true);
+    windowManager.addListener(this);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (mounted) {
         await WindowsManageHelper.setMainWindow();
+        await windowManager.setPreventClose(true);
       }
     });
+  }
+
+  @override
+  void dispose() {
+    _updateCubit.loggedInChanged(false);
+    windowManager.removeListener(this);
+    windowManager.setPreventClose(false);
+    super.dispose();
+  }
+
+  @override
+  Future<void> onWindowClose() async {
+    if (_isAskingToClose || !await windowManager.isPreventClose()) return;
+    if (!mounted) return;
+    _isAskingToClose = true;
+    final confirmed = await confirmCloseWindow(context);
+    _isAskingToClose = false;
+    if (!confirmed) return;
+    await locator<SessionService>().write(SessionKey.password, '');
+    await windowManager.setPreventClose(false);
+    await windowManager.close();
   }
 
   Future<void> _loadAppVersion() async {
@@ -91,7 +140,19 @@ class _MainLayoutState extends State<MainLayout> {
       );
       return;
     }
+    if (route != _selectedRoute) {
+      WLog.info(
+        name: LogId.switchPage,
+        description:
+            'Close Page :: ${_pageNames[_selectedRoute]} :: '
+            'Open Page :: ${_pageNames[route]}',
+      );
+    }
     setState(() => _selectedRoute = route);
+  }
+
+  Future<void> _confirmAndLogout() async {
+    if (await confirmLogout(context)) await _logout();
   }
 
   Future<void> _logout() async {
@@ -177,6 +238,7 @@ class _MainLayoutState extends State<MainLayout> {
               ),
             ),
             actions: [
+          const UpdateHeaderButton(),
           ValueListenableBuilder<List<DashboardNotificationItem>>(
             valueListenable:
                 DashboardNotificationCenter.instance.notifications,
@@ -250,7 +312,7 @@ class _MainLayoutState extends State<MainLayout> {
                 context.read<ThemeCubit>().toggleTheme();
               }
               if (value == 'logout') {
-                _logout();
+                _confirmAndLogout();
               }
             },
             itemBuilder: (context) => [
@@ -277,41 +339,53 @@ class _MainLayoutState extends State<MainLayout> {
             ],
         ),
 
-        body: Row(
-          children: [
-            TweenAnimationBuilder<double>(
-              duration: const Duration(milliseconds: 180),
-              curve: Curves.easeOutCubic,
-              tween: Tween<double>(end: _isSidebarOpen ? 260 : 60),
-              builder: (context, sidebarWidth, _) {
-                final showLabels = sidebarWidth >= 190;
-                return SizedBox(
-                  width: sidebarWidth,
-                  child: RepaintBoundary(
-                    child: _buildSidebar(
-                      isExpanded: showLabels,
-                      expandedWidth: sidebarWidth,
+        body: UpdateNoticeListener(
+          // expand: the hidden prompt card is a 0x0 child; a loose Stack
+          // would shrink to it and hide the whole page.
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Positioned.fill(
+                child: Row(
+                  children: [
+                    TweenAnimationBuilder<double>(
+                      duration: const Duration(milliseconds: 180),
+                      curve: Curves.easeOutCubic,
+                      tween: Tween<double>(end: _isSidebarOpen ? 260 : 60),
+                      builder: (context, sidebarWidth, _) {
+                        final showLabels = sidebarWidth >= 190;
+                        return SizedBox(
+                          width: sidebarWidth,
+                          child: RepaintBoundary(
+                            child: _buildSidebar(
+                              isExpanded: showLabels,
+                              expandedWidth: sidebarWidth,
+                            ),
+                          ),
+                        );
+                      },
                     ),
-                  ),
-                );
-              },
-            ),
-            Expanded(
-              child: RepaintBoundary(
-                child: !AppPermissionGate.canAccessRoute(_selectedRoute)
-                    ? const _PermissionDeniedPage()
-                    : _pages[_selectedRoute] ??
-                    const Center(
-                      child: Text(
-                        'This page is under development',
-                        style: TextStyle(
-                          color: AppColors.secondaryTextColorDark,
-                        ),
+                    Expanded(
+                      child: RepaintBoundary(
+                        child: !AppPermissionGate.canAccessRoute(_selectedRoute)
+                            ? const _PermissionDeniedPage()
+                            : _pages[_selectedRoute] ??
+                            const Center(
+                              child: Text(
+                                'This page is under development',
+                                style: TextStyle(
+                                  color: AppColors.secondaryTextColorDark,
+                                ),
+                              ),
+                            ),
                       ),
                     ),
+                  ],
+                ),
               ),
-            ),
-          ],
+              const UpdatePromptCard(),
+            ],
+          ),
         ),
       ),
     );

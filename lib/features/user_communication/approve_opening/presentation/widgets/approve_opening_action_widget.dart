@@ -1,11 +1,14 @@
-import 'package:el_csadmin/features/user_communication/approve_opening/presentation/bloc/approve_opening_bloc.dart';
-import 'package:el_csadmin/features/user_communication/approve_opening/presentation/bloc/approve_opening_event.dart';
-import 'package:el_csadmin/features/user_communication/approve_opening/presentation/widgets/approve_opening_account_dialog.dart';
+import 'package:el_csadmin/core/logging/w_log.dart';
+import 'package:el_csadmin/core/notifications/dashboard_notification_center.dart';
 import 'package:el_csadmin/shared/widgets/app_notice_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../../../../../core/theme/src/app_colors.dart';
+import '../bloc/approve_opening_bloc.dart';
+import '../bloc/approve_opening_event.dart';
 import '../bloc/approve_opening_state.dart';
+import 'approve_opening_account_dialog.dart';
 
 class ApproveOpeningActionWidget extends StatelessWidget {
   const ApproveOpeningActionWidget({super.key});
@@ -13,47 +16,39 @@ class ApproveOpeningActionWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<ApproveOpeningBloc, ApproveOpeningState>(
-      listenWhen: (previous, current) =>
-          current is ApproveOpeningLoaded && current.notification != null,
-      listener: (context, state) {
-        final loaded = state as ApproveOpeningLoaded;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(loaded.notification!),
-            backgroundColor: loaded.notificationIsError
-                ? AppColors.destructiveRedDark
-                : Colors.green,
-          ),
-        );
-      },
+      listenWhen: (previous, current) => previous.noticeId != current.noticeId,
+      listener: _showResult,
+      buildWhen: (previous, current) => previous.isSending != current.isSending,
       builder: (context, state) {
-        final isSending = state is ApproveOpeningLoaded && state.isSending;
+        final isSending = state.isSending;
         return Column(
           children: [
             LayoutBuilder(
               builder: (context, constraints) {
-                final compact = constraints.maxWidth < 780;
                 final managementActions = Wrap(
                   spacing: 12.0,
                   runSpacing: 8,
                   children: [
-                    _buildActionButton(
-                      context,
-                      "Add",
+                    _ActionButton(
+                      'Add',
                       Icons.add,
-                      disabled: isSending,
+                      onPressed: isSending
+                          ? null
+                          : WLog.logged(LogId.btnOpeningAdd, () => _add(context)),
                     ),
-                    _buildActionButton(
-                      context,
-                      "Remove",
+                    _ActionButton(
+                      'Remove',
                       Icons.remove,
-                      disabled: isSending,
+                      onPressed: isSending
+                          ? null
+                          : WLog.logged(LogId.btnOpeningRemove, () => _remove(context)),
                     ),
-                    _buildActionButton(
-                      context,
-                      "Clear",
+                    _ActionButton(
+                      'Clear',
                       Icons.clear_all,
-                      disabled: isSending,
+                      onPressed: isSending
+                          ? null
+                          : WLog.logged(LogId.btnOpeningClear, () => _clear(context)),
                     ),
                   ],
                 );
@@ -61,24 +56,22 @@ class ApproveOpeningActionWidget extends StatelessWidget {
                   spacing: 12.0,
                   runSpacing: 8,
                   children: [
-                    _buildActionButton(
-                      context,
-                      "Send Email",
+                    _ActionButton(
+                      'Send Email',
                       Icons.email_outlined,
                       isPrimary: true,
-                      disabled: isSending,
+                      onPressed: isSending ? null : () => _send(context),
                     ),
-                    _buildActionButton(
-                      context,
-                      "Send Email To All",
+                    _ActionButton(
+                      'Send Email To All',
                       Icons.mark_email_read_outlined,
                       isPrimary: true,
-                      disabled: isSending,
+                      onPressed: isSending ? null : () => _sendAll(context),
                     ),
                   ],
                 );
 
-                if (compact) {
+                if (constraints.maxWidth < 780) {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -88,7 +81,6 @@ class ApproveOpeningActionWidget extends StatelessWidget {
                     ],
                   );
                 }
-
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [managementActions, emailActions],
@@ -99,7 +91,7 @@ class ApproveOpeningActionWidget extends StatelessWidget {
               const SizedBox(height: 10),
               const LinearProgressIndicator(color: AppColors.primaryColor),
               const SizedBox(height: 4),
-              const Text('Sending email...'),
+              const Text('Sending Email...'),
             ],
           ],
         );
@@ -107,109 +99,138 @@ class ApproveOpeningActionWidget extends StatelessWidget {
     );
   }
 
-  Future<bool> _confirm(BuildContext context, String message) async {
+  void _showResult(BuildContext context, ApproveOpeningState state) {
+    DashboardNotificationCenter.instance.add(
+      message: state.notice.replaceAll(RegExp(r'\s*\n\s*'), ': '),
+      success: !state.noticeIsError,
+    );
+    showDialog<void>(
+      context: context,
+      builder: (_) => AppNoticeDialog(
+        title: state.noticeIsError ? 'Failed' : 'Success',
+        message: state.notice,
+        type: state.noticeIsError ? AppNoticeType.error : AppNoticeType.success,
+      ),
+    );
+  }
+
+  Future<bool> _confirm(
+    BuildContext context,
+    String message,
+    String confirmLabel,
+  ) async {
     return await showDialog<bool>(
           context: context,
-          builder: (dialogContext) => AppConfirmationDialog(
+          builder: (_) => AppConfirmationDialog(
             title: 'Confirmation',
             message: message,
+            confirmLabel: confirmLabel,
           ),
         ) ??
         false;
   }
 
-  void _showValidationPopup(BuildContext context, String message) {
-    showDialog(
+  void _warn(BuildContext context, String message) {
+    showDialog<void>(
       context: context,
-      builder: (dialogContext) => AppNoticeDialog(
-        title: 'Attention',
+      builder: (_) => AppNoticeDialog(
+        title: 'Warning',
         message: message,
         type: AppNoticeType.warning,
       ),
     );
   }
 
-  Future<void> _handleAction(BuildContext context, String title) async {
+  void _add(BuildContext context) {
+    showAddOpeningAccountDialog(context);
+  }
+
+  void _remove(BuildContext context) {
     final bloc = context.read<ApproveOpeningBloc>();
-    if (title == "Add") {
-      await showDialog<void>(
-        context: context,
-        builder: (_) => AddOpeningAccountDialog(parentBloc: bloc),
-      );
+    if (bloc.state.selected == null) {
+      _warn(context, 'Please select a Login Id first!');
       return;
     }
+    bloc.add(const RemoveSelectedAccount());
+  }
 
-    final state = bloc.state;
-    final data = state is ApproveOpeningLoaded ? state.data : const [];
-
-    if (title == "Remove") {
-      final selected = bloc.selectedAccount;
-      if (selected == null) {
-        _showValidationPopup(context, 'Please select a Login Id first!');
-      } else {
-        bloc.add(RemoveFromStaging(selected));
-      }
+  Future<void> _clear(BuildContext context) async {
+    final bloc = context.read<ApproveOpeningBloc>();
+    if (bloc.state.staged.isEmpty) {
+      _warn(context, 'All selected data already clear');
       return;
     }
-
-    if (title == "Clear") {
-      if (data.isEmpty) {
-        _showValidationPopup(context, 'There is no data to remove');
-      } else if (await _confirm(context, 'Remove all selected data?')) {
-        bloc.add(ClearStaging());
-      }
-      return;
-    }
-
-    if (title == "Send Email") {
-      final selected = bloc.selectedAccount;
-      if (selected == null) {
-        _showValidationPopup(context, 'Please select a Login Id first!');
-      } else if (await _confirm(
-        context,
-        'Send an email for Account ID ${selected.custId} to ${selected.email}?',
-      )) {
-        bloc.add(
-          SendEmailOpeningAccount(
-            loginId: selected.loginId,
-            custId: selected.custId,
-          ),
-        );
-      }
-      return;
-    }
-
-    if (title == "Send Email To All") {
-      if (data.isEmpty) {
-        _showValidationPopup(context, 'No data available to send');
-      } else if (await _confirm(
-        context,
-        'Send emails for ${data.length > 10 ? 10 : data.length} records? A maximum of 10 records is allowed per process.',
-      )) {
-        bloc.add(SendEmailOpeningAccountToAll());
-      }
+    if (await _confirm(
+      context,
+      'Really want to clear all selected data?',
+      'Clear All',
+    )) {
+      bloc.add(const ClearStaging());
     }
   }
 
-  Widget _buildActionButton(
-    BuildContext context,
-    String title,
-    IconData icon, {
-    bool isPrimary = false,
-    bool disabled = false,
-  }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    Color bgColor = isDark ? const Color(0xFF2A2A36) : AppColors.separatorLight;
-    Color textColor = isDark ? AppColors.textColorDark : AppColors.black;
-
-    if (isPrimary) {
-      bgColor = AppColors.primaryColor;
-      textColor = Colors.white;
+  Future<void> _send(BuildContext context) async {
+    final bloc = context.read<ApproveOpeningBloc>();
+    final selected = bloc.state.selected;
+    if (selected == null) {
+      _warn(context, 'Data empty, please select data first');
+      return;
     }
+    if (await _confirm(
+      context,
+      'Really want to send email\n [Account Id : ${selected.custId} Email : ${selected.email}]?',
+      'Send',
+    )) {
+      bloc.add(const SendEmailToSelected());
+    }
+  }
+
+  Future<void> _sendAll(BuildContext context) async {
+    final bloc = context.read<ApproveOpeningBloc>();
+    if (bloc.state.staged.isEmpty) {
+      _warn(context, "Data empty, can't send email");
+      return;
+    }
+    if (await _confirm(
+      context,
+      'Really want to send email to all data?\n'
+          'A maximum of ${ApproveOpeningBloc.maxEmailsPerSend} emails is sent per process.',
+      'Send All',
+    )) {
+      bloc.add(const SendEmailToAll());
+    }
+  }
+}
+
+class _ActionButton extends StatelessWidget {
+  const _ActionButton(
+    this.title,
+    this.icon, {
+    required this.onPressed,
+    this.isPrimary = false,
+  });
+
+  final String title;
+  final IconData icon;
+  final VoidCallback? onPressed;
+  final bool isPrimary;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isPrimary
+        ? AppColors.primaryColor
+        : isDark
+        ? const Color(0xFF2A2A36)
+        : AppColors.separatorLight;
+    final textColor = isPrimary
+        ? Colors.white
+        : isDark
+        ? AppColors.textColorDark
+        : AppColors.black;
 
     return ElevatedButton.icon(
-      onPressed: disabled ? null : () => _handleAction(context, title),
+      onPressed: onPressed,
       icon: Icon(icon, color: textColor, size: 18),
       label: Text(
         title,

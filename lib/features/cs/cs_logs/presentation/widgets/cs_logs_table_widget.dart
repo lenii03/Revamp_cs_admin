@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:trina_grid/trina_grid.dart';
 import '../../../../../core/theme/src/app_colors.dart';
+import '../../../../../core/utils/app_date_formatter.dart';
 import '../../../../../shared/widgets/app_data_grid.dart';
 import '../../domain/entities/cs_log.dart';
 import '../bloc/cs_logs_bloc.dart';
+import '../bloc/cs_logs_event.dart';
 import '../bloc/cs_logs_state.dart';
 
 class CsLogsTableWidget extends StatelessWidget {
@@ -27,42 +29,48 @@ class CsLogsTableWidget extends StatelessWidget {
         ),
       ),
       child: BlocBuilder<CsLogsBloc, CsLogsState>(
+        buildWhen: (previous, current) =>
+            previous.status != current.status || previous.logs != current.logs,
         builder: (context, state) {
-          final displayedLogs = state.logType < 0
-              ? state.logs
-              : state.logs
-                    .where(
-                      (log) => int.tryParse(log.logType) == state.logType,
-                    )
-                    .toList(growable: false);
-
-          if (state.isLoading && state.logs.isEmpty) {
+          if (state.isLoading || state.status == CsLogsStatus.initial) {
             return const Center(
               child: CircularProgressIndicator(color: AppColors.primaryDark),
             );
-          } else if (state.hasError && state.logs.isEmpty) {
+          }
+          if (state.hasError) {
             return Center(
-              child: Text(
-                state.errorMessage,
-                style: const TextStyle(color: AppColors.destructiveRedDark),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    state.errorMessage,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: AppColors.destructiveRedDark),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: () => context.read<CsLogsBloc>().add(
+                      const FetchCsLogsEvent(),
+                    ),
+                    icon: const Icon(Icons.refresh_rounded, size: 18),
+                    label: const Text('Reload'),
+                  ),
+                ],
               ),
             );
-          } else {
-            if (displayedLogs.isEmpty) {
-              return const Center(
-                child: Text(
-                  "No logs match the selected filter.",
-                  style: TextStyle(color: AppColors.secondaryTextColorDark),
-                ),
-              );
-            }
-
-            return LayoutBuilder(
-              builder: (context, constraints) {
-                return _buildLogTable(displayedLogs, constraints.maxWidth);
-              },
+          }
+          if (state.logs.isEmpty) {
+            return const Center(
+              child: Text(
+                "No Data",
+                style: TextStyle(color: AppColors.secondaryTextColorDark),
+              ),
             );
           }
+          return LayoutBuilder(
+            builder: (context, constraints) =>
+                _buildLogTable(state.logs, constraints.maxWidth),
+          );
         },
       ),
     );
@@ -80,49 +88,21 @@ class CsLogsTableWidget extends StatelessWidget {
         (wLoginId + wOnlineId + wLogTime + wApprovalId + wLogType) -
         5;
 
+    TrinaColumn column(String title, String field, double width) => TrinaColumn(
+      title: title,
+      field: field,
+      type: TrinaColumnType.text(),
+      width: width,
+      readOnly: true,
+    );
+
     final List<TrinaColumn> columns = [
-      TrinaColumn(
-        title: 'Cs Login Id',
-        field: 'csLoginId',
-        type: TrinaColumnType.text(),
-        width: wLoginId,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'Online Login Id',
-        field: 'onlineLoginId',
-        type: TrinaColumnType.text(),
-        width: wOnlineId,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'Log Time',
-        field: 'logTime',
-        type: TrinaColumnType.text(),
-        width: wLogTime,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'Approval Id',
-        field: 'approvalId',
-        type: TrinaColumnType.text(),
-        width: wApprovalId,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'Log Type',
-        field: 'logType',
-        type: TrinaColumnType.text(),
-        width: wLogType,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'Descriptions',
-        field: 'descriptions',
-        type: TrinaColumnType.text(),
-        width: wDescriptions,
-        readOnly: true,
-      ),
+      column('Cs Login Id', 'csLoginId', wLoginId),
+      column('Online Login Id', 'onlineLoginId', wOnlineId),
+      column('Log Time', 'logTime', wLogTime),
+      column('Approval Id', 'approvalId', wApprovalId),
+      column('Log Type', 'logType', wLogType),
+      column('Descriptions', 'descriptions', wDescriptions),
     ];
 
     final List<TrinaRow> rows = logs.map((log) {
@@ -130,31 +110,18 @@ class CsLogsTableWidget extends StatelessWidget {
         cells: {
           'csLoginId': TrinaCell(value: log.csLoginId),
           'onlineLoginId': TrinaCell(value: log.onlineLoginId),
-          'logTime': TrinaCell(value: log.logTime),
+          'logTime': TrinaCell(
+            value: AppDateFormatter.toDayMonthYearTime(log.logTime),
+          ),
           'approvalId': TrinaCell(value: log.approvalId),
-          'logType': TrinaCell(value: log.logType),
-          'descriptions': TrinaCell(value: log.descriptions),
+          'logType': TrinaCell(value: log.logType.toString()),
+          'descriptions': TrinaCell(value: log.description),
         },
       );
     }).toList();
 
-    // TrinaGrid owns an internal row store. Recreate it when either the
-    // available width or the returned log content changes; otherwise a new
-    // search can remain visually stale until the window is resized.
-    final dataVersion = Object.hashAll(
-      logs.map(
-        (log) => Object.hash(
-          log.csLoginId,
-          log.onlineLoginId,
-          log.logTime,
-          log.approvalId,
-          log.logType,
-          log.descriptions,
-        ),
-      ),
-    );
     return AppDataGrid(
-      key: ValueKey('cs-logs-${maxWidth.floor()}-$dataVersion'),
+      key: ValueKey('cs-logs-${maxWidth.floor()}-${identityHashCode(logs)}'),
       columns: columns,
       rows: rows,
     );

@@ -1,6 +1,17 @@
-import 'package:el_csadmin/features/auto_update/data/repositories/auto_update_repository_impl.dart';
-import 'package:el_csadmin/features/auto_update/domain/repositories/auto_update_repository.dart';
-import 'package:el_csadmin/features/auto_update/presentation/bloc/auto_update_bloc.dart';
+import 'dart:io';
+
+import 'package:el_csadmin/core/config/app_update_config.dart';
+import 'package:el_csadmin/core/window_manager/windows_manage_helper.dart';
+import 'package:el_csadmin/features/updater/data/appcast_client_impl.dart';
+import 'package:el_csadmin/features/updater/data/update_preferences_impl.dart';
+import 'package:el_csadmin/features/updater/data/windows/windows_signature_verifier.dart';
+import 'package:el_csadmin/features/updater/data/windows/windows_update_installer.dart';
+import 'package:el_csadmin/features/updater/domain/entities/app_version.dart';
+import 'package:el_csadmin/features/updater/domain/repositories/appcast_client.dart';
+import 'package:el_csadmin/features/updater/domain/repositories/update_preferences.dart';
+import 'package:el_csadmin/features/updater/domain/services/update_installer.dart';
+import 'package:el_csadmin/features/updater/presentation/bloc/update_cubit.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:el_csadmin/features/cs/cs_logs/presentation/bloc/cs_logs_bloc.dart';
 import 'package:el_csadmin/features/dashboard/data/datasources/dashboard_remote_data_source.dart';
 import 'package:el_csadmin/features/dashboard/data/repositories/dashboard_repository_impl.dart';
@@ -8,16 +19,19 @@ import 'package:el_csadmin/features/dashboard/domain/repositories/dashboard_repo
 import 'package:el_csadmin/features/dashboard/domain/usecases/get_dashboard_metrics_usecase.dart';
 import 'package:el_csadmin/features/dashboard/presentation/bloc/dashboard_bloc.dart';
 import 'package:el_csadmin/features/online/approval/presentation/bloc/approval_bloc.dart';
+import 'package:el_csadmin/features/online/approval/presentation/bloc/approval_linked_accounts_cubit.dart';
 import 'package:el_csadmin/features/online/approval/data/datasources/approval_remote_data_source.dart';
 import 'package:el_csadmin/features/online/approval/data/repositories/approval_repository_impl.dart';
 import 'package:el_csadmin/features/online/approval/domain/repositories/approval_repository.dart';
 import 'package:el_csadmin/features/online/approval/domain/usecases/approval_usecases.dart';
 import 'package:el_csadmin/features/online/online_id/data/repositories/online_id_repository_impl.dart';
+import 'package:el_csadmin/features/online/online_id/data/datasources/online_id_local_data_source.dart';
 import 'package:el_csadmin/features/online/online_id/data/datasources/online_id_remote_data_source.dart';
 import 'package:el_csadmin/features/online/online_id/domain/repositories/online_id_repository.dart';
 import 'package:el_csadmin/features/online/online_id/domain/usecases/online_id_usecases.dart';
 import 'package:el_csadmin/features/online/online_id/presentation/bloc/online_id_bloc.dart';
 import 'package:el_csadmin/features/user_communication/approve_opening/presentation/bloc/approve_opening_bloc.dart';
+import 'package:el_csadmin/features/user_communication/approve_opening/presentation/bloc/opening_account_picker_cubit.dart';
 import 'package:el_csadmin/features/user_communication/approve_opening/data/datasources/approve_opening_remote_data_source.dart';
 import 'package:el_csadmin/features/user_communication/approve_opening/data/repositories/approve_opening_repository_impl.dart';
 import 'package:el_csadmin/features/user_communication/approve_opening/domain/repositories/approve_opening_repository.dart';
@@ -29,6 +43,9 @@ import 'package:el_csadmin/features/user_communication/notification/domain/repos
 import 'package:el_csadmin/features/user_communication/notification/domain/usecases/notification_usecases.dart';
 import 'package:el_csadmin/features/user_communication/send_email/presentation/bloc/send_email_bloc.dart';
 import 'package:el_csadmin/features/user_communication/send_email/data/repositories/send_email_queue_repository.dart';
+import 'package:el_csadmin/features/user_communication/send_email/data/datasources/send_email_remote_data_source.dart';
+import 'package:el_csadmin/features/user_communication/send_email/domain/repositories/send_email_repository.dart';
+import 'package:el_csadmin/features/user_communication/send_email/domain/usecases/send_email_usecases.dart';
 import 'package:get_it/get_it.dart';
 import 'data/local/session_service.dart';
 import 'data/remote/dio_client.dart';
@@ -36,6 +53,7 @@ import 'data/repositories/login_repository.dart';
 import 'features/authentication/domain/repositories/auth_repository.dart';
 import 'features/authentication/domain/repositories/auth_repository_impl.dart';
 import 'features/authentication/presentation/bloc/authentication_bloc.dart';
+import 'features/cs/manage_cs/data/datasources/manage_cs_local_data_source.dart';
 import 'features/cs/manage_cs/data/datasources/manage_cs_remote_data_source.dart';
 import 'features/cs/manage_cs/data/repositories/manage_cs_repository_impl.dart';
 import 'features/cs/manage_cs/domain/repositories/manage_cs_repository.dart';
@@ -91,7 +109,10 @@ Future<void> setupLocator() async {
 
   locator.registerLazySingleton<LoginRepository>(() => LoginRepository());
   locator.registerLazySingleton<AuthRepository>(
-    () => AuthRepositoryImpl(loginRepository: locator<LoginRepository>()),
+    () => AuthRepositoryImpl(
+      loginRepository: locator<LoginRepository>(),
+      sessionService: locator<SessionService>(),
+    ),
   );
 
   locator.registerFactory<AuthenticationBloc>(
@@ -109,18 +130,33 @@ Future<void> setupLocator() async {
   locator.registerFactory<DashboardBloc>(
     () => DashboardBloc(getMetrics: locator<GetDashboardMetricsUseCase>()),
   );
-  locator.registerLazySingleton<SendEmailQueueRepository>(
-    () => SendEmailQueueRepository(locator<SessionService>()),
+  locator.registerLazySingleton<SendEmailRemoteDataSource>(
+    () => SendEmailRemoteDataSourceImpl(locator<DioClient>()),
+  );
+  locator.registerLazySingleton<SendEmailRepository>(
+    () => SendEmailQueueRepository(
+      locator<SessionService>(),
+      remoteDataSource: locator<SendEmailRemoteDataSource>(),
+    ),
   );
 
   locator.registerLazySingleton<ManageCsRemoteDataSource>(
     () => locator<ManageCsRemoteDataSourceImpl>(),
   );
+  locator.registerLazySingleton<ManageCsLocalDataSource>(
+    () => ManageCsLocalDataSourceImpl(locator<SessionService>()),
+  );
   locator.registerLazySingleton<ManageCsRepository>(
-    () => ManageCsRepositoryImpl(locator<ManageCsRemoteDataSource>()),
+    () => ManageCsRepositoryImpl(
+      locator<ManageCsRemoteDataSource>(),
+      locator<ManageCsLocalDataSource>(),
+    ),
   );
   locator.registerLazySingleton(
     () => GetManageCsUsersUseCase(locator<ManageCsRepository>()),
+  );
+  locator.registerLazySingleton(
+    () => GetCsUserSuggestionsUseCase(locator<ManageCsRepository>()),
   );
   locator.registerLazySingleton(
     () => AddManageCsUserUseCase(locator<ManageCsRepository>()),
@@ -137,6 +173,7 @@ Future<void> setupLocator() async {
   locator.registerFactory<ManageCsBloc>(
     () => ManageCsBloc(
       getUsers: locator<GetManageCsUsersUseCase>(),
+      getSuggestions: locator<GetCsUserSuggestionsUseCase>(),
       addUser: locator<AddManageCsUserUseCase>(),
       editUser: locator<EditManageCsUserUseCase>(),
       deleteUser: locator<DeleteManageCsUserUseCase>(),
@@ -153,12 +190,24 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton(
     () => GetCsLogsUseCase(locator<CsLogsRepository>()),
   );
+  locator.registerLazySingleton(
+    () => GetCsLoginSuggestionsUseCase(locator<CsLogsRepository>()),
+  );
   locator.registerFactory<CsLogsBloc>(
-    () => CsLogsBloc(getLogs: locator<GetCsLogsUseCase>()),
+    () => CsLogsBloc(
+      getLogs: locator<GetCsLogsUseCase>(),
+      getSuggestions: locator<GetCsLoginSuggestionsUseCase>(),
+    ),
   );
 
   locator.registerLazySingleton<OnlineIdRepository>(
-    () => OnlineIdRepositoryImpl(locator<OnlineIdRemoteDataSource>()),
+    () => OnlineIdRepositoryImpl(
+      locator<OnlineIdRemoteDataSource>(),
+      locator<OnlineIdLocalDataSource>(),
+    ),
+  );
+  locator.registerLazySingleton<OnlineIdLocalDataSource>(
+    () => OnlineIdLocalDataSourceImpl(locator<SessionService>()),
   );
   locator.registerLazySingleton<OnlineIdRemoteDataSource>(
     () => locator<OnlineIdRemoteDataSourceImpl>(),
@@ -170,53 +219,94 @@ Future<void> setupLocator() async {
     () => SaveOnlineIdUseCase(locator<OnlineIdRepository>()),
   );
   locator.registerLazySingleton(
+    () => SaveOnlineUserUseCase(locator<OnlineIdRepository>()),
+  );
+  locator.registerLazySingleton(
+    () => DeleteOnlineUserUseCase(locator<OnlineIdRepository>()),
+  );
+  locator.registerLazySingleton(
     () => ResetOnlineIdUseCase(locator<OnlineIdRepository>()),
   );
+  locator.registerLazySingleton(
+    () => UpdateOnlineUserStatusUseCase(locator<OnlineIdRepository>()),
+  );
+  locator.registerLazySingleton(
+    () => SendOnlineUserOpeningEmailUseCase(locator<OnlineIdRepository>()),
+  );
 
+  locator.registerLazySingleton(
+    () => GetOnlineUserSuggestionsUseCase(locator<OnlineIdRepository>()),
+  );
   locator.registerFactory<OnlineIdBloc>(
     () => OnlineIdBloc(
       getOnlineIds: locator<GetOnlineIdsUseCase>(),
+      getSuggestions: locator<GetOnlineUserSuggestionsUseCase>(),
       saveOnlineId: locator<SaveOnlineIdUseCase>(),
+      saveOnlineUser: locator<SaveOnlineUserUseCase>(),
+      deleteOnlineUser: locator<DeleteOnlineUserUseCase>(),
       resetOnlineId: locator<ResetOnlineIdUseCase>(),
+      updateStatus: locator<UpdateOnlineUserStatusUseCase>(),
+      sendOpeningEmail: locator<SendOnlineUserOpeningEmailUseCase>(),
       sessionService: locator<SessionService>(),
-      queueRepository: locator<SendEmailQueueRepository>(),
+      queueRepository: locator<SendEmailRepository>(),
     ),
   );
   locator.registerLazySingleton<ApprovalRemoteDataSource>(
     () => locator<ApprovalRemoteDataSourceImpl>(),
   );
   locator.registerLazySingleton<ApprovalRepository>(
-    () => ApprovalRepositoryImpl(locator<ApprovalRemoteDataSource>()),
+    () => ApprovalRepositoryImpl(
+      locator<ApprovalRemoteDataSource>(),
+      locator<SessionService>(),
+    ),
   );
   locator.registerLazySingleton(
     () => GetApprovalsUseCase(locator<ApprovalRepository>()),
   );
   locator.registerLazySingleton(
+    () => GetApprovalSuggestionsUseCase(locator<ApprovalRepository>()),
+  );
+  locator.registerLazySingleton(
     () => UpdateApprovalStatusUseCase(locator<ApprovalRepository>()),
   );
   locator.registerLazySingleton(
-    () => GetApprovalLinkedAccountsDetailUseCase(locator<ApprovalRepository>()),
+    () => GetApprovalLinkedAccountsUseCase(locator<ApprovalRepository>()),
+  );
+  locator.registerLazySingleton(
+    () => GetApprovalNewLinkedAccountsUseCase(locator<ApprovalRepository>()),
   );
   locator.registerFactory<ApprovalScreenBloc>(
     () => ApprovalScreenBloc(
       getApprovals: locator<GetApprovalsUseCase>(),
+      getSuggestions: locator<GetApprovalSuggestionsUseCase>(),
       updateApprovalStatus: locator<UpdateApprovalStatusUseCase>(),
-      getLinkedAccountsDetail:
-          locator<GetApprovalLinkedAccountsDetailUseCase>(),
-      sessionService: locator<SessionService>(),
+    ),
+  );
+  locator.registerFactory<ApprovalLinkedAccountsCubit>(
+    () => ApprovalLinkedAccountsCubit(
+      getLinkedAccounts: locator<GetApprovalLinkedAccountsUseCase>(),
+      getNewLinkedAccounts: locator<GetApprovalNewLinkedAccountsUseCase>(),
     ),
   );
   locator.registerFactory(
     () => SendEmailForgotBloc(
-      queueRepository: locator<SendEmailQueueRepository>(),
+      getRequests: GetForgotEmailRequestsUseCase(
+        locator<SendEmailRepository>(),
+      ),
+      clearPending: ClearPendingForgotEmailsUseCase(
+        locator<SendEmailRepository>(),
+      ),
+      sendEmail: SendForgotEmailUseCase(locator<SendEmailRepository>()),
     ),
   );
   locator.registerLazySingleton<ApproveOpeningRemoteDataSource>(
     () => locator<ApproveOpeningRemoteDataSourceImpl>(),
   );
   locator.registerLazySingleton<ApproveOpeningRepository>(
-    () =>
-        ApproveOpeningRepositoryImpl(locator<ApproveOpeningRemoteDataSource>()),
+    () => ApproveOpeningRepositoryImpl(
+      locator<ApproveOpeningRemoteDataSource>(),
+      locator<SessionService>(),
+    ),
   );
   locator.registerLazySingleton(
     () => GetOpeningAccountsUseCase(locator<ApproveOpeningRepository>()),
@@ -231,9 +321,13 @@ Future<void> setupLocator() async {
   );
   locator.registerFactory<ApproveOpeningBloc>(
     () => ApproveOpeningBloc(
-      getAccounts: locator<GetOpeningAccountsUseCase>(),
       sendEmail: locator<SendOpeningAccountEmailUseCase>(),
-      sessionService: locator<SessionService>(),
+    ),
+  );
+  locator.registerFactory<OpeningAccountPickerCubit>(
+    () => OpeningAccountPickerCubit(
+      getAccounts: locator<GetOpeningAccountsUseCase>(),
+      getSuggestions: locator<GetOpeningAccountSuggestionsUseCase>(),
     ),
   );
   locator.registerLazySingleton<NotificationRemoteDataSource>(
@@ -254,8 +348,56 @@ Future<void> setupLocator() async {
       createScheduler: locator<CreateSchedulerUseCase>(),
     ),
   );
-  locator.registerLazySingleton<AutoUpdateRepository>(
-    () => const AutoUpdateRepositoryImpl(),
+  await _setupUpdater();
+}
+
+/// Auto update through appcast.xml at APPCAST_URL (like the OLT app). Off
+/// when APPCAST_URL is empty (dev builds) or the update public key is
+/// missing.
+Future<void> _setupUpdater() async {
+  const config = AppUpdateConfig.fromEnvironment();
+
+  UpdateInstaller? installer;
+  if (config.isEnabled && Platform.isWindows) {
+    final baseDir = WindowsUpdateInstaller.defaultBaseDir();
+    final verifier = await WindowsSignatureVerifier.load(workDir: baseDir);
+    if (verifier != null) {
+      installer = WindowsUpdateInstaller(verifier: verifier, baseDir: baseDir);
+    }
+  }
+
+  locator.registerLazySingleton<AppcastClient>(() => AppcastClientImpl());
+  locator.registerLazySingleton<UpdatePreferences>(
+    () => UpdatePreferencesImpl(locator<SessionService>()),
   );
-  locator.registerFactory(() => AutoUpdateBloc(repository: locator()));
+  if (installer != null) {
+    locator.registerSingleton<UpdateInstaller>(installer);
+  }
+
+  var current = AppVersion([0, 0, 0]);
+  try {
+    final info = await PackageInfo.fromPlatform();
+    current =
+        AppVersion.tryParse('${info.version}+${info.buildNumber}') ??
+        AppVersion.tryParse(info.version) ??
+        current;
+  } catch (_) {}
+
+  locator.registerSingleton<UpdateCubit>(
+    UpdateCubit(
+      feed: installer == null ? null : config.feedUri,
+      client: locator<AppcastClient>(),
+      preferences: locator<UpdatePreferences>(),
+      installer: installer,
+      currentVersion: current,
+      quitApp: () async {
+        // Same as closing CS Admin: the saved session password is cleared.
+        await locator<SessionService>().write(SessionKey.password, '');
+        await WindowsManageHelper.closeApp();
+      },
+      initialDelay: config.initialDelay,
+      checkInterval: config.checkInterval,
+      remindAfter: config.remindAfter,
+    ),
+  );
 }

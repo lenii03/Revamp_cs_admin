@@ -1,5 +1,8 @@
 import 'package:el_csadmin/core/theme/theme.dart';
+import 'package:el_csadmin/features/updater/presentation/bloc/update_cubit.dart';
+import 'package:el_csadmin/features/updater/presentation/widgets/update_badge.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/theme/src/app_colors.dart';
 import '../../../core/authorization/app_permission.dart';
@@ -56,6 +59,9 @@ class _AppSidebarState extends State<AppSidebar> {
                 _Route('Approval Screen', 'approval_screen', enabled: AppPermissionGate.canApproveOnlineUsers),
               ]),
               _group(id: 'communication', icon: Icons.mail_outline_rounded, title: 'User Communication', routes: const [_Route('Send Email Forgot PIN', 'send_email_forgot'), _Route('Approve Opening Accounts', 'approve_opening')]),
+              // Only when auto update is on in this build, like the Monitoring app.
+              if (context.read<UpdateCubit>().isSupported)
+                _menu(icon: Icons.system_update_alt_outlined, activeIcon: Icons.system_update_alt_rounded, title: 'Updates', selected: widget.selectedRoute == 'updates', onTap: () => widget.onItemSelected('updates'), iconWrapper: (icon) => UpdateBadge(child: icon)),
             ],
           ),
         ),
@@ -140,6 +146,7 @@ class _AppSidebarState extends State<AppSidebar> {
     required VoidCallback onTap,
     bool decorateSelection = true,
     Widget? trailing,
+    Widget Function(Widget icon)? iconWrapper,
   }) {
     final color = selected ? AppColors.primaryColor : Theme.of(context).extension<ThemeColors>()!.unselectedLabel;
     final item = Padding(
@@ -156,7 +163,7 @@ class _AppSidebarState extends State<AppSidebar> {
           child: Row(
             mainAxisAlignment: widget.isOpen ? MainAxisAlignment.start : MainAxisAlignment.center,
             children: [
-              Icon(selected ? activeIcon : icon, color: color, size: 21),
+              (iconWrapper ?? (Widget icon) => icon)(Icon(selected ? activeIcon : icon, color: color, size: 21)),
               if (widget.isOpen)
                 Expanded(
                   child: Padding(

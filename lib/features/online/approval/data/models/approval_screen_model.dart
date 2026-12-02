@@ -1,70 +1,74 @@
-class ApprovalScreenModel {
-  final String action;
-  final String loginId;
-  final String email;
-  final String loginType;
-  final String status;
-  final String accountExpired;
-  final String salesBranchId;
-  final String createdBy;
-  final String permissions;
-  final String approvalId;
-  final String handphoneNo;
-  final String birthDate;
+import '../../domain/entities/approval_request.dart';
 
-  ApprovalScreenModel({
-    required this.action,
+class ApprovalScreenModel {
+  const ApprovalScreenModel({
+    required this.approvalId,
+    required this.actionType,
+    required this.status,
     required this.loginId,
     required this.email,
     required this.loginType,
-    required this.status,
-    required this.accountExpired,
-    required this.salesBranchId,
-    required this.createdBy,
     required this.permissions,
-    required this.approvalId,
-    required this.handphoneNo,
-    required this.birthDate,
+    this.accountExpired = '',
+    this.salesId = '',
+    this.createdBy = '',
+    this.handphoneNo = '',
+    this.birthDate = '',
   });
+
+  final int approvalId;
+  final int actionType;
+  final int status;
+  final String loginId;
+  final String email;
+  final int loginType;
+  final int permissions;
+  final String accountExpired;
+  final String salesId;
+  final String createdBy;
+  final String handphoneNo;
+  final String birthDate;
 
   factory ApprovalScreenModel.fromMap(Map<String, dynamic> map) {
     final lowerMap = map.map(
       (key, value) => MapEntry(key.toLowerCase(), value),
     );
 
-    String parseString(String key, String fallback) {
-      final value = lowerMap[key]?.toString();
-      if (value == null || value.trim().isEmpty) return fallback;
-      return value;
-    }
-
-    String getAction(String type) {
-      if (type == '1') return 'Add';
-      if (type == '2') return 'Edit';
-      if (type == '3') return 'Delete';
-      return '-';
-    }
-
-    String getStatus(String status) {
-      if (status == '1') return 'Pending';
-      if (status == '2') return 'Approved';
-      if (status == '0' || status == '3') return 'Rejected';
-      return '-';
+    String text(String key) => lowerMap[key]?.toString().trim() ?? '';
+    int number(String key, {int fallback = 0}) {
+      final value = lowerMap[key];
+      if (value is num) return value.toInt();
+      return int.tryParse(value?.toString() ?? '') ?? fallback;
     }
 
     return ApprovalScreenModel(
-      action: getAction(parseString('actiontype', '0')),
-      loginId: parseString('loginid', '-'),
-      email: parseString('email', '-'),
-      loginType: parseString('logintype', '0'),
-      status: getStatus(parseString('status', '-')),
-      accountExpired: parseString('accountexpired', 'Never Expired'),
-      salesBranchId: parseString('salesid', '-'),
-      createdBy: parseString('createdby', '-'),
-      permissions: parseString('permissions', '0'),
-      approvalId: parseString('approvalid', '-'),
-      handphoneNo: parseString('phonenumber', '-'),
-      birthDate: parseString('birthdate', '-'),
+      approvalId: number('approvalid'),
+      actionType: number('actiontype'),
+      status: number('status', fallback: -1),
+      loginId: text('loginid'),
+      email: text('email'),
+      loginType: number('logintype', fallback: -1),
+      permissions: number('permissions'),
+      accountExpired: text('accountexpired'),
+      salesId: text('salesid'),
+      createdBy: text('createdby'),
+      handphoneNo: text('phonenumber'),
+      birthDate: text('birthdate'),
     );
   }
+
+  ApprovalRequest toEntity() => ApprovalRequest(
+    approvalId: approvalId,
+    actionType: actionType,
+    status: status,
+    loginId: loginId,
+    email: email,
+    loginType: loginType,
+    permissions: permissions,
+    accountExpired: accountExpired,
+    salesId: salesId,
+    createdBy: createdBy,
+    handphoneNo: handphoneNo,
+    birthDate: birthDate,
+  );
 }

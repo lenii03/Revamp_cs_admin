@@ -4,67 +4,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:trina_grid/trina_grid.dart';
 import '../../../../../core/theme/src/app_colors.dart';
 import '../../../../../core/theme/theme.dart';
+import '../../../../../core/utils/app_date_formatter.dart';
 import '../../../../../shared/widgets/app_data_grid.dart';
-import '../../data/models/online_id_model.dart';
+import '../../domain/entities/online_user.dart';
 import '../bloc/online_id_bloc.dart';
 import '../bloc/online_id_state.dart';
 
-class OnlineIdTableWidget extends StatefulWidget {
+class OnlineIdTableWidget extends StatelessWidget {
   const OnlineIdTableWidget({super.key});
-
-  @override
-  State<OnlineIdTableWidget> createState() => _OnlineIdTableWidgetState();
-}
-
-class _OnlineIdTableWidgetState extends State<OnlineIdTableWidget> {
-  static const _loadMoreThreshold = 160.0;
-
-  TrinaGridStateManager? _gridStateManager;
-  ScrollController? _verticalScrollController;
-  int _renderedRowCount = 0;
-
-  @override
-  void dispose() {
-    _detachGridScrollListener();
-    super.dispose();
-  }
-
-  void _onGridLoaded(TrinaGridOnLoadedEvent event) {
-    _detachGridScrollListener();
-    _gridStateManager = event.stateManager;
-    _renderedRowCount = event.stateManager.refRows.length;
-    _verticalScrollController = event.stateManager.scroll.bodyRowsVertical
-      ?..addListener(_loadMoreWhenNeeded);
-  }
-
-  void _detachGridScrollListener() {
-    _verticalScrollController?.removeListener(_loadMoreWhenNeeded);
-    _verticalScrollController = null;
-    _gridStateManager = null;
-    _renderedRowCount = 0;
-  }
-
-  void _loadMoreWhenNeeded() {
-    final controller = _verticalScrollController;
-    if (controller == null || !controller.hasClients) return;
-
-    final position = controller.position;
-    if (position.pixels < position.maxScrollExtent - _loadMoreThreshold) {
-      return;
-    }
-    context.read<OnlineIdBloc>().add(const OnlineIdEvent.loadMoreOnlineIds());
-  }
-
-  void _appendNewRows(List<OnlineIdModel> data) {
-    final stateManager = _gridStateManager;
-    if (stateManager == null || data.length <= _renderedRowCount) return;
-
-    final rows = _buildRows(data.skip(_renderedRowCount));
-    if (rows.isEmpty) return;
-
-    stateManager.appendRows(rows);
-    _renderedRowCount += rows.length;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -83,397 +30,201 @@ class _OnlineIdTableWidgetState extends State<OnlineIdTableWidget> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: separatorColor),
       ),
-      child: BlocConsumer<OnlineIdBloc, OnlineIdState>(
-        listener: (context, state) {
-          state.maybeWhen(
-            loading: _detachGridScrollListener,
-            loaded: (data, _, _, _) => _appendNewRows(data),
-            error: (message) {
-              _detachGridScrollListener();
-              final cleanMessage = message.replaceAll('Exception: ', '');
-
-              showDialog(
-                context: context,
-                builder: (context) {
-                  final isDark =
-                      Theme.of(context).brightness == Brightness.dark;
-                  final textColor = isDark
-                      ? AppColors.textColorDark
-                      : AppColors.textColorLight;
-                  final secondaryTextColor = isDark
-                      ? AppColors.secondaryTextColorDark
-                      : AppColors.secondaryTextColorLight;
-                  return Dialog(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    backgroundColor: Theme.of(
-                      context,
-                    ).extension<ThemeColors>()?.appContainerBackground,
-                    child: Padding(
-                      padding: const EdgeInsets.all(24.0),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.warning_rounded,
-                            color: AppColors.systemOrangeDark,
-                            size: 72,
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            'Notice',
-                            style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              color: textColor,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            cleanMessage,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: secondaryTextColor,
-                              height: 1.5,
-                            ),
-                          ),
-                          const SizedBox(height: 28),
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primaryColor,
-                              foregroundColor: AppColors.textWhite,
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 14,
-                                horizontal: 48,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                            ),
-                            onPressed: () {
-                              Navigator.of(context).pop();
-                            },
-                            child: const Text(
-                              'Close',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 15,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              );
-            },
-            orElse: () {},
-          );
-        },
+      child: BlocBuilder<OnlineIdBloc, OnlineIdState>(
+        buildWhen: (previous, current) =>
+            previous.status != current.status ||
+            previous.users != current.users,
         builder: (context, state) {
-          return state.maybeWhen(
-            loading: () => const Center(
+          if (state.isLoading || state.status == OnlineIdStatus.initial) {
+            return const Center(
               child: CircularProgressIndicator(color: AppColors.primaryColor),
-            ),
-            error: (_) => _buildEmptyState(context, "Failed to load data."),
-            loaded: (dataList, _, isLoadingMore, _) {
-              if (dataList.isEmpty) {
-                return _buildEmptyState(context, "No user data found.");
-              }
-              return _buildTable(
-                context,
-                dataList,
-                isLoadingMore: isLoadingMore,
-              );
-            },
-            orElse: () => _buildEmptyState(context, "Loading table data..."),
-          );
+            );
+          }
+          if (state.hasError) {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    state.errorMessage,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: AppColors.destructiveRedDark),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: () => context.read<OnlineIdBloc>().add(
+                      const FetchOnlineIds(),
+                    ),
+                    icon: const Icon(Icons.refresh_rounded, size: 18),
+                    label: const Text('Reload'),
+                  ),
+                ],
+              ),
+            );
+          }
+          if (state.users.isEmpty) {
+            return Center(
+              child: Text(
+                "No user data found.",
+                style: TextStyle(
+                  color: Theme.of(
+                    context,
+                  ).extension<ThemeColors>()?.unselectedLabel,
+                ),
+              ),
+            );
+          }
+          return _buildTable(context, state.users);
         },
       ),
     );
   }
 
-  Widget _buildEmptyState(BuildContext context, String message) {
-    return Center(
-      child: Text(
-        message,
-        style: TextStyle(
-          color: Theme.of(context).extension<ThemeColors>()?.unselectedLabel,
-        ),
-      ),
+  Widget _buildTable(BuildContext context, List<OnlineUser> users) {
+    final defaultTextColor = Theme.of(context).textTheme.bodyLarge?.color;
+    final usersByLoginId = {for (final user in users) user.loginId: user};
+
+    Color? approvalColor(bool? approved) => switch (approved) {
+      true => Colors.green,
+      false => Colors.red,
+      null => defaultTextColor,
+    };
+
+    Widget text(String value, {Color? color, FontWeight? weight}) => Text(
+      value,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(color: color, fontWeight: weight, fontSize: 13),
     );
-  }
 
-  Widget _buildTable(
-    BuildContext context,
-    List<OnlineIdModel> dataList, {
-    required bool isLoadingMore,
-  }) {
-    Widget permissionRenderer(TrinaColumnRendererContext renderContext) {
-      final value = renderContext.cell.value.toString();
-      final bool hasPermission = value == 'Y';
-
-      return Center(
-        child: Text(
-          hasPermission ? '✔️' : '❌',
-          style: const TextStyle(fontSize: 14),
-        ),
-      );
-    }
+    TrinaColumnRenderer approvalRenderer(bool? Function(OnlineUser) approved) =>
+        (renderContext) {
+          final user =
+              usersByLoginId[renderContext.row.cells['loginId']?.value];
+          return text(
+            renderContext.cell.value.toString(),
+            color: approvalColor(user == null ? null : approved(user)),
+          );
+        };
 
     Widget statusRenderer(TrinaColumnRendererContext renderContext) {
       final value = renderContext.cell.value.toString();
-      final bool isActive = value == 'Active';
-      return Text(
-        value,
-        style: TextStyle(
-          color: isActive ? Colors.green : Colors.red,
-          fontWeight: FontWeight.bold,
-          fontSize: 13,
-        ),
-      );
+      final color = switch (value) {
+        'Inactive' => Colors.red,
+        'Active' => Colors.green,
+        'Suspend Trading' => Colors.orange,
+        'Suspend Login' => Colors.amber,
+        _ => defaultTextColor,
+      };
+      return text(value, color: color, weight: FontWeight.bold);
     }
 
-    final List<TrinaColumn> columns = [
-      TrinaColumn(
+    Widget flagRenderer(TrinaColumnRendererContext renderContext) => Center(
+      child: Text(
+        renderContext.cell.value == 'Y' ? '✔️' : '❌',
+        style: const TextStyle(fontSize: 14),
+      ),
+    );
+
+    TrinaColumn column(
+      String title,
+      String field,
+      double width, {
+      TrinaColumnFrozen frozen = TrinaColumnFrozen.none,
+      TrinaColumnRenderer? renderer,
+    }) => TrinaColumn(
+      frozen: frozen,
+      title: title,
+      field: field,
+      type: TrinaColumnType.text(),
+      width: width,
+      renderer: renderer,
+      readOnly: true,
+    );
+
+    final columns = [
+      column('Login Id', 'loginId', 120, frozen: TrinaColumnFrozen.start),
+      column(
+        'Email',
+        'email',
+        220,
         frozen: TrinaColumnFrozen.start,
-        title: 'Login Id',
-        field: 'loginId',
-        type: TrinaColumnType.text(),
-        width: 120,
-        readOnly: true,
+        renderer: approvalRenderer((user) => user.isEmailApproved),
       ),
-      TrinaColumn(
-        frozen: TrinaColumnFrozen.start,
-        title: 'Email',
-        field: 'email',
-        type: TrinaColumnType.text(),
-        width: 220,
-        readOnly: true,
+      column('Email Approved At', 'emailApprovedAt', 160),
+      column(
+        'Handphone No',
+        'phoneNumber',
+        150,
+        renderer: approvalRenderer((user) => user.isPhoneNumberApproved),
       ),
-      TrinaColumn(
-        title: 'Email Approved At',
-        field: 'approvedBy',
-        type: TrinaColumnType.text(),
-        width: 160,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'Handphone No',
-        field: 'handphoneNo',
-        type: TrinaColumnType.text(),
-        width: 150,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'Handphone',
-        field: 'handphone',
-        type: TrinaColumnType.text(),
-        width: 120,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'Birth Date',
-        field: 'birthDate',
-        type: TrinaColumnType.text(),
-        width: 150,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'Login Type',
-        field: 'loginType',
-        type: TrinaColumnType.text(),
-        width: 150,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'Status',
-        field: 'status',
-        type: TrinaColumnType.text(),
-        width: 150,
-        renderer: statusRenderer,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'PWD Retry',
-        field: 'errorPwdRetry',
-        type: TrinaColumnType.text(),
-        width: 100,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'PIN Retry',
-        field: 'errorPinRetry',
-        type: TrinaColumnType.text(),
-        width: 100,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'Account Expired',
-        field: 'accountExpired',
-        type: TrinaColumnType.text(),
-        width: 150,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'Created At',
-        field: 'created',
-        type: TrinaColumnType.text(),
-        // Reserve room for the complete API date-time value and the cell
-        // padding, rather than truncating the date with an ellipsis.
-        width: 180,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'Sales Or Branch',
-        field: 'salesOrBranch',
-        type: TrinaColumnType.text(),
-        width: 150,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'View Only',
-        field: 'viewOnly',
-        type: TrinaColumnType.text(),
-        width: 150,
-        renderer: permissionRenderer,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'Syariah',
-        field: 'syariah',
-        type: TrinaColumnType.text(),
-        width: 110,
-        renderer: permissionRenderer,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'Delayed',
-        field: 'delayed',
-        type: TrinaColumnType.text(),
-        width: 100,
-        renderer: permissionRenderer,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'VIP',
-        field: 'vip',
-        type: TrinaColumnType.text(),
-        width: 100,
-        renderer: permissionRenderer,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'Research',
-        field: 'research',
-        type: TrinaColumnType.text(),
-        width: 100,
-        renderer: permissionRenderer,
-        readOnly: true,
-      ),
-      TrinaColumn(
-        title: 'Announcement',
-        field: 'announcement',
-        type: TrinaColumnType.text(),
-        width: 100,
-        renderer: permissionRenderer,
-        readOnly: true,
-      ),
+      column('Handphone No Approved At', 'phoneNumberApprovedAt', 200),
+      column('Birth Date', 'birthDate', 120),
+      column('Login Type', 'loginType', 160),
+      column('Status', 'status', 150, renderer: statusRenderer),
+      column('PWD Retry', 'errorPwdRetry', 100),
+      column('PIN Retry', 'errorPinRetry', 100),
+      column('Account Expired', 'accountExpired', 150),
+      column('Created At', 'created', 120),
+      column('Sales Or Branch', 'salesOrBranch', 150),
+      column('View Only', 'viewOnly', 110, renderer: flagRenderer),
+      column('Syariah', 'syariah', 100, renderer: flagRenderer),
+      column('Delayed', 'delayed', 100, renderer: flagRenderer),
+      column('VIP', 'vip', 100, renderer: flagRenderer),
+      column('Research', 'research', 100, renderer: flagRenderer),
+      column('Announcement', 'announcement', 130, renderer: flagRenderer),
     ];
 
-    final rows = _buildRows(dataList);
+    String flag(bool value) => value ? 'Y' : 'N';
+    String orDash(String value) => value.isEmpty ? '-' : value;
 
-    return Stack(
-      children: [
-        AppDataGrid(
-          columns: columns,
-          rows: rows,
-          mode: TrinaGridMode.selectWithOneTap,
-          onLoaded: _onGridLoaded,
-          onSelected: (event) {
-            final rowIndex = event.rowIdx as int?;
-            final currentState = context.read<OnlineIdBloc>().state;
-            currentState.maybeWhen(
-              loaded: (currentData, _, _, _) {
-                if (rowIndex == null ||
-                    rowIndex < 0 ||
-                    rowIndex >= currentData.length) {
-                  return;
-                }
-                context.read<OnlineIdBloc>().add(
-                  OnlineIdEvent.selectOnlineId(currentData[rowIndex]),
-                );
-              },
-              orElse: () {},
-            );
-          },
-        ),
-        if (isLoadingMore)
-          const Align(
-            alignment: Alignment.bottomCenter,
-            child: Padding(
-              padding: EdgeInsets.all(12),
-              child: SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
-  List<TrinaRow> _buildRows(Iterable<OnlineIdModel> dataList) {
-    return dataList.map((data) {
-      bool hasPermission(int bitOffset) {
-        return (data.permissions & (1 << bitOffset)) != 0;
-      }
-
+    final rows = users.map((user) {
       return TrinaRow(
         cells: {
-          'loginId': TrinaCell(value: data.loginId),
-          'email': TrinaCell(value: data.email),
-          'approvedBy': TrinaCell(
-            value: data.emailApprovedAt != '-'
-                ? data.emailApprovedAt
-                : data.approvedBy,
+          'loginId': TrinaCell(value: user.loginId),
+          'email': TrinaCell(value: user.email),
+          'emailApprovedAt': TrinaCell(value: orDash(user.emailApprovedAt)),
+          'phoneNumber': TrinaCell(value: user.phoneNumber),
+          'phoneNumberApprovedAt': TrinaCell(
+            value: orDash(user.phoneNumberApprovedAt),
           ),
-          'handphoneNo': TrinaCell(value: data.handphoneNo),
-          'handphone': TrinaCell(value: data.handphone),
-          'birthDate': TrinaCell(value: data.birthDate),
-          'loginType': TrinaCell(value: _getLoginTypeName(data.loginType)),
-          'status': TrinaCell(value: data.status == 1 ? 'Active' : 'Inactive'),
-          'errorPinRetry': TrinaCell(value: data.errorPinRetry.toString()),
-          'accountExpired': TrinaCell(value: data.accountExpired.toString()),
-          'created': TrinaCell(value: data.created),
-          'salesOrBranch': TrinaCell(value: data.salesId),
-          'viewOnly': TrinaCell(value: hasPermission(0) ? 'Y' : 'N'),
-          'syariah': TrinaCell(value: hasPermission(1) ? 'Y' : 'N'),
-          'delayed': TrinaCell(value: hasPermission(2) ? 'Y' : 'N'),
-          'vip': TrinaCell(value: hasPermission(3) ? 'Y' : 'N'),
-          'research': TrinaCell(value: hasPermission(4) ? 'Y' : 'N'),
-          'announcement': TrinaCell(value: hasPermission(5) ? 'Y' : 'N'),
+          'birthDate': TrinaCell(value: orDash(user.birthDate)),
+          'loginType': TrinaCell(value: user.loginTypeLabel),
+          'status': TrinaCell(value: user.statusLabel),
+          'errorPwdRetry': TrinaCell(value: user.errorPwdRetry.toString()),
+          'errorPinRetry': TrinaCell(value: user.errorPinRetry.toString()),
+          'accountExpired': TrinaCell(
+            value: user.accountExpired.isEmpty
+                ? 'Never Expired'
+                : AppDateFormatter.toDayMonthYear(user.accountExpired),
+          ),
+          'created': TrinaCell(
+            value: AppDateFormatter.toDayMonthYear(user.created),
+          ),
+          'salesOrBranch': TrinaCell(value: orDash(user.salesId)),
+          'viewOnly': TrinaCell(value: flag(user.viewOnly)),
+          'syariah': TrinaCell(value: flag(user.syariah)),
+          'delayed': TrinaCell(value: flag(user.delayed)),
+          'vip': TrinaCell(value: flag(user.vip)),
+          'research': TrinaCell(value: flag(user.research)),
+          'announcement': TrinaCell(value: flag(user.announcement)),
         },
       );
     }).toList();
-  }
 
-  String _getLoginTypeName(int type) {
-    switch (type) {
-      case 1:
-        return 'Client';
-      case 2:
-        return 'Sales';
-      case 3:
-        return 'Branch';
-      case 0:
-        return 'Demo Account';
-      default:
-        return 'Tipe Lain ($type)';
-    }
+    return AppDataGrid(
+      key: ValueKey(users),
+      columns: columns,
+      rows: rows,
+      mode: TrinaGridMode.selectWithOneTap,
+      onSelected: (event) {
+        // Resolve by LoginId: the row index changes when a column is sorted.
+        final TrinaRow? row = event.row;
+        final loginId = row?.cells['loginId']?.value?.toString();
+        context.read<OnlineIdBloc>().add(
+          SelectOnlineId(loginId == null ? null : usersByLoginId[loginId]),
+        );
+      },
+    );
   }
 }

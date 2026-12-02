@@ -20,6 +20,12 @@
             "request": "launch",
             "type": "dart",
             "flutterMode": "release"
+        },
+        {
+            "name": "el_csadmin (update test)",
+            "request": "launch",
+            "type": "dart",
+            "args": ["--dart-define-from-file=config/local.json"]
         }
     ]
 }

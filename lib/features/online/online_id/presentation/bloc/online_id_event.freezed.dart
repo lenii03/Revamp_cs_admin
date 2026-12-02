@@ -56,18 +56,23 @@ extension OnlineIdEventPatterns on OnlineIdEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _FetchOnlineIds value)?  fetchOnlineIds,TResult Function( _LoadMoreOnlineIds value)?  loadMoreOnlineIds,TResult Function( _AddOnlineId value)?  addOnlineId,TResult Function( _EditOnlineId value)?  editOnlineId,TResult Function( _DeleteOnlineId value)?  deleteOnlineId,TResult Function( _ResetOnlineId value)?  resetOnlineId,TResult Function( _SelectOnlineId value)?  selectOnlineId,TResult Function( _SearchOnlineIds value)?  searchOnlineIds,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( FetchOnlineIds value)?  fetchOnlineIds,TResult Function( LoadOnlineUserSuggestions value)?  loadOnlineUserSuggestions,TResult Function( SearchOnlineIds value)?  searchOnlineIds,TResult Function( ChangeOnlineIdPage value)?  changeOnlineIdPage,TResult Function( ChangeOnlineIdPageSize value)?  changeOnlineIdPageSize,TResult Function( SelectOnlineId value)?  selectOnlineId,TResult Function( AddOnlineId value)?  addOnlineId,TResult Function( EditOnlineId value)?  editOnlineId,TResult Function( DeleteOnlineId value)?  deleteOnlineId,TResult Function( LinkOnlineIdAccounts value)?  linkOnlineIdAccounts,TResult Function( UpdateOnlineIdStatus value)?  updateOnlineIdStatus,TResult Function( SendOpeningAccountEmail value)?  sendOpeningAccountEmail,TResult Function( ResetOnlineId value)?  resetOnlineId,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _FetchOnlineIds() when fetchOnlineIds != null:
-return fetchOnlineIds(_that);case _LoadMoreOnlineIds() when loadMoreOnlineIds != null:
-return loadMoreOnlineIds(_that);case _AddOnlineId() when addOnlineId != null:
-return addOnlineId(_that);case _EditOnlineId() when editOnlineId != null:
-return editOnlineId(_that);case _DeleteOnlineId() when deleteOnlineId != null:
-return deleteOnlineId(_that);case _ResetOnlineId() when resetOnlineId != null:
-return resetOnlineId(_that);case _SelectOnlineId() when selectOnlineId != null:
-return selectOnlineId(_that);case _SearchOnlineIds() when searchOnlineIds != null:
-return searchOnlineIds(_that);case _:
+case FetchOnlineIds() when fetchOnlineIds != null:
+return fetchOnlineIds(_that);case LoadOnlineUserSuggestions() when loadOnlineUserSuggestions != null:
+return loadOnlineUserSuggestions(_that);case SearchOnlineIds() when searchOnlineIds != null:
+return searchOnlineIds(_that);case ChangeOnlineIdPage() when changeOnlineIdPage != null:
+return changeOnlineIdPage(_that);case ChangeOnlineIdPageSize() when changeOnlineIdPageSize != null:
+return changeOnlineIdPageSize(_that);case SelectOnlineId() when selectOnlineId != null:
+return selectOnlineId(_that);case AddOnlineId() when addOnlineId != null:
+return addOnlineId(_that);case EditOnlineId() when editOnlineId != null:
+return editOnlineId(_that);case DeleteOnlineId() when deleteOnlineId != null:
+return deleteOnlineId(_that);case LinkOnlineIdAccounts() when linkOnlineIdAccounts != null:
+return linkOnlineIdAccounts(_that);case UpdateOnlineIdStatus() when updateOnlineIdStatus != null:
+return updateOnlineIdStatus(_that);case SendOpeningAccountEmail() when sendOpeningAccountEmail != null:
+return sendOpeningAccountEmail(_that);case ResetOnlineId() when resetOnlineId != null:
+return resetOnlineId(_that);case _:
   return orElse();
 
 }
@@ -85,18 +90,23 @@ return searchOnlineIds(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _FetchOnlineIds value)  fetchOnlineIds,required TResult Function( _LoadMoreOnlineIds value)  loadMoreOnlineIds,required TResult Function( _AddOnlineId value)  addOnlineId,required TResult Function( _EditOnlineId value)  editOnlineId,required TResult Function( _DeleteOnlineId value)  deleteOnlineId,required TResult Function( _ResetOnlineId value)  resetOnlineId,required TResult Function( _SelectOnlineId value)  selectOnlineId,required TResult Function( _SearchOnlineIds value)  searchOnlineIds,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( FetchOnlineIds value)  fetchOnlineIds,required TResult Function( LoadOnlineUserSuggestions value)  loadOnlineUserSuggestions,required TResult Function( SearchOnlineIds value)  searchOnlineIds,required TResult Function( ChangeOnlineIdPage value)  changeOnlineIdPage,required TResult Function( ChangeOnlineIdPageSize value)  changeOnlineIdPageSize,required TResult Function( SelectOnlineId value)  selectOnlineId,required TResult Function( AddOnlineId value)  addOnlineId,required TResult Function( EditOnlineId value)  editOnlineId,required TResult Function( DeleteOnlineId value)  deleteOnlineId,required TResult Function( LinkOnlineIdAccounts value)  linkOnlineIdAccounts,required TResult Function( UpdateOnlineIdStatus value)  updateOnlineIdStatus,required TResult Function( SendOpeningAccountEmail value)  sendOpeningAccountEmail,required TResult Function( ResetOnlineId value)  resetOnlineId,}){
 final _that = this;
 switch (_that) {
-case _FetchOnlineIds():
-return fetchOnlineIds(_that);case _LoadMoreOnlineIds():
-return loadMoreOnlineIds(_that);case _AddOnlineId():
-return addOnlineId(_that);case _EditOnlineId():
-return editOnlineId(_that);case _DeleteOnlineId():
-return deleteOnlineId(_that);case _ResetOnlineId():
-return resetOnlineId(_that);case _SelectOnlineId():
-return selectOnlineId(_that);case _SearchOnlineIds():
-return searchOnlineIds(_that);case _:
+case FetchOnlineIds():
+return fetchOnlineIds(_that);case LoadOnlineUserSuggestions():
+return loadOnlineUserSuggestions(_that);case SearchOnlineIds():
+return searchOnlineIds(_that);case ChangeOnlineIdPage():
+return changeOnlineIdPage(_that);case ChangeOnlineIdPageSize():
+return changeOnlineIdPageSize(_that);case SelectOnlineId():
+return selectOnlineId(_that);case AddOnlineId():
+return addOnlineId(_that);case EditOnlineId():
+return editOnlineId(_that);case DeleteOnlineId():
+return deleteOnlineId(_that);case LinkOnlineIdAccounts():
+return linkOnlineIdAccounts(_that);case UpdateOnlineIdStatus():
+return updateOnlineIdStatus(_that);case SendOpeningAccountEmail():
+return sendOpeningAccountEmail(_that);case ResetOnlineId():
+return resetOnlineId(_that);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -113,18 +123,23 @@ return searchOnlineIds(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _FetchOnlineIds value)?  fetchOnlineIds,TResult? Function( _LoadMoreOnlineIds value)?  loadMoreOnlineIds,TResult? Function( _AddOnlineId value)?  addOnlineId,TResult? Function( _EditOnlineId value)?  editOnlineId,TResult? Function( _DeleteOnlineId value)?  deleteOnlineId,TResult? Function( _ResetOnlineId value)?  resetOnlineId,TResult? Function( _SelectOnlineId value)?  selectOnlineId,TResult? Function( _SearchOnlineIds value)?  searchOnlineIds,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( FetchOnlineIds value)?  fetchOnlineIds,TResult? Function( LoadOnlineUserSuggestions value)?  loadOnlineUserSuggestions,TResult? Function( SearchOnlineIds value)?  searchOnlineIds,TResult? Function( ChangeOnlineIdPage value)?  changeOnlineIdPage,TResult? Function( ChangeOnlineIdPageSize value)?  changeOnlineIdPageSize,TResult? Function( SelectOnlineId value)?  selectOnlineId,TResult? Function( AddOnlineId value)?  addOnlineId,TResult? Function( EditOnlineId value)?  editOnlineId,TResult? Function( DeleteOnlineId value)?  deleteOnlineId,TResult? Function( LinkOnlineIdAccounts value)?  linkOnlineIdAccounts,TResult? Function( UpdateOnlineIdStatus value)?  updateOnlineIdStatus,TResult? Function( SendOpeningAccountEmail value)?  sendOpeningAccountEmail,TResult? Function( ResetOnlineId value)?  resetOnlineId,}){
 final _that = this;
 switch (_that) {
-case _FetchOnlineIds() when fetchOnlineIds != null:
-return fetchOnlineIds(_that);case _LoadMoreOnlineIds() when loadMoreOnlineIds != null:
-return loadMoreOnlineIds(_that);case _AddOnlineId() when addOnlineId != null:
-return addOnlineId(_that);case _EditOnlineId() when editOnlineId != null:
-return editOnlineId(_that);case _DeleteOnlineId() when deleteOnlineId != null:
-return deleteOnlineId(_that);case _ResetOnlineId() when resetOnlineId != null:
-return resetOnlineId(_that);case _SelectOnlineId() when selectOnlineId != null:
-return selectOnlineId(_that);case _SearchOnlineIds() when searchOnlineIds != null:
-return searchOnlineIds(_that);case _:
+case FetchOnlineIds() when fetchOnlineIds != null:
+return fetchOnlineIds(_that);case LoadOnlineUserSuggestions() when loadOnlineUserSuggestions != null:
+return loadOnlineUserSuggestions(_that);case SearchOnlineIds() when searchOnlineIds != null:
+return searchOnlineIds(_that);case ChangeOnlineIdPage() when changeOnlineIdPage != null:
+return changeOnlineIdPage(_that);case ChangeOnlineIdPageSize() when changeOnlineIdPageSize != null:
+return changeOnlineIdPageSize(_that);case SelectOnlineId() when selectOnlineId != null:
+return selectOnlineId(_that);case AddOnlineId() when addOnlineId != null:
+return addOnlineId(_that);case EditOnlineId() when editOnlineId != null:
+return editOnlineId(_that);case DeleteOnlineId() when deleteOnlineId != null:
+return deleteOnlineId(_that);case LinkOnlineIdAccounts() when linkOnlineIdAccounts != null:
+return linkOnlineIdAccounts(_that);case UpdateOnlineIdStatus() when updateOnlineIdStatus != null:
+return updateOnlineIdStatus(_that);case SendOpeningAccountEmail() when sendOpeningAccountEmail != null:
+return sendOpeningAccountEmail(_that);case ResetOnlineId() when resetOnlineId != null:
+return resetOnlineId(_that);case _:
   return null;
 
 }
@@ -141,17 +156,22 @@ return searchOnlineIds(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  fetchOnlineIds,TResult Function()?  loadMoreOnlineIds,TResult Function( Map<String, dynamic> data)?  addOnlineId,TResult Function( Map<String, dynamic> data)?  editOnlineId,TResult Function( String loginId)?  deleteOnlineId,TResult Function( String loginId,  String resetType)?  resetOnlineId,TResult Function( OnlineIdModel selectedUser)?  selectOnlineId,TResult Function( String query)?  searchOnlineIds,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int? page,  int? pageSize)?  fetchOnlineIds,TResult Function()?  loadOnlineUserSuggestions,TResult Function( String query)?  searchOnlineIds,TResult Function( int page)?  changeOnlineIdPage,TResult Function( int pageSize)?  changeOnlineIdPageSize,TResult Function( OnlineUser? selectedUser)?  selectOnlineId,TResult Function( SaveOnlineUserParams params)?  addOnlineId,TResult Function( SaveOnlineUserParams params)?  editOnlineId,TResult Function( OnlineUser user)?  deleteOnlineId,TResult Function( Map<String, dynamic> payload)?  linkOnlineIdAccounts,TResult Function( String loginId,  int status)?  updateOnlineIdStatus,TResult Function( String loginId)?  sendOpeningAccountEmail,TResult Function( String loginId,  String resetType)?  resetOnlineId,required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _FetchOnlineIds() when fetchOnlineIds != null:
-return fetchOnlineIds();case _LoadMoreOnlineIds() when loadMoreOnlineIds != null:
-return loadMoreOnlineIds();case _AddOnlineId() when addOnlineId != null:
-return addOnlineId(_that.data);case _EditOnlineId() when editOnlineId != null:
-return editOnlineId(_that.data);case _DeleteOnlineId() when deleteOnlineId != null:
-return deleteOnlineId(_that.loginId);case _ResetOnlineId() when resetOnlineId != null:
-return resetOnlineId(_that.loginId,_that.resetType);case _SelectOnlineId() when selectOnlineId != null:
-return selectOnlineId(_that.selectedUser);case _SearchOnlineIds() when searchOnlineIds != null:
-return searchOnlineIds(_that.query);case _:
+case FetchOnlineIds() when fetchOnlineIds != null:
+return fetchOnlineIds(_that.page,_that.pageSize);case LoadOnlineUserSuggestions() when loadOnlineUserSuggestions != null:
+return loadOnlineUserSuggestions();case SearchOnlineIds() when searchOnlineIds != null:
+return searchOnlineIds(_that.query);case ChangeOnlineIdPage() when changeOnlineIdPage != null:
+return changeOnlineIdPage(_that.page);case ChangeOnlineIdPageSize() when changeOnlineIdPageSize != null:
+return changeOnlineIdPageSize(_that.pageSize);case SelectOnlineId() when selectOnlineId != null:
+return selectOnlineId(_that.selectedUser);case AddOnlineId() when addOnlineId != null:
+return addOnlineId(_that.params);case EditOnlineId() when editOnlineId != null:
+return editOnlineId(_that.params);case DeleteOnlineId() when deleteOnlineId != null:
+return deleteOnlineId(_that.user);case LinkOnlineIdAccounts() when linkOnlineIdAccounts != null:
+return linkOnlineIdAccounts(_that.payload);case UpdateOnlineIdStatus() when updateOnlineIdStatus != null:
+return updateOnlineIdStatus(_that.loginId,_that.status);case SendOpeningAccountEmail() when sendOpeningAccountEmail != null:
+return sendOpeningAccountEmail(_that.loginId);case ResetOnlineId() when resetOnlineId != null:
+return resetOnlineId(_that.loginId,_that.resetType);case _:
   return orElse();
 
 }
@@ -169,17 +189,22 @@ return searchOnlineIds(_that.query);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  fetchOnlineIds,required TResult Function()  loadMoreOnlineIds,required TResult Function( Map<String, dynamic> data)  addOnlineId,required TResult Function( Map<String, dynamic> data)  editOnlineId,required TResult Function( String loginId)  deleteOnlineId,required TResult Function( String loginId,  String resetType)  resetOnlineId,required TResult Function( OnlineIdModel selectedUser)  selectOnlineId,required TResult Function( String query)  searchOnlineIds,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int? page,  int? pageSize)  fetchOnlineIds,required TResult Function()  loadOnlineUserSuggestions,required TResult Function( String query)  searchOnlineIds,required TResult Function( int page)  changeOnlineIdPage,required TResult Function( int pageSize)  changeOnlineIdPageSize,required TResult Function( OnlineUser? selectedUser)  selectOnlineId,required TResult Function( SaveOnlineUserParams params)  addOnlineId,required TResult Function( SaveOnlineUserParams params)  editOnlineId,required TResult Function( OnlineUser user)  deleteOnlineId,required TResult Function( Map<String, dynamic> payload)  linkOnlineIdAccounts,required TResult Function( String loginId,  int status)  updateOnlineIdStatus,required TResult Function( String loginId)  sendOpeningAccountEmail,required TResult Function( String loginId,  String resetType)  resetOnlineId,}) {final _that = this;
 switch (_that) {
-case _FetchOnlineIds():
-return fetchOnlineIds();case _LoadMoreOnlineIds():
-return loadMoreOnlineIds();case _AddOnlineId():
-return addOnlineId(_that.data);case _EditOnlineId():
-return editOnlineId(_that.data);case _DeleteOnlineId():
-return deleteOnlineId(_that.loginId);case _ResetOnlineId():
-return resetOnlineId(_that.loginId,_that.resetType);case _SelectOnlineId():
-return selectOnlineId(_that.selectedUser);case _SearchOnlineIds():
-return searchOnlineIds(_that.query);case _:
+case FetchOnlineIds():
+return fetchOnlineIds(_that.page,_that.pageSize);case LoadOnlineUserSuggestions():
+return loadOnlineUserSuggestions();case SearchOnlineIds():
+return searchOnlineIds(_that.query);case ChangeOnlineIdPage():
+return changeOnlineIdPage(_that.page);case ChangeOnlineIdPageSize():
+return changeOnlineIdPageSize(_that.pageSize);case SelectOnlineId():
+return selectOnlineId(_that.selectedUser);case AddOnlineId():
+return addOnlineId(_that.params);case EditOnlineId():
+return editOnlineId(_that.params);case DeleteOnlineId():
+return deleteOnlineId(_that.user);case LinkOnlineIdAccounts():
+return linkOnlineIdAccounts(_that.payload);case UpdateOnlineIdStatus():
+return updateOnlineIdStatus(_that.loginId,_that.status);case SendOpeningAccountEmail():
+return sendOpeningAccountEmail(_that.loginId);case ResetOnlineId():
+return resetOnlineId(_that.loginId,_that.resetType);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -196,17 +221,22 @@ return searchOnlineIds(_that.query);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  fetchOnlineIds,TResult? Function()?  loadMoreOnlineIds,TResult? Function( Map<String, dynamic> data)?  addOnlineId,TResult? Function( Map<String, dynamic> data)?  editOnlineId,TResult? Function( String loginId)?  deleteOnlineId,TResult? Function( String loginId,  String resetType)?  resetOnlineId,TResult? Function( OnlineIdModel selectedUser)?  selectOnlineId,TResult? Function( String query)?  searchOnlineIds,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int? page,  int? pageSize)?  fetchOnlineIds,TResult? Function()?  loadOnlineUserSuggestions,TResult? Function( String query)?  searchOnlineIds,TResult? Function( int page)?  changeOnlineIdPage,TResult? Function( int pageSize)?  changeOnlineIdPageSize,TResult? Function( OnlineUser? selectedUser)?  selectOnlineId,TResult? Function( SaveOnlineUserParams params)?  addOnlineId,TResult? Function( SaveOnlineUserParams params)?  editOnlineId,TResult? Function( OnlineUser user)?  deleteOnlineId,TResult? Function( Map<String, dynamic> payload)?  linkOnlineIdAccounts,TResult? Function( String loginId,  int status)?  updateOnlineIdStatus,TResult? Function( String loginId)?  sendOpeningAccountEmail,TResult? Function( String loginId,  String resetType)?  resetOnlineId,}) {final _that = this;
 switch (_that) {
-case _FetchOnlineIds() when fetchOnlineIds != null:
-return fetchOnlineIds();case _LoadMoreOnlineIds() when loadMoreOnlineIds != null:
-return loadMoreOnlineIds();case _AddOnlineId() when addOnlineId != null:
-return addOnlineId(_that.data);case _EditOnlineId() when editOnlineId != null:
-return editOnlineId(_that.data);case _DeleteOnlineId() when deleteOnlineId != null:
-return deleteOnlineId(_that.loginId);case _ResetOnlineId() when resetOnlineId != null:
-return resetOnlineId(_that.loginId,_that.resetType);case _SelectOnlineId() when selectOnlineId != null:
-return selectOnlineId(_that.selectedUser);case _SearchOnlineIds() when searchOnlineIds != null:
-return searchOnlineIds(_that.query);case _:
+case FetchOnlineIds() when fetchOnlineIds != null:
+return fetchOnlineIds(_that.page,_that.pageSize);case LoadOnlineUserSuggestions() when loadOnlineUserSuggestions != null:
+return loadOnlineUserSuggestions();case SearchOnlineIds() when searchOnlineIds != null:
+return searchOnlineIds(_that.query);case ChangeOnlineIdPage() when changeOnlineIdPage != null:
+return changeOnlineIdPage(_that.page);case ChangeOnlineIdPageSize() when changeOnlineIdPageSize != null:
+return changeOnlineIdPageSize(_that.pageSize);case SelectOnlineId() when selectOnlineId != null:
+return selectOnlineId(_that.selectedUser);case AddOnlineId() when addOnlineId != null:
+return addOnlineId(_that.params);case EditOnlineId() when editOnlineId != null:
+return editOnlineId(_that.params);case DeleteOnlineId() when deleteOnlineId != null:
+return deleteOnlineId(_that.user);case LinkOnlineIdAccounts() when linkOnlineIdAccounts != null:
+return linkOnlineIdAccounts(_that.payload);case UpdateOnlineIdStatus() when updateOnlineIdStatus != null:
+return updateOnlineIdStatus(_that.loginId,_that.status);case SendOpeningAccountEmail() when sendOpeningAccountEmail != null:
+return sendOpeningAccountEmail(_that.loginId);case ResetOnlineId() when resetOnlineId != null:
+return resetOnlineId(_that.loginId,_that.resetType);case _:
   return null;
 
 }
@@ -217,9 +247,77 @@ return searchOnlineIds(_that.query);case _:
 /// @nodoc
 
 
-class _FetchOnlineIds implements OnlineIdEvent {
-  const _FetchOnlineIds();
+class FetchOnlineIds implements OnlineIdEvent {
+  const FetchOnlineIds({this.page, this.pageSize});
+  
 
+ final  int? page;
+ final  int? pageSize;
+
+/// Create a copy of OnlineIdEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$FetchOnlineIdsCopyWith<FetchOnlineIds> get copyWith => _$FetchOnlineIdsCopyWithImpl<FetchOnlineIds>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FetchOnlineIds&&(identical(other.page, page) || other.page == page)&&(identical(other.pageSize, pageSize) || other.pageSize == pageSize));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,page,pageSize);
+
+@override
+String toString() {
+  return 'OnlineIdEvent.fetchOnlineIds(page: $page, pageSize: $pageSize)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $FetchOnlineIdsCopyWith<$Res> implements $OnlineIdEventCopyWith<$Res> {
+  factory $FetchOnlineIdsCopyWith(FetchOnlineIds value, $Res Function(FetchOnlineIds) _then) = _$FetchOnlineIdsCopyWithImpl;
+@useResult
+$Res call({
+ int? page, int? pageSize
+});
+
+
+
+
+}
+/// @nodoc
+class _$FetchOnlineIdsCopyWithImpl<$Res>
+    implements $FetchOnlineIdsCopyWith<$Res> {
+  _$FetchOnlineIdsCopyWithImpl(this._self, this._then);
+
+  final FetchOnlineIds _self;
+  final $Res Function(FetchOnlineIds) _then;
+
+/// Create a copy of OnlineIdEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? page = freezed,Object? pageSize = freezed,}) {
+  return _then(FetchOnlineIds(
+page: freezed == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
+as int?,pageSize: freezed == pageSize ? _self.pageSize : pageSize // ignore: cast_nullable_to_non_nullable
+as int?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class LoadOnlineUserSuggestions implements OnlineIdEvent {
+  const LoadOnlineUserSuggestions();
+  
 
 
 
@@ -228,7 +326,7 @@ class _FetchOnlineIds implements OnlineIdEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _FetchOnlineIds);
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoadOnlineUserSuggestions);
 }
 
 
@@ -237,7 +335,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'OnlineIdEvent.fetchOnlineIds()';
+  return 'OnlineIdEvent.loadOnlineUserSuggestions()';
 }
 
 
@@ -249,385 +347,9 @@ String toString() {
 /// @nodoc
 
 
-class _LoadMoreOnlineIds implements OnlineIdEvent {
-  const _LoadMoreOnlineIds();
-
-
-
-
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoadMoreOnlineIds);
-}
-
-
-@override
-int get hashCode => runtimeType.hashCode;
-
-@override
-String toString() {
-  return 'OnlineIdEvent.loadMoreOnlineIds()';
-}
-
-
-}
-
-
-
-
-/// @nodoc
-
-
-class _AddOnlineId implements OnlineIdEvent {
-  const _AddOnlineId( Map<String, dynamic> data): _data = data;
-
-
- final  Map<String, dynamic> _data;
- Map<String, dynamic> get data {
-  if (_data is EqualUnmodifiableMapView) return _data;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableMapView(_data);
-}
-
-
-/// Create a copy of OnlineIdEvent
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$AddOnlineIdCopyWith<_AddOnlineId> get copyWith => __$AddOnlineIdCopyWithImpl<_AddOnlineId>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AddOnlineId&&const DeepCollectionEquality().equals(other._data, _data));
-}
-
-
-@override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_data));
-
-@override
-String toString() {
-  return 'OnlineIdEvent.addOnlineId(data: $data)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$AddOnlineIdCopyWith<$Res> implements $OnlineIdEventCopyWith<$Res> {
-  factory _$AddOnlineIdCopyWith(_AddOnlineId value, $Res Function(_AddOnlineId) _then) = __$AddOnlineIdCopyWithImpl;
-@useResult
-$Res call({
- Map<String, dynamic> data
-});
-
-
-
-
-}
-/// @nodoc
-class __$AddOnlineIdCopyWithImpl<$Res>
-    implements _$AddOnlineIdCopyWith<$Res> {
-  __$AddOnlineIdCopyWithImpl(this._self, this._then);
-
-  final _AddOnlineId _self;
-  final $Res Function(_AddOnlineId) _then;
-
-/// Create a copy of OnlineIdEvent
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? data = null,}) {
-  return _then(_AddOnlineId(
-null == data ? _self._data : data // ignore: cast_nullable_to_non_nullable
-as Map<String, dynamic>,
-  ));
-}
-
-
-}
-
-/// @nodoc
-
-
-class _EditOnlineId implements OnlineIdEvent {
-  const _EditOnlineId( Map<String, dynamic> data): _data = data;
-
-
- final  Map<String, dynamic> _data;
- Map<String, dynamic> get data {
-  if (_data is EqualUnmodifiableMapView) return _data;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableMapView(_data);
-}
-
-
-/// Create a copy of OnlineIdEvent
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$EditOnlineIdCopyWith<_EditOnlineId> get copyWith => __$EditOnlineIdCopyWithImpl<_EditOnlineId>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _EditOnlineId&&const DeepCollectionEquality().equals(other._data, _data));
-}
-
-
-@override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_data));
-
-@override
-String toString() {
-  return 'OnlineIdEvent.editOnlineId(data: $data)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$EditOnlineIdCopyWith<$Res> implements $OnlineIdEventCopyWith<$Res> {
-  factory _$EditOnlineIdCopyWith(_EditOnlineId value, $Res Function(_EditOnlineId) _then) = __$EditOnlineIdCopyWithImpl;
-@useResult
-$Res call({
- Map<String, dynamic> data
-});
-
-
-
-
-}
-/// @nodoc
-class __$EditOnlineIdCopyWithImpl<$Res>
-    implements _$EditOnlineIdCopyWith<$Res> {
-  __$EditOnlineIdCopyWithImpl(this._self, this._then);
-
-  final _EditOnlineId _self;
-  final $Res Function(_EditOnlineId) _then;
-
-/// Create a copy of OnlineIdEvent
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? data = null,}) {
-  return _then(_EditOnlineId(
-null == data ? _self._data : data // ignore: cast_nullable_to_non_nullable
-as Map<String, dynamic>,
-  ));
-}
-
-
-}
-
-/// @nodoc
-
-
-class _DeleteOnlineId implements OnlineIdEvent {
-  const _DeleteOnlineId(this.loginId);
-
-
- final  String loginId;
-
-/// Create a copy of OnlineIdEvent
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$DeleteOnlineIdCopyWith<_DeleteOnlineId> get copyWith => __$DeleteOnlineIdCopyWithImpl<_DeleteOnlineId>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeleteOnlineId&&(identical(other.loginId, loginId) || other.loginId == loginId));
-}
-
-
-@override
-int get hashCode => Object.hash(runtimeType,loginId);
-
-@override
-String toString() {
-  return 'OnlineIdEvent.deleteOnlineId(loginId: $loginId)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$DeleteOnlineIdCopyWith<$Res> implements $OnlineIdEventCopyWith<$Res> {
-  factory _$DeleteOnlineIdCopyWith(_DeleteOnlineId value, $Res Function(_DeleteOnlineId) _then) = __$DeleteOnlineIdCopyWithImpl;
-@useResult
-$Res call({
- String loginId
-});
-
-
-
-
-}
-/// @nodoc
-class __$DeleteOnlineIdCopyWithImpl<$Res>
-    implements _$DeleteOnlineIdCopyWith<$Res> {
-  __$DeleteOnlineIdCopyWithImpl(this._self, this._then);
-
-  final _DeleteOnlineId _self;
-  final $Res Function(_DeleteOnlineId) _then;
-
-/// Create a copy of OnlineIdEvent
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? loginId = null,}) {
-  return _then(_DeleteOnlineId(
-null == loginId ? _self.loginId : loginId // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
-
-}
-
-/// @nodoc
-
-
-class _ResetOnlineId implements OnlineIdEvent {
-  const _ResetOnlineId({required this.loginId, required this.resetType});
-
-
- final  String loginId;
- final  String resetType;
-
-/// Create a copy of OnlineIdEvent
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$ResetOnlineIdCopyWith<_ResetOnlineId> get copyWith => __$ResetOnlineIdCopyWithImpl<_ResetOnlineId>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ResetOnlineId&&(identical(other.loginId, loginId) || other.loginId == loginId)&&(identical(other.resetType, resetType) || other.resetType == resetType));
-}
-
-
-@override
-int get hashCode => Object.hash(runtimeType,loginId,resetType);
-
-@override
-String toString() {
-  return 'OnlineIdEvent.resetOnlineId(loginId: $loginId, resetType: $resetType)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$ResetOnlineIdCopyWith<$Res> implements $OnlineIdEventCopyWith<$Res> {
-  factory _$ResetOnlineIdCopyWith(_ResetOnlineId value, $Res Function(_ResetOnlineId) _then) = __$ResetOnlineIdCopyWithImpl;
-@useResult
-$Res call({
- String loginId, String resetType
-});
-
-
-
-
-}
-/// @nodoc
-class __$ResetOnlineIdCopyWithImpl<$Res>
-    implements _$ResetOnlineIdCopyWith<$Res> {
-  __$ResetOnlineIdCopyWithImpl(this._self, this._then);
-
-  final _ResetOnlineId _self;
-  final $Res Function(_ResetOnlineId) _then;
-
-/// Create a copy of OnlineIdEvent
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? loginId = null,Object? resetType = null,}) {
-  return _then(_ResetOnlineId(
-loginId: null == loginId ? _self.loginId : loginId // ignore: cast_nullable_to_non_nullable
-as String,resetType: null == resetType ? _self.resetType : resetType // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
-
-}
-
-/// @nodoc
-
-
-class _SelectOnlineId implements OnlineIdEvent {
-  const _SelectOnlineId(this.selectedUser);
-
-
- final  OnlineIdModel selectedUser;
-
-/// Create a copy of OnlineIdEvent
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$SelectOnlineIdCopyWith<_SelectOnlineId> get copyWith => __$SelectOnlineIdCopyWithImpl<_SelectOnlineId>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SelectOnlineId&&(identical(other.selectedUser, selectedUser) || other.selectedUser == selectedUser));
-}
-
-
-@override
-int get hashCode => Object.hash(runtimeType,selectedUser);
-
-@override
-String toString() {
-  return 'OnlineIdEvent.selectOnlineId(selectedUser: $selectedUser)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$SelectOnlineIdCopyWith<$Res> implements $OnlineIdEventCopyWith<$Res> {
-  factory _$SelectOnlineIdCopyWith(_SelectOnlineId value, $Res Function(_SelectOnlineId) _then) = __$SelectOnlineIdCopyWithImpl;
-@useResult
-$Res call({
- OnlineIdModel selectedUser
-});
-
-
-
-
-}
-/// @nodoc
-class __$SelectOnlineIdCopyWithImpl<$Res>
-    implements _$SelectOnlineIdCopyWith<$Res> {
-  __$SelectOnlineIdCopyWithImpl(this._self, this._then);
-
-  final _SelectOnlineId _self;
-  final $Res Function(_SelectOnlineId) _then;
-
-/// Create a copy of OnlineIdEvent
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? selectedUser = null,}) {
-  return _then(_SelectOnlineId(
-null == selectedUser ? _self.selectedUser : selectedUser // ignore: cast_nullable_to_non_nullable
-as OnlineIdModel,
-  ));
-}
-
-
-}
-
-/// @nodoc
-
-
-class _SearchOnlineIds implements OnlineIdEvent {
-  const _SearchOnlineIds(this.query);
-
+class SearchOnlineIds implements OnlineIdEvent {
+  const SearchOnlineIds(this.query);
+  
 
  final  String query;
 
@@ -635,13 +357,13 @@ class _SearchOnlineIds implements OnlineIdEvent {
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$SearchOnlineIdsCopyWith<_SearchOnlineIds> get copyWith => __$SearchOnlineIdsCopyWithImpl<_SearchOnlineIds>(this, _$identity);
+$SearchOnlineIdsCopyWith<SearchOnlineIds> get copyWith => _$SearchOnlineIdsCopyWithImpl<SearchOnlineIds>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SearchOnlineIds&&(identical(other.query, query) || other.query == query));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SearchOnlineIds&&(identical(other.query, query) || other.query == query));
 }
 
 
@@ -657,8 +379,8 @@ String toString() {
 }
 
 /// @nodoc
-abstract mixin class _$SearchOnlineIdsCopyWith<$Res> implements $OnlineIdEventCopyWith<$Res> {
-  factory _$SearchOnlineIdsCopyWith(_SearchOnlineIds value, $Res Function(_SearchOnlineIds) _then) = __$SearchOnlineIdsCopyWithImpl;
+abstract mixin class $SearchOnlineIdsCopyWith<$Res> implements $OnlineIdEventCopyWith<$Res> {
+  factory $SearchOnlineIdsCopyWith(SearchOnlineIds value, $Res Function(SearchOnlineIds) _then) = _$SearchOnlineIdsCopyWithImpl;
 @useResult
 $Res call({
  String query
@@ -669,18 +391,688 @@ $Res call({
 
 }
 /// @nodoc
-class __$SearchOnlineIdsCopyWithImpl<$Res>
-    implements _$SearchOnlineIdsCopyWith<$Res> {
-  __$SearchOnlineIdsCopyWithImpl(this._self, this._then);
+class _$SearchOnlineIdsCopyWithImpl<$Res>
+    implements $SearchOnlineIdsCopyWith<$Res> {
+  _$SearchOnlineIdsCopyWithImpl(this._self, this._then);
 
-  final _SearchOnlineIds _self;
-  final $Res Function(_SearchOnlineIds) _then;
+  final SearchOnlineIds _self;
+  final $Res Function(SearchOnlineIds) _then;
 
 /// Create a copy of OnlineIdEvent
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? query = null,}) {
-  return _then(_SearchOnlineIds(
+  return _then(SearchOnlineIds(
 null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class ChangeOnlineIdPage implements OnlineIdEvent {
+  const ChangeOnlineIdPage(this.page);
+  
+
+ final  int page;
+
+/// Create a copy of OnlineIdEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ChangeOnlineIdPageCopyWith<ChangeOnlineIdPage> get copyWith => _$ChangeOnlineIdPageCopyWithImpl<ChangeOnlineIdPage>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChangeOnlineIdPage&&(identical(other.page, page) || other.page == page));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,page);
+
+@override
+String toString() {
+  return 'OnlineIdEvent.changeOnlineIdPage(page: $page)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ChangeOnlineIdPageCopyWith<$Res> implements $OnlineIdEventCopyWith<$Res> {
+  factory $ChangeOnlineIdPageCopyWith(ChangeOnlineIdPage value, $Res Function(ChangeOnlineIdPage) _then) = _$ChangeOnlineIdPageCopyWithImpl;
+@useResult
+$Res call({
+ int page
+});
+
+
+
+
+}
+/// @nodoc
+class _$ChangeOnlineIdPageCopyWithImpl<$Res>
+    implements $ChangeOnlineIdPageCopyWith<$Res> {
+  _$ChangeOnlineIdPageCopyWithImpl(this._self, this._then);
+
+  final ChangeOnlineIdPage _self;
+  final $Res Function(ChangeOnlineIdPage) _then;
+
+/// Create a copy of OnlineIdEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? page = null,}) {
+  return _then(ChangeOnlineIdPage(
+null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class ChangeOnlineIdPageSize implements OnlineIdEvent {
+  const ChangeOnlineIdPageSize(this.pageSize);
+  
+
+ final  int pageSize;
+
+/// Create a copy of OnlineIdEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ChangeOnlineIdPageSizeCopyWith<ChangeOnlineIdPageSize> get copyWith => _$ChangeOnlineIdPageSizeCopyWithImpl<ChangeOnlineIdPageSize>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChangeOnlineIdPageSize&&(identical(other.pageSize, pageSize) || other.pageSize == pageSize));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,pageSize);
+
+@override
+String toString() {
+  return 'OnlineIdEvent.changeOnlineIdPageSize(pageSize: $pageSize)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ChangeOnlineIdPageSizeCopyWith<$Res> implements $OnlineIdEventCopyWith<$Res> {
+  factory $ChangeOnlineIdPageSizeCopyWith(ChangeOnlineIdPageSize value, $Res Function(ChangeOnlineIdPageSize) _then) = _$ChangeOnlineIdPageSizeCopyWithImpl;
+@useResult
+$Res call({
+ int pageSize
+});
+
+
+
+
+}
+/// @nodoc
+class _$ChangeOnlineIdPageSizeCopyWithImpl<$Res>
+    implements $ChangeOnlineIdPageSizeCopyWith<$Res> {
+  _$ChangeOnlineIdPageSizeCopyWithImpl(this._self, this._then);
+
+  final ChangeOnlineIdPageSize _self;
+  final $Res Function(ChangeOnlineIdPageSize) _then;
+
+/// Create a copy of OnlineIdEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? pageSize = null,}) {
+  return _then(ChangeOnlineIdPageSize(
+null == pageSize ? _self.pageSize : pageSize // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class SelectOnlineId implements OnlineIdEvent {
+  const SelectOnlineId(this.selectedUser);
+  
+
+ final  OnlineUser? selectedUser;
+
+/// Create a copy of OnlineIdEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SelectOnlineIdCopyWith<SelectOnlineId> get copyWith => _$SelectOnlineIdCopyWithImpl<SelectOnlineId>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SelectOnlineId&&(identical(other.selectedUser, selectedUser) || other.selectedUser == selectedUser));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,selectedUser);
+
+@override
+String toString() {
+  return 'OnlineIdEvent.selectOnlineId(selectedUser: $selectedUser)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SelectOnlineIdCopyWith<$Res> implements $OnlineIdEventCopyWith<$Res> {
+  factory $SelectOnlineIdCopyWith(SelectOnlineId value, $Res Function(SelectOnlineId) _then) = _$SelectOnlineIdCopyWithImpl;
+@useResult
+$Res call({
+ OnlineUser? selectedUser
+});
+
+
+
+
+}
+/// @nodoc
+class _$SelectOnlineIdCopyWithImpl<$Res>
+    implements $SelectOnlineIdCopyWith<$Res> {
+  _$SelectOnlineIdCopyWithImpl(this._self, this._then);
+
+  final SelectOnlineId _self;
+  final $Res Function(SelectOnlineId) _then;
+
+/// Create a copy of OnlineIdEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? selectedUser = freezed,}) {
+  return _then(SelectOnlineId(
+freezed == selectedUser ? _self.selectedUser : selectedUser // ignore: cast_nullable_to_non_nullable
+as OnlineUser?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class AddOnlineId implements OnlineIdEvent {
+  const AddOnlineId(this.params);
+  
+
+ final  SaveOnlineUserParams params;
+
+/// Create a copy of OnlineIdEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AddOnlineIdCopyWith<AddOnlineId> get copyWith => _$AddOnlineIdCopyWithImpl<AddOnlineId>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AddOnlineId&&(identical(other.params, params) || other.params == params));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,params);
+
+@override
+String toString() {
+  return 'OnlineIdEvent.addOnlineId(params: $params)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AddOnlineIdCopyWith<$Res> implements $OnlineIdEventCopyWith<$Res> {
+  factory $AddOnlineIdCopyWith(AddOnlineId value, $Res Function(AddOnlineId) _then) = _$AddOnlineIdCopyWithImpl;
+@useResult
+$Res call({
+ SaveOnlineUserParams params
+});
+
+
+
+
+}
+/// @nodoc
+class _$AddOnlineIdCopyWithImpl<$Res>
+    implements $AddOnlineIdCopyWith<$Res> {
+  _$AddOnlineIdCopyWithImpl(this._self, this._then);
+
+  final AddOnlineId _self;
+  final $Res Function(AddOnlineId) _then;
+
+/// Create a copy of OnlineIdEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? params = null,}) {
+  return _then(AddOnlineId(
+null == params ? _self.params : params // ignore: cast_nullable_to_non_nullable
+as SaveOnlineUserParams,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class EditOnlineId implements OnlineIdEvent {
+  const EditOnlineId(this.params);
+  
+
+ final  SaveOnlineUserParams params;
+
+/// Create a copy of OnlineIdEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$EditOnlineIdCopyWith<EditOnlineId> get copyWith => _$EditOnlineIdCopyWithImpl<EditOnlineId>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EditOnlineId&&(identical(other.params, params) || other.params == params));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,params);
+
+@override
+String toString() {
+  return 'OnlineIdEvent.editOnlineId(params: $params)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $EditOnlineIdCopyWith<$Res> implements $OnlineIdEventCopyWith<$Res> {
+  factory $EditOnlineIdCopyWith(EditOnlineId value, $Res Function(EditOnlineId) _then) = _$EditOnlineIdCopyWithImpl;
+@useResult
+$Res call({
+ SaveOnlineUserParams params
+});
+
+
+
+
+}
+/// @nodoc
+class _$EditOnlineIdCopyWithImpl<$Res>
+    implements $EditOnlineIdCopyWith<$Res> {
+  _$EditOnlineIdCopyWithImpl(this._self, this._then);
+
+  final EditOnlineId _self;
+  final $Res Function(EditOnlineId) _then;
+
+/// Create a copy of OnlineIdEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? params = null,}) {
+  return _then(EditOnlineId(
+null == params ? _self.params : params // ignore: cast_nullable_to_non_nullable
+as SaveOnlineUserParams,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class DeleteOnlineId implements OnlineIdEvent {
+  const DeleteOnlineId(this.user);
+  
+
+ final  OnlineUser user;
+
+/// Create a copy of OnlineIdEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$DeleteOnlineIdCopyWith<DeleteOnlineId> get copyWith => _$DeleteOnlineIdCopyWithImpl<DeleteOnlineId>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeleteOnlineId&&(identical(other.user, user) || other.user == user));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,user);
+
+@override
+String toString() {
+  return 'OnlineIdEvent.deleteOnlineId(user: $user)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $DeleteOnlineIdCopyWith<$Res> implements $OnlineIdEventCopyWith<$Res> {
+  factory $DeleteOnlineIdCopyWith(DeleteOnlineId value, $Res Function(DeleteOnlineId) _then) = _$DeleteOnlineIdCopyWithImpl;
+@useResult
+$Res call({
+ OnlineUser user
+});
+
+
+
+
+}
+/// @nodoc
+class _$DeleteOnlineIdCopyWithImpl<$Res>
+    implements $DeleteOnlineIdCopyWith<$Res> {
+  _$DeleteOnlineIdCopyWithImpl(this._self, this._then);
+
+  final DeleteOnlineId _self;
+  final $Res Function(DeleteOnlineId) _then;
+
+/// Create a copy of OnlineIdEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? user = null,}) {
+  return _then(DeleteOnlineId(
+null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as OnlineUser,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class LinkOnlineIdAccounts implements OnlineIdEvent {
+  const LinkOnlineIdAccounts( Map<String, dynamic> payload): _payload = payload;
+  
+
+ final  Map<String, dynamic> _payload;
+ Map<String, dynamic> get payload {
+  if (_payload is EqualUnmodifiableMapView) return _payload;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_payload);
+}
+
+
+/// Create a copy of OnlineIdEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$LinkOnlineIdAccountsCopyWith<LinkOnlineIdAccounts> get copyWith => _$LinkOnlineIdAccountsCopyWithImpl<LinkOnlineIdAccounts>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LinkOnlineIdAccounts&&const DeepCollectionEquality().equals(other._payload, _payload));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_payload));
+
+@override
+String toString() {
+  return 'OnlineIdEvent.linkOnlineIdAccounts(payload: $payload)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $LinkOnlineIdAccountsCopyWith<$Res> implements $OnlineIdEventCopyWith<$Res> {
+  factory $LinkOnlineIdAccountsCopyWith(LinkOnlineIdAccounts value, $Res Function(LinkOnlineIdAccounts) _then) = _$LinkOnlineIdAccountsCopyWithImpl;
+@useResult
+$Res call({
+ Map<String, dynamic> payload
+});
+
+
+
+
+}
+/// @nodoc
+class _$LinkOnlineIdAccountsCopyWithImpl<$Res>
+    implements $LinkOnlineIdAccountsCopyWith<$Res> {
+  _$LinkOnlineIdAccountsCopyWithImpl(this._self, this._then);
+
+  final LinkOnlineIdAccounts _self;
+  final $Res Function(LinkOnlineIdAccounts) _then;
+
+/// Create a copy of OnlineIdEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? payload = null,}) {
+  return _then(LinkOnlineIdAccounts(
+null == payload ? _self._payload : payload // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class UpdateOnlineIdStatus implements OnlineIdEvent {
+  const UpdateOnlineIdStatus({required this.loginId, required this.status});
+  
+
+ final  String loginId;
+ final  int status;
+
+/// Create a copy of OnlineIdEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$UpdateOnlineIdStatusCopyWith<UpdateOnlineIdStatus> get copyWith => _$UpdateOnlineIdStatusCopyWithImpl<UpdateOnlineIdStatus>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpdateOnlineIdStatus&&(identical(other.loginId, loginId) || other.loginId == loginId)&&(identical(other.status, status) || other.status == status));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,loginId,status);
+
+@override
+String toString() {
+  return 'OnlineIdEvent.updateOnlineIdStatus(loginId: $loginId, status: $status)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $UpdateOnlineIdStatusCopyWith<$Res> implements $OnlineIdEventCopyWith<$Res> {
+  factory $UpdateOnlineIdStatusCopyWith(UpdateOnlineIdStatus value, $Res Function(UpdateOnlineIdStatus) _then) = _$UpdateOnlineIdStatusCopyWithImpl;
+@useResult
+$Res call({
+ String loginId, int status
+});
+
+
+
+
+}
+/// @nodoc
+class _$UpdateOnlineIdStatusCopyWithImpl<$Res>
+    implements $UpdateOnlineIdStatusCopyWith<$Res> {
+  _$UpdateOnlineIdStatusCopyWithImpl(this._self, this._then);
+
+  final UpdateOnlineIdStatus _self;
+  final $Res Function(UpdateOnlineIdStatus) _then;
+
+/// Create a copy of OnlineIdEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? loginId = null,Object? status = null,}) {
+  return _then(UpdateOnlineIdStatus(
+loginId: null == loginId ? _self.loginId : loginId // ignore: cast_nullable_to_non_nullable
+as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class SendOpeningAccountEmail implements OnlineIdEvent {
+  const SendOpeningAccountEmail(this.loginId);
+  
+
+ final  String loginId;
+
+/// Create a copy of OnlineIdEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SendOpeningAccountEmailCopyWith<SendOpeningAccountEmail> get copyWith => _$SendOpeningAccountEmailCopyWithImpl<SendOpeningAccountEmail>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SendOpeningAccountEmail&&(identical(other.loginId, loginId) || other.loginId == loginId));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,loginId);
+
+@override
+String toString() {
+  return 'OnlineIdEvent.sendOpeningAccountEmail(loginId: $loginId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SendOpeningAccountEmailCopyWith<$Res> implements $OnlineIdEventCopyWith<$Res> {
+  factory $SendOpeningAccountEmailCopyWith(SendOpeningAccountEmail value, $Res Function(SendOpeningAccountEmail) _then) = _$SendOpeningAccountEmailCopyWithImpl;
+@useResult
+$Res call({
+ String loginId
+});
+
+
+
+
+}
+/// @nodoc
+class _$SendOpeningAccountEmailCopyWithImpl<$Res>
+    implements $SendOpeningAccountEmailCopyWith<$Res> {
+  _$SendOpeningAccountEmailCopyWithImpl(this._self, this._then);
+
+  final SendOpeningAccountEmail _self;
+  final $Res Function(SendOpeningAccountEmail) _then;
+
+/// Create a copy of OnlineIdEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? loginId = null,}) {
+  return _then(SendOpeningAccountEmail(
+null == loginId ? _self.loginId : loginId // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class ResetOnlineId implements OnlineIdEvent {
+  const ResetOnlineId({required this.loginId, required this.resetType});
+  
+
+ final  String loginId;
+ final  String resetType;
+
+/// Create a copy of OnlineIdEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ResetOnlineIdCopyWith<ResetOnlineId> get copyWith => _$ResetOnlineIdCopyWithImpl<ResetOnlineId>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ResetOnlineId&&(identical(other.loginId, loginId) || other.loginId == loginId)&&(identical(other.resetType, resetType) || other.resetType == resetType));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,loginId,resetType);
+
+@override
+String toString() {
+  return 'OnlineIdEvent.resetOnlineId(loginId: $loginId, resetType: $resetType)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ResetOnlineIdCopyWith<$Res> implements $OnlineIdEventCopyWith<$Res> {
+  factory $ResetOnlineIdCopyWith(ResetOnlineId value, $Res Function(ResetOnlineId) _then) = _$ResetOnlineIdCopyWithImpl;
+@useResult
+$Res call({
+ String loginId, String resetType
+});
+
+
+
+
+}
+/// @nodoc
+class _$ResetOnlineIdCopyWithImpl<$Res>
+    implements $ResetOnlineIdCopyWith<$Res> {
+  _$ResetOnlineIdCopyWithImpl(this._self, this._then);
+
+  final ResetOnlineId _self;
+  final $Res Function(ResetOnlineId) _then;
+
+/// Create a copy of OnlineIdEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? loginId = null,Object? resetType = null,}) {
+  return _then(ResetOnlineId(
+loginId: null == loginId ? _self.loginId : loginId // ignore: cast_nullable_to_non_nullable
+as String,resetType: null == resetType ? _self.resetType : resetType // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

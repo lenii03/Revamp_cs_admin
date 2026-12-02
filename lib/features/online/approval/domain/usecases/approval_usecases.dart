@@ -1,42 +1,51 @@
 import 'package:dartz/dartz.dart';
-import '../../data/models/approval_screen_model.dart';
+
+import '../../../../../core/entities/paginated_result.dart';
+import '../entities/approval_linked_account.dart';
+import '../entities/approval_query.dart';
+import '../entities/approval_request.dart';
+import '../entities/approval_suggestion.dart';
 import '../repositories/approval_repository.dart';
 
 class GetApprovalsUseCase {
   const GetApprovalsUseCase(this._repository);
   final ApprovalRepository _repository;
 
-  Future<Either<String, List<ApprovalScreenModel>>> call({
-    String? search,
-    int? actionType,
-    int? status,
-    required int page,
-    required int size,
-  }) => _repository.fetchApprovals(
-    search: search,
-    actionType: actionType,
-    status: status,
-    page: page,
-    size: size,
-  );
+  Future<Either<String, PaginatedResult<ApprovalRequest>>> call(
+    ApprovalQuery query,
+  ) => _repository.fetchApprovals(query);
+}
+
+class GetApprovalSuggestionsUseCase {
+  const GetApprovalSuggestionsUseCase(this._repository);
+  final ApprovalRepository _repository;
+
+  Future<Either<String, List<ApprovalSuggestion>>> call() =>
+      _repository.fetchSuggestions();
 }
 
 class UpdateApprovalStatusUseCase {
   const UpdateApprovalStatusUseCase(this._repository);
   final ApprovalRepository _repository;
-  Future<Either<String, String>> call(Map<String, dynamic> payload) =>
-      _repository.updateApprovalStatus(payload);
+
+  Future<Either<String, String>> call(
+    ApprovalRequest request, {
+    required bool approve,
+  }) => _repository.updateApprovalStatus(request, approve: approve);
 }
 
-class GetApprovalLinkedAccountsDetailUseCase {
-  const GetApprovalLinkedAccountsDetailUseCase(this._repository);
+class GetApprovalLinkedAccountsUseCase {
+  const GetApprovalLinkedAccountsUseCase(this._repository);
   final ApprovalRepository _repository;
 
-  Future<Either<String, Map<String, dynamic>>> call({
-    required String loginId,
-    required String approvalId,
-  }) => _repository.fetchLinkedAccountsDetail(
-    loginId: loginId,
-    approvalId: approvalId,
-  );
+  Future<Either<String, List<ApprovalLinkedAccount>>> call(String loginId) =>
+      _repository.fetchLinkedAccounts(loginId);
+}
+
+class GetApprovalNewLinkedAccountsUseCase {
+  const GetApprovalNewLinkedAccountsUseCase(this._repository);
+  final ApprovalRepository _repository;
+
+  Future<Either<String, List<ApprovalNewLinkedAccount>>> call(int approvalId) =>
+      _repository.fetchNewLinkedAccounts(approvalId);
 }

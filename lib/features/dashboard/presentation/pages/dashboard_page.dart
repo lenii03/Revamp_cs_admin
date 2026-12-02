@@ -5,6 +5,7 @@ import 'package:el_csadmin/features/dashboard/presentation/bloc/dashboard_state.
 import 'package:el_csadmin/features/dashboard/presentation/widgets/dashboard_pending_approval_widget.dart';
 import 'package:el_csadmin/features/dashboard/presentation/widgets/incomplete_credentials_dialog.dart';
 import 'package:el_csadmin/features/online/approval/presentation/bloc/approval_bloc.dart';
+import 'package:el_csadmin/features/online/approval/presentation/bloc/approval_event.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -22,9 +23,8 @@ class DashboardPage extends StatelessWidget {
       providers: [
         BlocProvider(
           create: (context) {
-            final bloc = locator<ApprovalScreenBloc>();
-            bloc.applyFilters(status: 1);
-            return bloc;
+            return locator<ApprovalScreenBloc>()
+              ..add(const ApplyApprovalFilters(status: 1));
           },
         ),
         BlocProvider(
@@ -83,10 +83,7 @@ class DashboardPage extends StatelessWidget {
                         child: DashboardPendingApprovalWidget(),
                       ),
                       SizedBox(width: 24),
-                      Expanded(
-                        flex: 4,
-                        child: DashboardRecentActivityWidget(),
-                      ),
+                      Expanded(flex: 4, child: DashboardRecentActivityWidget()),
                     ],
                   ),
                 ),
@@ -173,9 +170,9 @@ class _DashboardMetricsSection extends StatelessWidget {
                           const Duration(milliseconds: 500),
                           () {
                             if (!context.mounted) return;
-                            context
-                                .read<ApprovalScreenBloc>()
-                                .applyFilters(status: 1);
+                            context.read<ApprovalScreenBloc>().add(
+                              const ApplyApprovalFilters(status: 1),
+                            );
                             context.read<DashboardBloc>().add(
                               FetchDashboardMetricsEvent(),
                             );

@@ -68,6 +68,7 @@ abstract class ApiDatafeedNetworkDataSource {
 }
 
 class CsUserModel {}
+
 class ApiDatafeedNetworkDataSourceImpl implements ApiDatafeedNetworkDataSource {
   final DioClient _client;
   const ApiDatafeedNetworkDataSourceImpl(this._client);
@@ -205,8 +206,7 @@ class ApiDatafeedNetworkDataSourceImpl implements ApiDatafeedNetworkDataSource {
       oldLinks = rawOldLinks
           .map((e) => LinkAccountInfoModel.fromMap(e))
           .toList();
-    } catch (_) {
-    }
+    } catch (_) {}
     try {
       final responseNew = await _client.get(
         Endpoint.getLinkedInfoAccountApproval,
@@ -217,8 +217,7 @@ class ApiDatafeedNetworkDataSourceImpl implements ApiDatafeedNetworkDataSource {
       newLinks = rawNewLinks
           .map((e) => NewLinkAccountInfoModel.fromMap(e))
           .toList();
-    } catch (_) {
-    }
+    } catch (_) {}
 
     return {'old': oldLinks, 'new': newLinks};
   }
@@ -489,6 +488,7 @@ class ApiDatafeedNetworkDataSourceImpl implements ApiDatafeedNetworkDataSource {
     }
   }
 }
+
 class ApiDatafeedNetworkDataSourceMockImpl
     implements ApiDatafeedNetworkDataSource {
   const ApiDatafeedNetworkDataSourceMockImpl();
@@ -501,9 +501,7 @@ class ApiDatafeedNetworkDataSourceMockImpl
         loginId: 'admin',
         employeeId: '000001',
         email: 'dayatburgerkill3@gmail.com',
-        isActive: true,
-        isCs: true,
-        isOnline: true,
+        status: 1,
         permissions: 255,
         created: '2026-06-25',
         lastModified: '-',
@@ -515,9 +513,7 @@ class ApiDatafeedNetworkDataSourceMockImpl
         loginId: 'admintest4',
         employeeId: '001',
         email: 'test123@gmail.com',
-        isActive: true,
-        isCs: true,
-        isOnline: true,
+        status: 1,
         permissions: 0,
         created: '2026-06-26',
         lastModified: '-',
@@ -543,16 +539,14 @@ class ApiDatafeedNetworkDataSourceMockImpl
         onlineLoginId: 'R1534',
         logTime: '16-03-2026 13:57:16',
         approvalId: '10500',
-        logType: '6',
-        descriptions: 'Create New Online Id',
+        logType: 6,
       ),
       CsLogModel(
         csLoginId: 'dimas2',
         onlineLoginId: 'R1534',
         logTime: '16-03-2026 13:57:16',
         approvalId: '10500',
-        logType: '16',
-        descriptions: 'Approve Link Account',
+        logType: 16,
       ),
     ];
   }
@@ -568,30 +562,26 @@ class ApiDatafeedNetworkDataSourceMockImpl
       OnlineIdModel(
         loginId: 'mock001',
         email: 'mock@example.com',
-        approvedBy: 'admin',
-        emailApprovedAt: '-',
-        created: '2026-07-01',
-        createdBy: 'admin',
-        handphoneNo: '08123456789',
-        handphone: '08123456789',
+        isEmailApproved: true,
+        emailApprovedAt: '',
+        phoneNumber: '08123456789',
+        isPhoneNumberApproved: true,
+        phoneNumberApprovedAt: '',
         birthDate: '1990-01-01',
-        lastAcctLogin: '-',
-        lastLogin: '-',
-        lastModified: '-',
-        lastModifiedBy: '-',
-        lastPinChg: '-',
-        lastPasswordChg: '-',
         loginType: 1,
-        pin: '123456',
-        pinExpired: '-',
-        password: 'password123',
-        permissions: 0,
-        pwdExpired: null,
-        salesId: 'S001',
         status: 1,
-        accountExpired: null,
-        errorPinRetry: 0,
         errorPwdRetry: 0,
+        errorPinRetry: 0,
+        accountExpired: '',
+        created: '2026-07-01',
+        salesId: 'S001',
+        permissions: 0,
+        viewOnly: false,
+        syariah: false,
+        delayed: false,
+        vip: false,
+        research: false,
+        announcement: false,
       ),
     ];
   }
@@ -608,58 +598,58 @@ class ApiDatafeedNetworkDataSourceMockImpl
 
     return [
       ApprovalScreenModel(
-        action: 'Add',
+        approvalId: 10500,
+        actionType: 1,
         loginId: 'R1534',
         email: 'evergreenel24@gmail.com',
-        loginType: 'Client',
-        status: 'Approved',
-        accountExpired: 'Never Expired',
-        salesBranchId: '-',
+        loginType: 1,
+        status: 2,
+        accountExpired: '',
+        salesId: '',
         createdBy: 'dimas2',
-        permissions: '0',
-        approvalId: '10500',
+        permissions: 0,
         handphoneNo: '',
         birthDate: '',
       ),
       ApprovalScreenModel(
-        action: 'Add',
+        approvalId: 10499,
+        actionType: 1,
         loginId: 'H552',
         email: 'argadimasxabre@gmail.com',
-        loginType: 'Client',
-        status: 'Approved',
-        accountExpired: 'Never Expired',
-        salesBranchId: '-',
+        loginType: 1,
+        status: 2,
+        accountExpired: '',
+        salesId: '',
         createdBy: 'dimas2',
-        permissions: '0',
-        approvalId: '10499',
+        permissions: 0,
         handphoneNo: '',
         birthDate: '',
       ),
       ApprovalScreenModel(
-        action: 'Add',
+        approvalId: 10497,
+        actionType: 1,
         loginId: 'fm958',
         email: 'it@evergreensekuritas.co.id',
-        loginType: 'Client',
-        status: 'Rejected',
-        accountExpired: 'Never Expired',
-        salesBranchId: '-',
+        loginType: 1,
+        status: 0,
+        accountExpired: '',
+        salesId: '',
         createdBy: 'dimas2',
-        permissions: '0',
-        approvalId: '10497',
+        permissions: 0,
         handphoneNo: '',
         birthDate: '',
       ),
       ApprovalScreenModel(
-        action: 'Add',
+        approvalId: 445,
+        actionType: 1,
         loginId: 'AL004',
         email: 'aa@aa.aa',
-        loginType: 'Branch',
-        status: 'Rejected',
-        accountExpired: 'Never Expired',
-        salesBranchId: 'aa@aa.aa',
+        loginType: 3,
+        status: 0,
+        accountExpired: '',
+        salesId: 'aa@aa.aa',
         createdBy: 'aa@aa.aa',
-        permissions: '0',
-        approvalId: '445',
+        permissions: 0,
         handphoneNo: '',
         birthDate: '',
       ),
@@ -711,6 +701,8 @@ class ApiDatafeedNetworkDataSourceMockImpl
 
     return [
       SendEmailForgotModel(
+        id: 0,
+        createDate: 0,
         actionType: 1,
         loginId: 'Hidayat',
         email: 'dayatburgerkill389@gmail.com',
@@ -718,6 +710,8 @@ class ApiDatafeedNetworkDataSourceMockImpl
         status: 1,
       ),
       SendEmailForgotModel(
+        id: 0,
+        createDate: 0,
         actionType: 0,
         loginId: 'A007',
         email: 'dalamsyah09@gmail.com',
@@ -725,6 +719,8 @@ class ApiDatafeedNetworkDataSourceMockImpl
         status: 1,
       ),
       SendEmailForgotModel(
+        id: 0,
+        createDate: 0,
         actionType: 1,
         loginId: 'Hidayat',
         email: 'dayatburgerkill389@gmail.com',
@@ -732,6 +728,8 @@ class ApiDatafeedNetworkDataSourceMockImpl
         status: 1,
       ),
       SendEmailForgotModel(
+        id: 0,
+        createDate: 0,
         actionType: 0,
         loginId: 'Hidayat',
         email: 'dayatburgerkill389@gmail.com',

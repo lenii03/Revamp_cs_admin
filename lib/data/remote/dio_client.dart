@@ -1,9 +1,10 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/foundation.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import '../../injector.dart';
 import '../local/session_service.dart';
-import '../../core/constants/api_config.dart';
+import '../../core/logging/cs_log_interceptor.dart';
+import '../../core/logging/w_log.dart';
 import '../../core/network/server_config.dart';
 import 'dio_exception.dart';
 import 'dio_interceptor.dart';
@@ -24,7 +25,9 @@ class DioClient {
            responseType: responseType,
          ),
        ),
-       _usesSavedBaseUrl = false;
+       _usesSavedBaseUrl = false {
+    _dio.interceptors.add(CsLogInterceptor());
+  }
 
   final Dio _dio;
   final bool _usesSavedBaseUrl;
@@ -33,9 +36,9 @@ class DioClient {
     final sessionService = locator<SessionService>();
     final String token = sessionService.read(SessionKey.token);
 
-    String savedBaseUrl = await ServerConfig.getBaseUrl();
-    if (savedBaseUrl.isEmpty) {
-      savedBaseUrl = "http://${ApiConfig.defaultBaseUrl}/";
+    final savedBaseUrl = await ServerConfig.getBaseUrl();
+    if (savedBaseUrl.isNotEmpty) {
+      WLog.info(name: LogId.setIp, description: savedBaseUrl);
     }
 
     _dio.options = BaseOptions(
@@ -51,16 +54,19 @@ class DioClient {
 
     _dio.interceptors.clear();
     _dio.interceptors.add(DioInterceptor());
-    _dio.interceptors.add(
-      PrettyDioLogger(
-        requestHeader: true,
-        requestBody: true,
-        request: true,
-        responseBody: true,
-        responseHeader: false,
-        logPrint: (object) => debugPrint(object.toString()),
-      ),
-    );
+    _dio.interceptors.add(CsLogInterceptor());
+    if (kDebugMode) {
+      _dio.interceptors.add(
+        PrettyDioLogger(
+          requestHeader: true,
+          requestBody: true,
+          request: true,
+          responseBody: true,
+          responseHeader: false,
+          logPrint: (object) => debugPrint(object.toString()),
+        ),
+      );
+    }
 
     return this;
   }

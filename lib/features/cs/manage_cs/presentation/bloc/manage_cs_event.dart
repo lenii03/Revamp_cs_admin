@@ -1,13 +1,15 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../domain/entities/manage_cs_params.dart';
+
 part 'manage_cs_event.freezed.dart';
 
 @freezed
 abstract class ManageCsEvent with _$ManageCsEvent {
-  const factory ManageCsEvent.fetchCsList({
-    @Default(1) int page,
-    @Default(30) int pageSize,
-  }) = FetchCsList;
+  const factory ManageCsEvent.fetchCsList({int? page, int? pageSize}) =
+      FetchCsList;
+
+  const factory ManageCsEvent.loadCsSuggestions() = LoadCsSuggestions;
 
   const factory ManageCsEvent.searchCsUser(String query) = SearchCsUser;
 
@@ -15,18 +17,14 @@ abstract class ManageCsEvent with _$ManageCsEvent {
 
   const factory ManageCsEvent.changeCsPageSize(int pageSize) = ChangeCsPageSize;
 
-  const factory ManageCsEvent.addCsUser(Map<String, dynamic> requestData) =
-      AddCsUser;
+  const factory ManageCsEvent.addCsUser(CreateCsUserParams params) = AddCsUser;
 
-  const factory ManageCsEvent.editCsUser(Map<String, dynamic> requestData) =
+  const factory ManageCsEvent.editCsUser(UpdateCsUserParams params) =
       EditCsUser;
 
-  const factory ManageCsEvent.deleteCsUser({
-    required String loginId,
-    required String deletedBy,
-  }) = DeleteCsUser;
+  const factory ManageCsEvent.deleteCsUser(String loginId) = DeleteCsUser;
 
   const factory ManageCsEvent.resetPasswordCsUser(
-    Map<String, dynamic> requestData,
+    ResetCsPasswordParams params,
   ) = ResetPasswordCsUser;
 }

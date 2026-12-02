@@ -5,9 +5,7 @@ class ManageCsUser extends Equatable {
     required this.loginId,
     required this.employeeId,
     required this.email,
-    required this.isActive,
-    required this.isCs,
-    required this.isOnline,
+    required this.status,
     required this.permissions,
     required this.created,
     required this.lastModified,
@@ -19,9 +17,11 @@ class ManageCsUser extends Equatable {
   final String loginId;
   final String employeeId;
   final String email;
-  final bool isActive;
-  final bool isCs;
-  final bool isOnline;
+
+  /// 0 = Inactive (suspended), 1 = Active.
+  final int status;
+
+  /// Bitmask, see `AppPermission` for the bit of each permission.
   final int permissions;
   final String created;
   final String lastModified;
@@ -29,22 +29,19 @@ class ManageCsUser extends Equatable {
   final String createdBy;
   final String modifiedBy;
 
-  bool get hasApprove => (permissions & 1) != 0;
-  bool get hasDemo => (permissions & 2) != 0;
-  bool get hasCsLogs => (permissions & 4) != 0;
-  bool get hasOpeningAccount => (permissions & 8) != 0;
-  bool get hasReports => (permissions & 16) != 0;
-  bool get hasSendDisclaimer => (permissions & 32) != 0;
-  bool get hasCustomerRatio => (permissions & 64) != 0;
+  bool get isActive => status == 1;
+
+  /// Matches the old app: the "Suspended" checkbox is ticked only for status 0.
+  bool get isSuspended => status == 0;
+
+  bool hasPermissionBit(int bit) => (permissions & (1 << bit)) != 0;
 
   @override
   List<Object> get props => [
     loginId,
     employeeId,
     email,
-    isActive,
-    isCs,
-    isOnline,
+    status,
     permissions,
     created,
     lastModified,

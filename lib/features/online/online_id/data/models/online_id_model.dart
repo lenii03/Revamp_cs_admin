@@ -1,104 +1,128 @@
+import '../../domain/entities/online_user.dart';
+
 class OnlineIdModel {
-  final dynamic accountExpired;
-  final String approvedBy;
-  final String emailApprovedAt;
-  final String created;
-  final String createdBy;
-  final String email;
-  final String handphoneNo;
-  final String handphone;
-  final String birthDate;
-  final int errorPinRetry;
-  final int errorPwdRetry;
-  final String lastAcctLogin;
-  final String lastLogin;
-  final String lastModified;
-  final String lastModifiedBy;
-  final String lastPinChg;
-  final String lastPasswordChg;
   final String loginId;
+  final String email;
+  final bool? isEmailApproved;
+  final String emailApprovedAt;
+  final String phoneNumber;
+  final bool? isPhoneNumberApproved;
+  final String phoneNumberApprovedAt;
+  final String birthDate;
   final int loginType;
-  final String pin;
-  final String pinExpired;
-  final String password;
-  final int permissions;
-  final dynamic pwdExpired;
-  final String salesId;
   final int status;
+  final int errorPwdRetry;
+  final int errorPinRetry;
+  final String accountExpired;
+  final String created;
+  final String salesId;
+  final int permissions;
+  final bool viewOnly;
+  final bool syariah;
+  final bool delayed;
+  final bool vip;
+  final bool research;
+  final bool announcement;
 
   OnlineIdModel({
-    this.accountExpired,
-    required this.approvedBy,
-    required this.emailApprovedAt,
-    required this.created,
-    required this.createdBy,
-    required this.email,
-    required this.handphoneNo,
-    required this.handphone,
-    required this.birthDate,
-    required this.errorPinRetry,
-    required this.errorPwdRetry,
-    required this.lastAcctLogin,
-    required this.lastLogin,
-    required this.lastModified,
-    required this.lastModifiedBy,
-    required this.lastPinChg,
-    required this.lastPasswordChg,
     required this.loginId,
+    required this.email,
+    required this.isEmailApproved,
+    required this.emailApprovedAt,
+    required this.phoneNumber,
+    required this.isPhoneNumberApproved,
+    required this.phoneNumberApprovedAt,
+    required this.birthDate,
     required this.loginType,
-    required this.pin,
-    required this.pinExpired,
-    required this.password,
-    required this.permissions,
-    required this.pwdExpired,
-    required this.salesId,
     required this.status,
+    required this.errorPwdRetry,
+    required this.errorPinRetry,
+    required this.accountExpired,
+    required this.created,
+    required this.salesId,
+    required this.permissions,
+    required this.viewOnly,
+    required this.syariah,
+    required this.delayed,
+    required this.vip,
+    required this.research,
+    required this.announcement,
   });
 
   factory OnlineIdModel.fromMap(Map<String, dynamic> map) {
-    final lowerMap = map.map(
-      (key, value) => MapEntry(key.toLowerCase(), value),
-    );
-    String parseString(String key, String fallback) {
-      final value = lowerMap[key]?.toString();
-      if (value == null || value.trim().isEmpty) {
-        return fallback;
-      }
-      return value;
-    }
+    final permissions = _int(map['Permissions']);
+
+    // The old app reads these flags from their own fields; fall back to the
+    // Permissions bits (same order as the add/edit checkboxes) when absent.
+    bool flag(String key, int bit) =>
+        _bool(map[key]) ?? (permissions & (1 << bit)) != 0;
 
     return OnlineIdModel(
-      accountExpired: parseString('accountexpired', 'Never Expired'),
-      approvedBy: parseString('approvedby', '-'),
-      emailApprovedAt: parseString('emailapprovedat', '-'),
-      loginId: parseString('loginid', '-'),
-      created: parseString('created', '-'),
-      createdBy: parseString('createdby', '-'),
-      email: parseString('email', '-'),
-      handphoneNo: parseString('phonenumber', '-'),
-      handphone: parseString('handphone', '-'),
-
-      birthDate: parseString('birthdate', '-'),
-
-      errorPinRetry:
-          int.tryParse(lowerMap['errorpinretry']?.toString() ?? '0') ?? 0,
-      errorPwdRetry:
-          int.tryParse(lowerMap['errorpwdretry']?.toString() ?? '0') ?? 0,
-      lastAcctLogin: parseString('lastacctlogin', '-'),
-      lastLogin: parseString('lastlogin', '-'),
-      lastModified: parseString('lastmodified', '-'),
-      lastModifiedBy: parseString('lastmodifiedby', '-'),
-      lastPinChg: parseString('lastpinchg', '-'),
-      lastPasswordChg: parseString('lastpasswordchg', '-'),
-      loginType: int.tryParse(lowerMap['logintype']?.toString() ?? '0') ?? 0,
-      pin: parseString('pin', '-'),
-      pinExpired: parseString('pinexpired', '-'),
-      password: parseString('password', '-'),
-      permissions:
-          int.tryParse(lowerMap['permissions']?.toString() ?? '0') ?? 0,
-      pwdExpired: lowerMap['pwdexpired'],
-      salesId: parseString('salesid', '-'),
-      status: int.tryParse(lowerMap['status']?.toString() ?? '0') ?? 0,
+      loginId: _string(map['LoginId']),
+      email: _string(map['Email']),
+      isEmailApproved: _bool(map['IsEmailApproved']),
+      emailApprovedAt: _string(map['EmailApprovedAt']),
+      phoneNumber: _string(map['PhoneNumber']),
+      isPhoneNumberApproved: _bool(map['IsPhoneNumberApproved']),
+      phoneNumberApprovedAt: _string(map['PhoneNumberApprovedAt']),
+      birthDate: _string(map['BirthDate']),
+      loginType: _int(map['LoginType']),
+      status: _int(map['Status']),
+      errorPwdRetry: _int(map['ErrorPwdRetry']),
+      errorPinRetry: _int(map['ErrorPinRetry']),
+      accountExpired: _string(map['AccountExpired']),
+      created: _string(map['Created']),
+      salesId: _string(map['SalesId']),
+      permissions: permissions,
+      viewOnly: flag('ViewOnly', 0),
+      syariah: flag('Syariah', 1),
+      delayed: flag('Delayed', 2),
+      vip: flag('Vip', 3),
+      research: flag('Research', 4),
+      announcement: flag('Announcement', 5),
     );
   }
+
+  static String _string(dynamic value) => value?.toString().trim() ?? '';
+
+  static int _int(dynamic value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse(value?.toString() ?? '') ?? 0;
+  }
+
+  static bool? _bool(dynamic value) {
+    if (value is bool) return value;
+    if (value is num) return value == 0 ? false : (value == 1 ? true : null);
+    return switch (value?.toString().trim().toLowerCase()) {
+      '1' || 'true' || 'y' => true,
+      '0' || 'false' || 'n' => false,
+      _ => null,
+    };
+  }
+
+  OnlineUser toEntity() => OnlineUser(
+    loginId: loginId,
+    email: email,
+    isEmailApproved: isEmailApproved,
+    emailApprovedAt: emailApprovedAt,
+    phoneNumber: phoneNumber,
+    isPhoneNumberApproved: isPhoneNumberApproved,
+    phoneNumberApprovedAt: phoneNumberApprovedAt,
+    birthDate: birthDate,
+    loginType: loginType,
+    status: status,
+    errorPwdRetry: errorPwdRetry,
+    errorPinRetry: errorPinRetry,
+    accountExpired: accountExpired,
+    created: created,
+    salesId: salesId,
+    permissions: permissions,
+    viewOnly: viewOnly,
+    syariah: syariah,
+    delayed: delayed,
+    vip: vip,
+    research: research,
+    announcement: announcement,
+  );
 }

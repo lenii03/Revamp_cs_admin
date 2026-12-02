@@ -1,13 +1,14 @@
 import 'package:dartz/dartz.dart';
-import '../../data/models/approve_opening_account_model.dart';
+
+import '../../../../../core/entities/paginated_result.dart';
+import '../entities/opening_account.dart';
+import '../entities/opening_account_query.dart';
+import '../entities/opening_account_suggestion.dart';
 
 abstract class ApproveOpeningRepository {
-  Future<Either<String, List<ApproveOpeningAccountModel>>> fetchAccounts({
-    int page = 1,
-    int size = 10,
-    String? custId,
-    String? loginId,
-  });
-  Future<Either<String, List<ApproveOpeningAccountModel>>> fetchSuggestions();
-  Future<Either<String, void>> sendEmail(Map<String, dynamic> payload);
+  Future<Either<String, PaginatedResult<OpeningAccount>>> fetchAccounts(
+    OpeningAccountQuery query,
+  );
+  Future<Either<String, List<OpeningAccountSuggestion>>> fetchSuggestions();
+  Future<Either<String, Unit>> sendEmail(OpeningAccount account);
 }

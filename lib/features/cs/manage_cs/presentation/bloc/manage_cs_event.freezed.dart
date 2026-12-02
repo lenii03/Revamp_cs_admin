@@ -56,11 +56,12 @@ extension ManageCsEventPatterns on ManageCsEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( FetchCsList value)?  fetchCsList,TResult Function( SearchCsUser value)?  searchCsUser,TResult Function( ChangeCsPage value)?  changeCsPage,TResult Function( ChangeCsPageSize value)?  changeCsPageSize,TResult Function( AddCsUser value)?  addCsUser,TResult Function( EditCsUser value)?  editCsUser,TResult Function( DeleteCsUser value)?  deleteCsUser,TResult Function( ResetPasswordCsUser value)?  resetPasswordCsUser,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( FetchCsList value)?  fetchCsList,TResult Function( LoadCsSuggestions value)?  loadCsSuggestions,TResult Function( SearchCsUser value)?  searchCsUser,TResult Function( ChangeCsPage value)?  changeCsPage,TResult Function( ChangeCsPageSize value)?  changeCsPageSize,TResult Function( AddCsUser value)?  addCsUser,TResult Function( EditCsUser value)?  editCsUser,TResult Function( DeleteCsUser value)?  deleteCsUser,TResult Function( ResetPasswordCsUser value)?  resetPasswordCsUser,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case FetchCsList() when fetchCsList != null:
-return fetchCsList(_that);case SearchCsUser() when searchCsUser != null:
+return fetchCsList(_that);case LoadCsSuggestions() when loadCsSuggestions != null:
+return loadCsSuggestions(_that);case SearchCsUser() when searchCsUser != null:
 return searchCsUser(_that);case ChangeCsPage() when changeCsPage != null:
 return changeCsPage(_that);case ChangeCsPageSize() when changeCsPageSize != null:
 return changeCsPageSize(_that);case AddCsUser() when addCsUser != null:
@@ -85,11 +86,12 @@ return resetPasswordCsUser(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( FetchCsList value)  fetchCsList,required TResult Function( SearchCsUser value)  searchCsUser,required TResult Function( ChangeCsPage value)  changeCsPage,required TResult Function( ChangeCsPageSize value)  changeCsPageSize,required TResult Function( AddCsUser value)  addCsUser,required TResult Function( EditCsUser value)  editCsUser,required TResult Function( DeleteCsUser value)  deleteCsUser,required TResult Function( ResetPasswordCsUser value)  resetPasswordCsUser,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( FetchCsList value)  fetchCsList,required TResult Function( LoadCsSuggestions value)  loadCsSuggestions,required TResult Function( SearchCsUser value)  searchCsUser,required TResult Function( ChangeCsPage value)  changeCsPage,required TResult Function( ChangeCsPageSize value)  changeCsPageSize,required TResult Function( AddCsUser value)  addCsUser,required TResult Function( EditCsUser value)  editCsUser,required TResult Function( DeleteCsUser value)  deleteCsUser,required TResult Function( ResetPasswordCsUser value)  resetPasswordCsUser,}){
 final _that = this;
 switch (_that) {
 case FetchCsList():
-return fetchCsList(_that);case SearchCsUser():
+return fetchCsList(_that);case LoadCsSuggestions():
+return loadCsSuggestions(_that);case SearchCsUser():
 return searchCsUser(_that);case ChangeCsPage():
 return changeCsPage(_that);case ChangeCsPageSize():
 return changeCsPageSize(_that);case AddCsUser():
@@ -113,11 +115,12 @@ return resetPasswordCsUser(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( FetchCsList value)?  fetchCsList,TResult? Function( SearchCsUser value)?  searchCsUser,TResult? Function( ChangeCsPage value)?  changeCsPage,TResult? Function( ChangeCsPageSize value)?  changeCsPageSize,TResult? Function( AddCsUser value)?  addCsUser,TResult? Function( EditCsUser value)?  editCsUser,TResult? Function( DeleteCsUser value)?  deleteCsUser,TResult? Function( ResetPasswordCsUser value)?  resetPasswordCsUser,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( FetchCsList value)?  fetchCsList,TResult? Function( LoadCsSuggestions value)?  loadCsSuggestions,TResult? Function( SearchCsUser value)?  searchCsUser,TResult? Function( ChangeCsPage value)?  changeCsPage,TResult? Function( ChangeCsPageSize value)?  changeCsPageSize,TResult? Function( AddCsUser value)?  addCsUser,TResult? Function( EditCsUser value)?  editCsUser,TResult? Function( DeleteCsUser value)?  deleteCsUser,TResult? Function( ResetPasswordCsUser value)?  resetPasswordCsUser,}){
 final _that = this;
 switch (_that) {
 case FetchCsList() when fetchCsList != null:
-return fetchCsList(_that);case SearchCsUser() when searchCsUser != null:
+return fetchCsList(_that);case LoadCsSuggestions() when loadCsSuggestions != null:
+return loadCsSuggestions(_that);case SearchCsUser() when searchCsUser != null:
 return searchCsUser(_that);case ChangeCsPage() when changeCsPage != null:
 return changeCsPage(_that);case ChangeCsPageSize() when changeCsPageSize != null:
 return changeCsPageSize(_that);case AddCsUser() when addCsUser != null:
@@ -141,17 +144,18 @@ return resetPasswordCsUser(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int page,  int pageSize)?  fetchCsList,TResult Function( String query)?  searchCsUser,TResult Function( int page)?  changeCsPage,TResult Function( int pageSize)?  changeCsPageSize,TResult Function( Map<String, dynamic> requestData)?  addCsUser,TResult Function( Map<String, dynamic> requestData)?  editCsUser,TResult Function( String loginId,  String deletedBy)?  deleteCsUser,TResult Function( Map<String, dynamic> requestData)?  resetPasswordCsUser,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int? page,  int? pageSize)?  fetchCsList,TResult Function()?  loadCsSuggestions,TResult Function( String query)?  searchCsUser,TResult Function( int page)?  changeCsPage,TResult Function( int pageSize)?  changeCsPageSize,TResult Function( CreateCsUserParams params)?  addCsUser,TResult Function( UpdateCsUserParams params)?  editCsUser,TResult Function( String loginId)?  deleteCsUser,TResult Function( ResetCsPasswordParams params)?  resetPasswordCsUser,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case FetchCsList() when fetchCsList != null:
-return fetchCsList(_that.page,_that.pageSize);case SearchCsUser() when searchCsUser != null:
+return fetchCsList(_that.page,_that.pageSize);case LoadCsSuggestions() when loadCsSuggestions != null:
+return loadCsSuggestions();case SearchCsUser() when searchCsUser != null:
 return searchCsUser(_that.query);case ChangeCsPage() when changeCsPage != null:
 return changeCsPage(_that.page);case ChangeCsPageSize() when changeCsPageSize != null:
 return changeCsPageSize(_that.pageSize);case AddCsUser() when addCsUser != null:
-return addCsUser(_that.requestData);case EditCsUser() when editCsUser != null:
-return editCsUser(_that.requestData);case DeleteCsUser() when deleteCsUser != null:
-return deleteCsUser(_that.loginId,_that.deletedBy);case ResetPasswordCsUser() when resetPasswordCsUser != null:
-return resetPasswordCsUser(_that.requestData);case _:
+return addCsUser(_that.params);case EditCsUser() when editCsUser != null:
+return editCsUser(_that.params);case DeleteCsUser() when deleteCsUser != null:
+return deleteCsUser(_that.loginId);case ResetPasswordCsUser() when resetPasswordCsUser != null:
+return resetPasswordCsUser(_that.params);case _:
   return orElse();
 
 }
@@ -169,17 +173,18 @@ return resetPasswordCsUser(_that.requestData);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int page,  int pageSize)  fetchCsList,required TResult Function( String query)  searchCsUser,required TResult Function( int page)  changeCsPage,required TResult Function( int pageSize)  changeCsPageSize,required TResult Function( Map<String, dynamic> requestData)  addCsUser,required TResult Function( Map<String, dynamic> requestData)  editCsUser,required TResult Function( String loginId,  String deletedBy)  deleteCsUser,required TResult Function( Map<String, dynamic> requestData)  resetPasswordCsUser,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int? page,  int? pageSize)  fetchCsList,required TResult Function()  loadCsSuggestions,required TResult Function( String query)  searchCsUser,required TResult Function( int page)  changeCsPage,required TResult Function( int pageSize)  changeCsPageSize,required TResult Function( CreateCsUserParams params)  addCsUser,required TResult Function( UpdateCsUserParams params)  editCsUser,required TResult Function( String loginId)  deleteCsUser,required TResult Function( ResetCsPasswordParams params)  resetPasswordCsUser,}) {final _that = this;
 switch (_that) {
 case FetchCsList():
-return fetchCsList(_that.page,_that.pageSize);case SearchCsUser():
+return fetchCsList(_that.page,_that.pageSize);case LoadCsSuggestions():
+return loadCsSuggestions();case SearchCsUser():
 return searchCsUser(_that.query);case ChangeCsPage():
 return changeCsPage(_that.page);case ChangeCsPageSize():
 return changeCsPageSize(_that.pageSize);case AddCsUser():
-return addCsUser(_that.requestData);case EditCsUser():
-return editCsUser(_that.requestData);case DeleteCsUser():
-return deleteCsUser(_that.loginId,_that.deletedBy);case ResetPasswordCsUser():
-return resetPasswordCsUser(_that.requestData);case _:
+return addCsUser(_that.params);case EditCsUser():
+return editCsUser(_that.params);case DeleteCsUser():
+return deleteCsUser(_that.loginId);case ResetPasswordCsUser():
+return resetPasswordCsUser(_that.params);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -196,17 +201,18 @@ return resetPasswordCsUser(_that.requestData);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int page,  int pageSize)?  fetchCsList,TResult? Function( String query)?  searchCsUser,TResult? Function( int page)?  changeCsPage,TResult? Function( int pageSize)?  changeCsPageSize,TResult? Function( Map<String, dynamic> requestData)?  addCsUser,TResult? Function( Map<String, dynamic> requestData)?  editCsUser,TResult? Function( String loginId,  String deletedBy)?  deleteCsUser,TResult? Function( Map<String, dynamic> requestData)?  resetPasswordCsUser,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int? page,  int? pageSize)?  fetchCsList,TResult? Function()?  loadCsSuggestions,TResult? Function( String query)?  searchCsUser,TResult? Function( int page)?  changeCsPage,TResult? Function( int pageSize)?  changeCsPageSize,TResult? Function( CreateCsUserParams params)?  addCsUser,TResult? Function( UpdateCsUserParams params)?  editCsUser,TResult? Function( String loginId)?  deleteCsUser,TResult? Function( ResetCsPasswordParams params)?  resetPasswordCsUser,}) {final _that = this;
 switch (_that) {
 case FetchCsList() when fetchCsList != null:
-return fetchCsList(_that.page,_that.pageSize);case SearchCsUser() when searchCsUser != null:
+return fetchCsList(_that.page,_that.pageSize);case LoadCsSuggestions() when loadCsSuggestions != null:
+return loadCsSuggestions();case SearchCsUser() when searchCsUser != null:
 return searchCsUser(_that.query);case ChangeCsPage() when changeCsPage != null:
 return changeCsPage(_that.page);case ChangeCsPageSize() when changeCsPageSize != null:
 return changeCsPageSize(_that.pageSize);case AddCsUser() when addCsUser != null:
-return addCsUser(_that.requestData);case EditCsUser() when editCsUser != null:
-return editCsUser(_that.requestData);case DeleteCsUser() when deleteCsUser != null:
-return deleteCsUser(_that.loginId,_that.deletedBy);case ResetPasswordCsUser() when resetPasswordCsUser != null:
-return resetPasswordCsUser(_that.requestData);case _:
+return addCsUser(_that.params);case EditCsUser() when editCsUser != null:
+return editCsUser(_that.params);case DeleteCsUser() when deleteCsUser != null:
+return deleteCsUser(_that.loginId);case ResetPasswordCsUser() when resetPasswordCsUser != null:
+return resetPasswordCsUser(_that.params);case _:
   return null;
 
 }
@@ -218,11 +224,11 @@ return resetPasswordCsUser(_that.requestData);case _:
 
 
 class FetchCsList implements ManageCsEvent {
-  const FetchCsList({this.page = 1, this.pageSize = 30});
+  const FetchCsList({this.page, this.pageSize});
   
 
-@JsonKey() final  int page;
-@JsonKey() final  int pageSize;
+ final  int? page;
+ final  int? pageSize;
 
 /// Create a copy of ManageCsEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -254,7 +260,7 @@ abstract mixin class $FetchCsListCopyWith<$Res> implements $ManageCsEventCopyWit
   factory $FetchCsListCopyWith(FetchCsList value, $Res Function(FetchCsList) _then) = _$FetchCsListCopyWithImpl;
 @useResult
 $Res call({
- int page, int pageSize
+ int? page, int? pageSize
 });
 
 
@@ -271,16 +277,48 @@ class _$FetchCsListCopyWithImpl<$Res>
 
 /// Create a copy of ManageCsEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? page = null,Object? pageSize = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? page = freezed,Object? pageSize = freezed,}) {
   return _then(FetchCsList(
-page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
-as int,pageSize: null == pageSize ? _self.pageSize : pageSize // ignore: cast_nullable_to_non_nullable
-as int,
+page: freezed == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
+as int?,pageSize: freezed == pageSize ? _self.pageSize : pageSize // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 
 
 }
+
+/// @nodoc
+
+
+class LoadCsSuggestions implements ManageCsEvent {
+  const LoadCsSuggestions();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoadCsSuggestions);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'ManageCsEvent.loadCsSuggestions()';
+}
+
+
+}
+
+
+
 
 /// @nodoc
 
@@ -484,16 +522,10 @@ as int,
 
 
 class AddCsUser implements ManageCsEvent {
-  const AddCsUser( Map<String, dynamic> requestData): _requestData = requestData;
+  const AddCsUser(this.params);
   
 
- final  Map<String, dynamic> _requestData;
- Map<String, dynamic> get requestData {
-  if (_requestData is EqualUnmodifiableMapView) return _requestData;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableMapView(_requestData);
-}
-
+ final  CreateCsUserParams params;
 
 /// Create a copy of ManageCsEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -505,16 +537,16 @@ $AddCsUserCopyWith<AddCsUser> get copyWith => _$AddCsUserCopyWithImpl<AddCsUser>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AddCsUser&&const DeepCollectionEquality().equals(other._requestData, _requestData));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AddCsUser&&(identical(other.params, params) || other.params == params));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_requestData));
+int get hashCode => Object.hash(runtimeType,params);
 
 @override
 String toString() {
-  return 'ManageCsEvent.addCsUser(requestData: $requestData)';
+  return 'ManageCsEvent.addCsUser(params: $params)';
 }
 
 
@@ -525,7 +557,7 @@ abstract mixin class $AddCsUserCopyWith<$Res> implements $ManageCsEventCopyWith<
   factory $AddCsUserCopyWith(AddCsUser value, $Res Function(AddCsUser) _then) = _$AddCsUserCopyWithImpl;
 @useResult
 $Res call({
- Map<String, dynamic> requestData
+ CreateCsUserParams params
 });
 
 
@@ -542,10 +574,10 @@ class _$AddCsUserCopyWithImpl<$Res>
 
 /// Create a copy of ManageCsEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? requestData = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? params = null,}) {
   return _then(AddCsUser(
-null == requestData ? _self._requestData : requestData // ignore: cast_nullable_to_non_nullable
-as Map<String, dynamic>,
+null == params ? _self.params : params // ignore: cast_nullable_to_non_nullable
+as CreateCsUserParams,
   ));
 }
 
@@ -556,16 +588,10 @@ as Map<String, dynamic>,
 
 
 class EditCsUser implements ManageCsEvent {
-  const EditCsUser( Map<String, dynamic> requestData): _requestData = requestData;
+  const EditCsUser(this.params);
   
 
- final  Map<String, dynamic> _requestData;
- Map<String, dynamic> get requestData {
-  if (_requestData is EqualUnmodifiableMapView) return _requestData;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableMapView(_requestData);
-}
-
+ final  UpdateCsUserParams params;
 
 /// Create a copy of ManageCsEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -577,16 +603,16 @@ $EditCsUserCopyWith<EditCsUser> get copyWith => _$EditCsUserCopyWithImpl<EditCsU
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EditCsUser&&const DeepCollectionEquality().equals(other._requestData, _requestData));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EditCsUser&&(identical(other.params, params) || other.params == params));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_requestData));
+int get hashCode => Object.hash(runtimeType,params);
 
 @override
 String toString() {
-  return 'ManageCsEvent.editCsUser(requestData: $requestData)';
+  return 'ManageCsEvent.editCsUser(params: $params)';
 }
 
 
@@ -597,7 +623,7 @@ abstract mixin class $EditCsUserCopyWith<$Res> implements $ManageCsEventCopyWith
   factory $EditCsUserCopyWith(EditCsUser value, $Res Function(EditCsUser) _then) = _$EditCsUserCopyWithImpl;
 @useResult
 $Res call({
- Map<String, dynamic> requestData
+ UpdateCsUserParams params
 });
 
 
@@ -614,10 +640,10 @@ class _$EditCsUserCopyWithImpl<$Res>
 
 /// Create a copy of ManageCsEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? requestData = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? params = null,}) {
   return _then(EditCsUser(
-null == requestData ? _self._requestData : requestData // ignore: cast_nullable_to_non_nullable
-as Map<String, dynamic>,
+null == params ? _self.params : params // ignore: cast_nullable_to_non_nullable
+as UpdateCsUserParams,
   ));
 }
 
@@ -628,11 +654,10 @@ as Map<String, dynamic>,
 
 
 class DeleteCsUser implements ManageCsEvent {
-  const DeleteCsUser({required this.loginId, required this.deletedBy});
+  const DeleteCsUser(this.loginId);
   
 
  final  String loginId;
- final  String deletedBy;
 
 /// Create a copy of ManageCsEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -644,16 +669,16 @@ $DeleteCsUserCopyWith<DeleteCsUser> get copyWith => _$DeleteCsUserCopyWithImpl<D
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeleteCsUser&&(identical(other.loginId, loginId) || other.loginId == loginId)&&(identical(other.deletedBy, deletedBy) || other.deletedBy == deletedBy));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeleteCsUser&&(identical(other.loginId, loginId) || other.loginId == loginId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,loginId,deletedBy);
+int get hashCode => Object.hash(runtimeType,loginId);
 
 @override
 String toString() {
-  return 'ManageCsEvent.deleteCsUser(loginId: $loginId, deletedBy: $deletedBy)';
+  return 'ManageCsEvent.deleteCsUser(loginId: $loginId)';
 }
 
 
@@ -664,7 +689,7 @@ abstract mixin class $DeleteCsUserCopyWith<$Res> implements $ManageCsEventCopyWi
   factory $DeleteCsUserCopyWith(DeleteCsUser value, $Res Function(DeleteCsUser) _then) = _$DeleteCsUserCopyWithImpl;
 @useResult
 $Res call({
- String loginId, String deletedBy
+ String loginId
 });
 
 
@@ -681,10 +706,9 @@ class _$DeleteCsUserCopyWithImpl<$Res>
 
 /// Create a copy of ManageCsEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? loginId = null,Object? deletedBy = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? loginId = null,}) {
   return _then(DeleteCsUser(
-loginId: null == loginId ? _self.loginId : loginId // ignore: cast_nullable_to_non_nullable
-as String,deletedBy: null == deletedBy ? _self.deletedBy : deletedBy // ignore: cast_nullable_to_non_nullable
+null == loginId ? _self.loginId : loginId // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
@@ -696,16 +720,10 @@ as String,
 
 
 class ResetPasswordCsUser implements ManageCsEvent {
-  const ResetPasswordCsUser( Map<String, dynamic> requestData): _requestData = requestData;
+  const ResetPasswordCsUser(this.params);
   
 
- final  Map<String, dynamic> _requestData;
- Map<String, dynamic> get requestData {
-  if (_requestData is EqualUnmodifiableMapView) return _requestData;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableMapView(_requestData);
-}
-
+ final  ResetCsPasswordParams params;
 
 /// Create a copy of ManageCsEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -717,16 +735,16 @@ $ResetPasswordCsUserCopyWith<ResetPasswordCsUser> get copyWith => _$ResetPasswor
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ResetPasswordCsUser&&const DeepCollectionEquality().equals(other._requestData, _requestData));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ResetPasswordCsUser&&(identical(other.params, params) || other.params == params));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_requestData));
+int get hashCode => Object.hash(runtimeType,params);
 
 @override
 String toString() {
-  return 'ManageCsEvent.resetPasswordCsUser(requestData: $requestData)';
+  return 'ManageCsEvent.resetPasswordCsUser(params: $params)';
 }
 
 
@@ -737,7 +755,7 @@ abstract mixin class $ResetPasswordCsUserCopyWith<$Res> implements $ManageCsEven
   factory $ResetPasswordCsUserCopyWith(ResetPasswordCsUser value, $Res Function(ResetPasswordCsUser) _then) = _$ResetPasswordCsUserCopyWithImpl;
 @useResult
 $Res call({
- Map<String, dynamic> requestData
+ ResetCsPasswordParams params
 });
 
 
@@ -754,10 +772,10 @@ class _$ResetPasswordCsUserCopyWithImpl<$Res>
 
 /// Create a copy of ManageCsEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? requestData = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? params = null,}) {
   return _then(ResetPasswordCsUser(
-null == requestData ? _self._requestData : requestData // ignore: cast_nullable_to_non_nullable
-as Map<String, dynamic>,
+null == params ? _self.params : params // ignore: cast_nullable_to_non_nullable
+as ResetCsPasswordParams,
   ));
 }
 

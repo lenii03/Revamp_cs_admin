@@ -1,9 +1,9 @@
-import 'dart:async'; 
+import 'dart:async';
 import 'package:el_csadmin/core/theme/theme.dart';
 import 'package:el_csadmin/core/notifications/dashboard_notification_center.dart';
 import 'package:el_csadmin/features/dashboard/presentation/bloc/dashboard_bloc.dart';
 import 'package:el_csadmin/features/dashboard/presentation/bloc/dashboard_event.dart';
-import 'package:el_csadmin/features/online/approval/data/models/approval_screen_model.dart';
+import 'package:el_csadmin/features/online/approval/domain/entities/approval_request.dart';
 import 'package:el_csadmin/features/online/approval/presentation/bloc/approval_bloc.dart';
 import 'package:el_csadmin/features/online/approval/presentation/bloc/approval_event.dart';
 import 'package:el_csadmin/features/online/approval/presentation/bloc/approval_state.dart';
@@ -26,15 +26,13 @@ class _DashboardPendingApprovalWidgetState
   Timer? _refreshTimer;
   Timer? _notificationTimer;
   OverlayEntry? _notificationOverlay;
-  String? _pendingAction;
-  String? _pendingLoginId;
 
   @override
   void initState() {
     super.initState();
     _refreshTimer = Timer.periodic(const Duration(minutes: 5), (timer) {
       context.read<ApprovalScreenBloc>().add(
-        const ApprovalScreenEvent.fetchApprovals(),
+        const FetchApprovals(silent: true),
       );
     });
   }
@@ -45,36 +43,6 @@ class _DashboardPendingApprovalWidgetState
     _notificationTimer?.cancel();
     _notificationOverlay?.remove();
     super.dispose();
-  }
-
-  String _getLoginTypeName(String typeStr) {
-    int type = int.tryParse(typeStr) ?? -1;
-    switch (type) {
-      case 1:
-        return 'Client';
-      case 2:
-        return 'Sales';
-      case 3:
-        return 'Branch';
-      case 0:
-        return 'Demo Account';
-      default:
-        return 'Tipe Lain';
-    }
-  }
-
-  void _submitApproval({
-    required ApprovalScreenModel item,
-    required bool approve,
-  }) {
-    if (_pendingAction != null) return;
-    _pendingAction = approve ? 'approved' : 'rejected';
-    _pendingLoginId = item.loginId;
-    context.read<ApprovalScreenBloc>().add(
-      approve
-          ? ApprovalScreenEvent.approveItem(item)
-          : ApprovalScreenEvent.rejectItem(item),
-    );
   }
 
   void _showActionNotification({
@@ -199,13 +167,18 @@ class _DashboardPendingApprovalWidgetState
                 ),
                 TextButton(
                   onPressed: () {
+                    final approvalBloc = context.read<ApprovalScreenBloc>();
+                    final dashboardBloc = context.read<DashboardBloc>();
                     Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (context) =>
                             const ApprovalScreenPage(showBackButton: true),
                       ),
-                    );
+                    ).then((_) {
+                      approvalBloc.add(const FetchApprovals(silent: true));
+                      dashboardBloc.add(FetchDashboardMetricsEvent());
+                    });
                   },
                   child: const Text(
                     "View All",
@@ -227,236 +200,191 @@ class _DashboardPendingApprovalWidgetState
           ),
           Expanded(
             child: BlocConsumer<ApprovalScreenBloc, ApprovalScreenState>(
+              listenWhen: (previous, current) =>
+                  previous.isActionInProgress && !current.isActionInProgress,
               listener: (context, state) {
-                if (_pendingAction == null) return;
-
-                state.maybeWhen(
-                  loaded: (_) {
-                    final action = _pendingAction!;
-                    final loginId = _pendingLoginId ?? 'User';
-                    final approvalBloc = context.read<ApprovalScreenBloc>();
-                    final actionWasSaved = approvalBloc.lastActionSucceeded;
-                    final actionError = approvalBloc.lastActionError;
-                    final refreshFailed = approvalBloc.lastActionRefreshFailed;
-                    _pendingAction = null;
-                    _pendingLoginId = null;
-                    _showActionNotification(
-                      message: actionWasSaved
-                          ? refreshFailed
-                              ? '$loginId was successfully $action, but the approval list could not be refreshed.'
-                              : '$loginId was successfully $action.'
-                          : 'The approval could not be $action. ${actionError ?? 'Please try again.'}',
-                      success: actionWasSaved,
-                    );
-                    if (actionWasSaved) {
-                      context.read<DashboardBloc>().add(
-                        FetchDashboardMetricsEvent(),
-                      );
-                    }
-                  },
-                  error: (message) {
-                    final action = _pendingAction!;
-                    final loginId = _pendingLoginId ?? 'User';
-                    final actionWasSaved = context
-                        .read<ApprovalScreenBloc>()
-                        .lastActionSucceeded;
-                    _pendingAction = null;
-                    _pendingLoginId = null;
-                    _showActionNotification(
-                      message: actionWasSaved
-                          ? '$loginId was successfully $action, but the dashboard could not be refreshed.'
-                          : 'The approval could not be $action. $message',
-                      success: actionWasSaved,
-                    );
-                    if (actionWasSaved) {
-                      context.read<DashboardBloc>().add(
-                        FetchDashboardMetricsEvent(),
-                      );
-                    }
-                  },
-                  orElse: () {},
+                final action = state.action == ApprovalAction.approve
+                    ? 'approved'
+                    : 'rejected';
+                final saved =
+                    state.actionStatus == ApprovalActionStatus.success;
+                _showActionNotification(
+                  message: !saved
+                      ? 'The approval could not be $action. ${state.actionMessage}'
+                      : state.refreshFailed
+                      ? '${state.actionTarget} was successfully $action, but the approval list could not be refreshed.'
+                      : '${state.actionTarget} was successfully $action.',
+                  success: saved,
                 );
+                if (saved) {
+                  context.read<DashboardBloc>().add(
+                    FetchDashboardMetricsEvent(),
+                  );
+                }
               },
+              buildWhen: (previous, current) =>
+                  previous.status != current.status ||
+                  previous.items != current.items ||
+                  previous.errorMessage != current.errorMessage,
               builder: (context, state) {
-                return state.maybeWhen(
-                  loading: () => const Center(
+                if (state.isLoading) {
+                  return const Center(
                     child: CircularProgressIndicator(
                       color: AppColors.primaryDark,
                     ),
-                  ),
-                  error: (message) => Center(
+                  );
+                }
+                if (state.hasError) {
+                  return Center(
                     child: Text(
-                      "Failed to load data:\n$message",
+                      "Failed to load data:\n${state.errorMessage}",
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         color: AppColors.destructiveRedDark,
                       ),
                     ),
-                  ),
-                  loaded: (data) {
-                    final pendingList = data
-                        .where(
-                          (e) =>
-                              e.status.toLowerCase() == 'pending' ||
-                              e.status == '1',
-                        )
-                        .toList();
+                  );
+                }
+                if (state.status == ApprovalStatus.initial) {
+                  return const SizedBox();
+                }
 
-                    if (pendingList.isEmpty) {
-                      return Center(
-                        child: Text(
-                          "No customers are awaiting approval 🎉",
-                          style: TextStyle(
-                            color: Theme.of(
-                              context,
-                            ).extension<ThemeColors>()?.unselectedLabel,
-                          ),
-                        ),
-                      );
-                    }
+                final pendingList = state.items
+                    .where((item) => item.isPending)
+                    .toList();
 
-                    return ListView.separated(
-                      padding: EdgeInsets.zero,
-                      itemCount: pendingList.length,
-                      separatorBuilder: (context, index) => Divider(
-                        color: Theme.of(context).brightness == Brightness.dark
-                            ? AppColors.separatorDark
-                            : AppColors.separatorLight,
-                        height: 1,
+                if (pendingList.isEmpty) {
+                  return Center(
+                    child: Text(
+                      "No customers are awaiting approval 🎉",
+                      style: TextStyle(
+                        color: Theme.of(
+                          context,
+                        ).extension<ThemeColors>()?.unselectedLabel,
                       ),
-                      itemBuilder: (context, index) {
-                        final ApprovalScreenModel item = pendingList[index];
+                    ),
+                  );
+                }
 
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 20.0,
-                            vertical: 12.0,
+                return ListView.separated(
+                  padding: EdgeInsets.zero,
+                  itemCount: pendingList.length,
+                  separatorBuilder: (context, index) => Divider(
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? AppColors.separatorDark
+                        : AppColors.separatorLight,
+                    height: 1,
+                  ),
+                  itemBuilder: (context, index) {
+                    final ApprovalRequest item = pendingList[index];
+
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20.0,
+                        vertical: 12.0,
+                      ),
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 20,
+                            backgroundColor: AppColors.primaryDark.withValues(
+                              alpha: 0.15,
+                            ),
+                            child: Text(
+                              item.loginId.isNotEmpty
+                                  ? item.loginId[0].toUpperCase()
+                                  : '?',
+                              style: const TextStyle(
+                                color: AppColors.primaryDark,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
-                          child: Row(
-                            children: [
-                              CircleAvatar(
-                                radius: 20,
-                                backgroundColor: AppColors.primaryDark
-                                    .withValues(alpha: 0.15),
-                                child: Text(
-                                  item.loginId.isNotEmpty
-                                      ? item.loginId[0].toUpperCase()
-                                      : '?',
-                                  style: const TextStyle(
-                                    color: AppColors.primaryDark,
-                                    fontWeight: FontWeight.bold,
+                          const SizedBox(width: 16),
+                          Expanded(
+                            flex: 3,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.loginId,
+                                  style: TextStyle(
+                                    color: Theme.of(
+                                      context,
+                                    ).textTheme.bodyLarge?.color,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 14,
                                   ),
                                 ),
-                              ),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                flex: 3,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      item.loginId,
-                                      style: TextStyle(
-                                        color: Theme.of(
-                                          context,
-                                        ).textTheme.bodyLarge?.color,
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      item.email,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        color: Theme.of(context)
-                                            .extension<ThemeColors>()
-                                            ?.unselectedLabel,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Expanded(
-                                flex: 2,
-                                child: Text(
-                                  "${item.action} ${_getLoginTypeName(item.loginType)}",
+                                const SizedBox(height: 4),
+                                Text(
+                                  item.email,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     color: Theme.of(
                                       context,
                                     ).extension<ThemeColors>()?.unselectedLabel,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.orangeAccent.withValues(
-                                    alpha: 0.15,
-                                  ),
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(
-                                    color: Colors.orangeAccent.withValues(
-                                      alpha: 0.5,
-                                    ),
-                                  ),
-                                ),
-                                child: const Text(
-                                  "Pending",
-                                  style: TextStyle(
-                                    color: Colors.orangeAccent,
                                     fontSize: 12,
-                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
-                              ),
-                              const SizedBox(width: 16),
-                              IconButton(
-                                onPressed: () {
-                                  showDialog(
-                                    context: context,
-                                    builder: (ctx) => ApprovalDetailDialog(
-                                      data: item,
-                                      onApprove: () {
-                                        _submitApproval(
-                                          item: item,
-                                          approve: true,
-                                        );
-                                      },
-                                      onReject: () {
-                                        _submitApproval(
-                                          item: item,
-                                          approve: false,
-                                        );
-                                      },
-                                      loadLinkedAccounts: context
-                                          .read<ApprovalScreenBloc>()
-                                          .getLinkedAccountsDetail,
-                                    ),
-                                  );
-                                },
-                                icon: Icon(
-                                  Icons.arrow_forward_ios,
-                                  color: Theme.of(
-                                    context,
-                                  ).extension<ThemeColors>()?.unselectedLabel,
-                                  size: 16,
-                                ),
-                                splashRadius: 20,
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        );
-                      },
+                          Expanded(
+                            flex: 2,
+                            child: Text(
+                              "${item.actionLabel} ${item.loginTypeLabel}",
+                              style: TextStyle(
+                                color: Theme.of(
+                                  context,
+                                ).extension<ThemeColors>()?.unselectedLabel,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.orangeAccent.withValues(
+                                alpha: 0.15,
+                              ),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: Colors.orangeAccent.withValues(
+                                  alpha: 0.5,
+                                ),
+                              ),
+                            ),
+                            child: const Text(
+                              "Pending",
+                              style: TextStyle(
+                                color: Colors.orangeAccent,
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          IconButton(
+                            onPressed: () =>
+                                showApprovalDetailDialog(context, item),
+                            icon: Icon(
+                              Icons.arrow_forward_ios,
+                              color: Theme.of(
+                                context,
+                              ).extension<ThemeColors>()?.unselectedLabel,
+                              size: 16,
+                            ),
+                            splashRadius: 20,
+                          ),
+                        ],
+                      ),
                     );
                   },
-                  orElse: () => const SizedBox(),
                 );
               },
             ),

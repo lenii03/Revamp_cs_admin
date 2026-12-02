@@ -1,10 +1,13 @@
+import 'package:el_csadmin/core/logging/w_log.dart';
 import 'dart:typed_data';
 
 import 'package:el_csadmin/core/theme/src/app_colors.dart';
 import 'package:el_csadmin/data/local/session_service.dart';
-import 'package:el_csadmin/features/online/online_id/data/models/online_id_model.dart';
+import 'package:el_csadmin/features/online/online_id/domain/entities/online_user.dart';
+import 'package:el_csadmin/features/online/online_id/domain/entities/online_user_query.dart';
 import 'package:el_csadmin/features/online/online_id/domain/repositories/online_id_repository.dart';
 import 'package:el_csadmin/injector.dart';
+import 'package:el_csadmin/shared/widgets/app_dialog_button.dart';
 import 'package:flutter/material.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -24,7 +27,7 @@ class _OnlineIdPrintDialogState extends State<OnlineIdPrintDialog> {
   final _pageController = TextEditingController(text: '1');
   final _perPageController = TextEditingController(text: '30');
   final _searchController = TextEditingController();
-  List<OnlineIdModel> _searchOptions = const [];
+  List<OnlineUser> _searchOptions = const [];
   bool _isLoadingSearchOptions = true;
   bool _isPrinting = false;
   bool _printAll = false;
@@ -36,12 +39,14 @@ class _OnlineIdPrintDialogState extends State<OnlineIdPrintDialog> {
   }
 
   Future<void> _loadSearchOptions() async {
-    final result = await widget.repository.fetchOnlineIds(page: 1, size: 1000);
+    final result = await widget.repository.fetchOnlineIds(
+      const OnlineUserQuery(page: 1, size: 1000),
+    );
     if (!mounted) return;
     result.fold(
       (_) => setState(() => _isLoadingSearchOptions = false),
       (data) => setState(() {
-        _searchOptions = data;
+        _searchOptions = data.items;
         _isLoadingSearchOptions = false;
       }),
     );
@@ -93,6 +98,7 @@ class _OnlineIdPrintDialogState extends State<OnlineIdPrintDialog> {
       navigator.pop();
       await showDialog<void>(
         context: navigator.context,
+        routeSettings: const RouteSettings(name: LogId.mdiOnlinePreview),
         barrierDismissible: false,
         builder: (_) => _OnlineIdPdfPreviewDialog(
           fileName: _printAll
@@ -120,28 +126,26 @@ class _OnlineIdPrintDialogState extends State<OnlineIdPrintDialog> {
     }
   }
 
-  Future<({String? error, List<OnlineIdModel> data})> _fetchOnlineIdsPage(
+  Future<({String? error, List<OnlineUser> data})> _fetchOnlineIdsPage(
     int page,
     int perPage,
     String search,
   ) async {
     String? error;
-    List<OnlineIdModel> data = const [];
+    List<OnlineUser> data = const [];
     final result = await widget.repository.fetchOnlineIds(
-      page: page,
-      size: perPage,
-      search: search,
+      OnlineUserQuery.fromSearch(search, page: page, size: perPage),
     );
-    result.fold((value) => error = value, (value) => data = value);
+    result.fold((value) => error = value, (value) => data = value.items);
     return (error: error, data: data);
   }
 
-  Future<({String? error, List<OnlineIdModel> data})> _fetchAllOnlineIds(
+  Future<({String? error, List<OnlineUser> data})> _fetchAllOnlineIds(
     String search,
   ) async {
     const batchSize = 100;
     const maximumPages = 1000;
-    final allData = <OnlineIdModel>[];
+    final allData = <OnlineUser>[];
     final collectedLoginIds = <String>{};
 
     for (var page = 1; page <= maximumPages; page++) {
@@ -165,7 +169,7 @@ class _OnlineIdPrintDialogState extends State<OnlineIdPrintDialog> {
   }
 
   Future<Uint8List> _buildPdf(
-    List<OnlineIdModel> data,
+    List<OnlineUser> data,
     int page,
     int perPage,
     String search,
@@ -216,11 +220,13 @@ class _OnlineIdPrintDialogState extends State<OnlineIdPrintDialog> {
                   (item) => [
                     item.loginId,
                     item.email,
-                    _loginTypeName(item.loginType),
-                    item.status == 1 ? 'Active' : 'Inactive',
+                    item.loginTypeLabel,
+                    item.statusLabel,
                     item.errorPwdRetry.toString(),
                     item.errorPinRetry.toString(),
-                    item.accountExpired.toString(),
+                    item.accountExpired.isEmpty
+                        ? 'Never Expired'
+                        : item.accountExpired,
                     item.created,
                     item.salesId,
                     item.permissions.toString(),
@@ -293,18 +299,6 @@ class _OnlineIdPrintDialogState extends State<OnlineIdPrintDialog> {
         ),
       ],
     );
-  }
-
-  String _loginTypeName(int type) {
-    return switch (type) {
-      0 => 'Demo Account',
-      1 => 'Client',
-      2 => 'Sales',
-      3 => 'Branch',
-      4 => 'CS View All Account',
-      5 => 'CS Branch',
-      _ => 'Type $type',
-    };
   }
 
   String? _positiveNumberValidator(String? value) {
@@ -409,7 +403,7 @@ class _OnlineIdPrintDialogState extends State<OnlineIdPrintDialog> {
                 ),
                 _fieldRow(
                   'Search',
-                  DropdownMenu<OnlineIdModel>(
+                  DropdownMenu<OnlineUser>(
                     controller: _searchController,
                     expandedInsets: EdgeInsets.zero,
                     enableFilter: true,
@@ -454,38 +448,26 @@ class _OnlineIdPrintDialogState extends State<OnlineIdPrintDialog> {
                   textColor,
                 ),
                 const SizedBox(height: 28),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
+                AppDialogActions(
+                  alignment: MainAxisAlignment.end,
                   children: [
-                    OutlinedButton(
+                    AppDialogButton(
+                      label: 'Close',
+                      type: AppDialogButtonType.secondary,
                       onPressed: _isPrinting
                           ? null
-                          : () => Navigator.pop(context),
-                      child: const Text('Close'),
-                    ),
-                    const SizedBox(width: 12),
-                    ElevatedButton(
-                      onPressed: _isPrinting ? null : _print,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryColor,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 12,
-                        ),
-                      ),
-                      child: _isPrinting
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Text(
-                              'Submit',
-                              style: TextStyle(color: Colors.white),
+                          : WLog.logged(
+                              LogId.btnOnlinePrintClose,
+                              () => Navigator.pop(context),
                             ),
+                    ),
+                    AppDialogButton(
+                      label: 'Submit',
+                      loading: _isPrinting,
+                      onPressed: WLog.logged(
+                        LogId.btnOnlinePrintSubmit,
+                        _print,
+                      ),
                     ),
                   ],
                 ),

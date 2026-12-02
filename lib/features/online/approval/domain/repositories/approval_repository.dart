@@ -1,21 +1,28 @@
 import 'package:dartz/dartz.dart';
-import '../../data/models/approval_screen_model.dart';
+
+import '../../../../../core/entities/paginated_result.dart';
+import '../entities/approval_linked_account.dart';
+import '../entities/approval_query.dart';
+import '../entities/approval_request.dart';
+import '../entities/approval_suggestion.dart';
 
 abstract class ApprovalRepository {
-  Future<Either<String, List<ApprovalScreenModel>>> fetchApprovals({
-    String? search,
-    int? actionType,
-    int? status,
-    required int page,
-    required int size,
-  });
-
-  Future<Either<String, String>> updateApprovalStatus(
-    Map<String, dynamic> payload,
+  Future<Either<String, PaginatedResult<ApprovalRequest>>> fetchApprovals(
+    ApprovalQuery query,
   );
 
-  Future<Either<String, Map<String, dynamic>>> fetchLinkedAccountsDetail({
-    required String loginId,
-    required String approvalId,
+  Future<Either<String, List<ApprovalSuggestion>>> fetchSuggestions();
+
+  Future<Either<String, String>> updateApprovalStatus(
+    ApprovalRequest request, {
+    required bool approve,
   });
+
+  Future<Either<String, List<ApprovalLinkedAccount>>> fetchLinkedAccounts(
+    String loginId,
+  );
+
+  Future<Either<String, List<ApprovalNewLinkedAccount>>> fetchNewLinkedAccounts(
+    int approvalId,
+  );
 }

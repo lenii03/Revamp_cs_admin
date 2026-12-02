@@ -11,16 +11,16 @@ class DioInterceptor extends Interceptor {
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     final sessionService = locator<SessionService>();
     final token = sessionService.read(SessionKey.token);
-    final isAuthenticationRequest = _isAuthenticationRequest(options.path);
+    final isWithoutSession = _isWithoutSession(options.path);
 
-    if (isAuthenticationRequest) {
+    if (isWithoutSession) {
       options.headers.remove('Authorization');
     }
 
     options.headers.addAll({
       "Access-Control-Allow-Origin": "*",
       "Accept": "*/*",
-      if (token.isNotEmpty && !isAuthenticationRequest)
+      if (token.isNotEmpty && !isWithoutSession)
         "Authorization": "Bearer $token",
     });
     return super.onRequest(options, handler);
@@ -28,17 +28,23 @@ class DioInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
+    final path = err.requestOptions.path;
     if (err.response?.statusCode == 401 &&
-        !_isAuthenticationRequest(err.requestOptions.path)) {
+        !_isWithoutSession(path) &&
+        !_matches(path, Endpoint.signOut)) {
       unawaited(SessionExpiredHandler.handle());
     }
     handler.next(err);
   }
 
-  bool _isAuthenticationRequest(String path) {
-    final normalizedPath = path.toLowerCase().replaceFirst(RegExp(r'^/+'), '');
-    return normalizedPath.endsWith(Endpoint.signIn.toLowerCase()) ||
-        normalizedPath.endsWith(Endpoint.signOut.toLowerCase()) ||
-        normalizedPath.endsWith(Endpoint.resetPasswordCs.toLowerCase());
-  }
+  /// Requests made before a session exists. Logout is not one of them: the
+  /// server needs its token to end the session.
+  bool _isWithoutSession(String path) =>
+      _matches(path, Endpoint.signIn) ||
+      _matches(path, Endpoint.resetPasswordCs);
+
+  bool _matches(String path, String endpoint) => path
+      .toLowerCase()
+      .replaceFirst(RegExp(r'^/+'), '')
+      .endsWith(endpoint.toLowerCase());
 }

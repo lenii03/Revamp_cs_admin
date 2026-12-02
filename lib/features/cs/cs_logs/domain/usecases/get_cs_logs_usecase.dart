@@ -1,35 +1,22 @@
 import 'package:dartz/dartz.dart';
+import '../../../../../core/entities/paginated_result.dart';
 import '../entities/cs_log.dart';
+import '../entities/cs_log_query.dart';
+import '../entities/cs_login_suggestion.dart';
 import '../repositories/cs_logs_repository.dart';
 
 class GetCsLogsUseCase {
   const GetCsLogsUseCase(this._repository);
   final CsLogsRepository _repository;
 
-  Future<Either<String, List<CsLog>>> call({
-    String? loginId,
-    String? targetId,
-    int? logType,
-    required int page,
-    required int pageSize,
-  }) async {
-    final result = await _repository.fetchLogs(
-      loginId: loginId,
-      targetId: targetId,
-      logType: logType,
-      page: page,
-      pageSize: pageSize,
-    );
+  Future<Either<String, PaginatedResult<CsLog>>> call(CsLogQuery query) =>
+      _repository.fetchLogs(query);
+}
 
-    // The legacy CS Admin applies this safeguard after loading the API
-    // response. Keep it in the use case so a server response that ignores a
-    // logType query can never make unrelated rows appear in the table.
-    if (logType == null || logType < 0) return result;
+class GetCsLoginSuggestionsUseCase {
+  const GetCsLoginSuggestionsUseCase(this._repository);
+  final CsLogsRepository _repository;
 
-    return result.map(
-      (logs) => logs
-          .where((log) => int.tryParse(log.logType) == logType)
-          .toList(growable: false),
-    );
-  }
+  Future<Either<String, List<CsLoginSuggestion>>> call() =>
+      _repository.fetchCsLoginSuggestions();
 }

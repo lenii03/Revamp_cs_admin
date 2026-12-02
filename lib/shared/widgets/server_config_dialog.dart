@@ -1,9 +1,11 @@
+import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../../core/network/server_config.dart';
 import '../../core/theme/src/app_colors.dart';
 import '../../data/remote/dio_client.dart';
 import '../../injector.dart';
+import 'app_dialog_button.dart';
+import 'app_drag_to_move_area.dart';
 import 'custom_text_field.dart';
 
 class ServerConfigDialog extends StatefulWidget {
@@ -11,11 +13,32 @@ class ServerConfigDialog extends StatefulWidget {
 
   const ServerConfigDialog({super.key, this.isDismissible = true});
 
-  static Future<bool?> show(BuildContext context, {bool isDismissible = true}) {
+  /// Cannot be cancelled while no server address is saved yet.
+  static Future<bool?> show(
+    BuildContext context, {
+    bool isDismissible = true,
+  }) async {
+    final hasSavedServer = (await ServerConfig.getBaseUrl()).isNotEmpty;
+    if (!context.mounted) return null;
+    final canCancel = isDismissible && hasSavedServer;
     return showDialog<bool>(
       context: context,
-      barrierDismissible: isDismissible,
-      builder: (context) => ServerConfigDialog(isDismissible: isDismissible),
+      barrierDismissible: canCancel,
+      builder: (context) => PopScope(
+        canPop: canCancel,
+        child: Stack(
+          children: [
+            ServerConfigDialog(isDismissible: canCancel),
+            const Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 28,
+              child: AppDragToMoveArea(child: SizedBox.expand()),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -24,9 +47,9 @@ class ServerConfigDialog extends StatefulWidget {
 }
 
 class _ServerConfigDialogState extends State<ServerConfigDialog> {
-  final TextEditingController _hostController = TextEditingController();
-  final TextEditingController _portController = TextEditingController();
+  final TextEditingController _addressController = TextEditingController();
 
+  bool _isSecure = false;
   bool _isTesting = false;
   bool _isSaving = false;
   String? _statusMessage;
@@ -35,34 +58,41 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
   @override
   void initState() {
     super.initState();
+    _addressController.addListener(_moveSchemeToSecureOption);
     _loadInitialConfig();
   }
 
   Future<void> _loadInitialConfig() async {
-    final host = await ServerConfig.getHost();
-    final port = await ServerConfig.getPort();
+    final address = await ServerConfig.getAddressInput();
+    final isSecure = await ServerConfig.isSecure();
     if (mounted) {
       setState(() {
-        _hostController.text = host;
-        _portController.text = port;
+        _addressController.text = address;
+        _isSecure = isSecure;
       });
     }
   }
 
+  void _moveSchemeToSecureOption() {
+    final text = _addressController.text.trimLeft();
+    final match = ServerAddress.schemePattern.firstMatch(text);
+    if (match == null) return;
+    setState(() => _isSecure = match.group(1)!.toLowerCase() == 'https');
+    _addressController.text = text.substring(match.end);
+  }
+
   @override
   void dispose() {
-    _hostController.dispose();
-    _portController.dispose();
+    _addressController.dispose();
     super.dispose();
   }
 
   Future<void> _testConnection() async {
-    final host = _hostController.text.trim();
-    final port = _portController.text.trim();
+    final address = _addressController.text.trim();
 
-    if (host.isEmpty) {
+    if (ServerAddress.parse(address).host.isEmpty) {
       setState(() {
-        _statusMessage = "Host / IP Address cannot be empty.";
+        _statusMessage = "Server host cannot be empty.";
         _isSuccess = false;
       });
       return;
@@ -73,7 +103,10 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
       _statusMessage = null;
     });
 
-    final ok = await ServerConfig.checkConnection(host: host, port: port);
+    final ok = await ServerConfig.checkConnection(
+      address: address,
+      secure: _isSecure,
+    );
 
     if (!mounted) return;
     setState(() {
@@ -81,17 +114,16 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
       _isSuccess = ok;
       _statusMessage = ok
           ? "Successfully connected to the server."
-          : "Unable to connect to the server. Check the IP address and port.";
+          : "Unable to connect to the server. Check the server host and port.";
     });
   }
 
   Future<void> _saveConfig() async {
-    final host = _hostController.text.trim();
-    final port = _portController.text.trim();
+    final address = _addressController.text.trim();
 
-    if (host.isEmpty) {
+    if (ServerAddress.parse(address).host.isEmpty) {
       setState(() {
-        _statusMessage = "Host / IP Address cannot be empty.";
+        _statusMessage = "Server host cannot be empty.";
         _isSuccess = false;
       });
       return;
@@ -102,7 +134,10 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
       _statusMessage = null;
     });
 
-    final ok = await ServerConfig.checkConnection(host: host, port: port);
+    final ok = await ServerConfig.checkConnection(
+      address: address,
+      secure: _isSecure,
+    );
 
     if (!mounted) return;
 
@@ -111,12 +146,12 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
         _isSaving = false;
         _isSuccess = false;
         _statusMessage =
-            "Unable to connect to the server. Make sure the server is running and check the IP address and port.";
+            "Unable to connect to the server. Make sure the server is running and check the server host and port.";
       });
       return;
     }
 
-    await ServerConfig.saveServer(host, port);
+    await ServerConfig.saveServer(address, secure: _isSecure);
     final newBaseUrl = await ServerConfig.getBaseUrl();
     if (newBaseUrl.isNotEmpty) {
       locator<DioClient>().setBaseUrl(newBaseUrl);
@@ -156,17 +191,22 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              "Server Configuration",
-              style: TextStyle(
-                color: textColor,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
+            AppDragToMoveArea(
+              child: SizedBox(
+                width: double.infinity,
+                child: Text(
+                  "Server Configuration",
+                  style: TextStyle(
+                    color: textColor,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 20),
             Text(
-              "Host / IP Address",
+              "Server Host & Port",
               style: TextStyle(
                 color: secondaryColor,
                 fontSize: 13,
@@ -175,28 +215,49 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
             ),
             const SizedBox(height: 8),
             CustomTextField(
-              hintText: "Example: 115.85.84.52 or localhost",
-              controller: _hostController,
+              hintText: "Example: 192.168.3.61:8080",
+              controller: _addressController,
               prefixIcon: Icons.dns_outlined,
               maxLength: 253,
             ),
             const SizedBox(height: 16),
-            Text(
-              "Port",
-              style: TextStyle(
-                color: secondaryColor,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
+            InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () => setState(() => _isSecure = !_isSecure),
+              child: Row(
+                children: [
+                  Checkbox(
+                    value: _isSecure,
+                    activeColor: AppColors.primaryColor,
+                    onChanged: (value) =>
+                        setState(() => _isSecure = value ?? false),
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Use Secure Connection (HTTPS)",
+                          style: TextStyle(
+                            color: textColor,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        Text(
+                          "Enable TLS / SSL encryption for API",
+                          style: TextStyle(
+                            color: secondaryColor,
+                            fontSize: 11,
+                            height: 1.3,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: 8),
-            CustomTextField(
-              hintText: "Example: 9001 or 8080",
-              controller: _portController,
-              prefixIcon: Icons.tag,
-              maxLength: 5,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             ),
             if (_statusMessage != null) ...[
               const SizedBox(height: 14),
@@ -229,72 +290,35 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
               ),
             ],
             const SizedBox(height: 24),
-            Row(
+            // Three buttons do not fit next to each other in this width.
+            SizedBox(
+              width: double.infinity,
+              child: AppDialogButton(
+                label: 'Test Connection',
+                icon: Icons.wifi_find_rounded,
+                type: AppDialogButtonType.secondary,
+                loading: _isTesting,
+                onPressed: _isSaving ? null : _testConnection,
+              ),
+            ),
+            const SizedBox(height: AppDialogButton.gap),
+            AppDialogActions(
+              alignment: MainAxisAlignment.end,
               children: [
-                TextButton.icon(
-                  onPressed: (_isTesting || _isSaving) ? null : _testConnection,
-                  icon: _isTesting
-                      ? const SizedBox(
-                          width: 14,
-                          height: 14,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: AppColors.primaryColor,
-                          ),
-                        )
-                      : const Icon(Icons.wifi_find_rounded, size: 16),
-                  label: const Text("Test Connection", style: TextStyle(fontSize: 13)),
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.primaryColor,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 12,
-                    ),
-                  ),
-                ),
-                const Spacer(),
                 if (widget.isDismissible)
-                  TextButton(
+                  AppDialogButton(
+                    label: 'Cancel',
+                    type: AppDialogButtonType.secondary,
                     onPressed: (_isTesting || _isSaving)
                         ? null
                         : () => Navigator.of(context).pop(false),
-                    style: TextButton.styleFrom(
-                      foregroundColor: secondaryColor,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                    ),
-                    child: const Text("Cancel"),
                   ),
-                const SizedBox(width: 8),
-                ElevatedButton(
-                  onPressed: (_isTesting || _isSaving) ? null : _saveConfig,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryColor,
-                    foregroundColor: const Color(0xFF07111A),
-                    elevation: 0,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 22,
-                      vertical: 12,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: _isSaving
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Color(0xFF07111A),
-                          ),
-                        )
-                      : const Text(
-                          "Save",
-                          style: TextStyle(fontWeight: FontWeight.w700),
-                        ),
+                AppDialogButton(
+                  label: 'Save',
+                  loading: _isSaving,
+                  onPressed: _isTesting
+                      ? null
+                      : WLog.logged(LogId.btnLoginConfirmConfig, _saveConfig),
                 ),
               ],
             ),

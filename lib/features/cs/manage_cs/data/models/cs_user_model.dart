@@ -4,9 +4,7 @@ class ManageCsUsersModel {
   final String loginId;
   final String employeeId;
   final String email;
-  final bool isActive;
-  final bool isCs;
-  final bool isOnline;
+  final int status;
   final int permissions;
   final String created;
   final String lastModified;
@@ -18,9 +16,7 @@ class ManageCsUsersModel {
     required this.loginId,
     required this.employeeId,
     required this.email,
-    required this.isActive,
-    required this.isCs,
-    required this.isOnline,
+    required this.status,
     required this.permissions,
     required this.created,
     required this.lastModified,
@@ -30,53 +26,33 @@ class ManageCsUsersModel {
   });
 
   factory ManageCsUsersModel.fromMap(Map<String, dynamic> map) {
-    final activeValue =
-        map['Active'] ?? map['active'] ?? map['Status'] ?? map['status'];
-
     return ManageCsUsersModel(
-      loginId: map['LoginId'] ?? map['login_id'] ?? '-',
-      employeeId: map['EmployeeId'] ?? map['employee_id'] ?? '-',
-      email: map['Email'] ?? map['email'] ?? '-',
-      isActive: _isEnabled(activeValue),
-      isCs: map['CS'] == 1 || map['CS'] == true || map['CS'] == 'Y',
-      isOnline:
-          map['Online'] == 1 || map['Online'] == true || map['Online'] == 'Y',
-      permissions: map['Permissions'] ?? map['permissions'] ?? 0,
-      created: map['Created'] ?? map['created'] ?? '-',
-      lastModified: map['LastModified'] ?? map['lastModified'] ?? '-',
-      lastLogin: map['LastLogin'] ?? map['lastLogin'] ?? '-',
-      createdBy: map['CreatedBy'] ?? map['createdBy'] ?? '-',
-      modifiedBy: map['ModifiedBy'] ?? map['modifiedBy'] ?? '-',
+      loginId: _string(map['LoginId']),
+      employeeId: _string(map['EmployeeId']),
+      email: _string(map['Email']),
+      status: _int(map['Status']),
+      permissions: _int(map['Permissions']),
+      created: _string(map['Created']),
+      lastModified: _string(map['LastModified']),
+      lastLogin: _string(map['LastLogin']),
+      createdBy: _string(map['CreatedBy']),
+      modifiedBy: _string(map['ModifiedBy']),
     );
   }
 
-  static bool _isEnabled(dynamic value) {
-    if (value is bool) return value;
-    if (value is num) return value == 1;
+  static String _string(dynamic value) => value?.toString() ?? '';
 
-    final normalized = value?.toString().trim().toLowerCase();
-    return normalized == '1' ||
-        normalized == 'y' ||
-        normalized == 'yes' ||
-        normalized == 'true' ||
-        normalized == 'active';
+  static int _int(dynamic value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse(value?.toString() ?? '') ?? 0;
   }
-
-  bool get hasApprove => (permissions & 1) != 0;
-  bool get hasDemo => (permissions & 2) != 0;
-  bool get hasCsLogs => (permissions & 4) != 0;
-  bool get hasOpeningAccount => (permissions & 8) != 0;
-  bool get hasReports => (permissions & 16) != 0;
-  bool get hasSendDisclaimer => (permissions & 32) != 0;
-  bool get hasCustomerRatio => (permissions & 64) != 0;
 
   ManageCsUser toEntity() => ManageCsUser(
     loginId: loginId,
     employeeId: employeeId,
     email: email,
-    isActive: isActive,
-    isCs: isCs,
-    isOnline: isOnline,
+    status: status,
     permissions: permissions,
     created: created,
     lastModified: lastModified,

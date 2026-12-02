@@ -7,15 +7,26 @@ class AppDataGrid extends StatelessWidget {
   static const double _columnHeight = 48;
   static const double _rowHeight = 52;
 
+  /// Horizontal scrollbar and borders, which also take height from the rows.
+  static const double _chromeHeight = 16;
+
   final List<TrinaColumn> columns;
   final List<TrinaRow> rows;
   final void Function(TrinaGridOnLoadedEvent)? onLoaded;
-  final void Function(int rowIndex)? onRowDoubleTap;
+  final void Function(TrinaRow row)? onRowDoubleTap;
   final void Function(dynamic event)? onSelected;
   final TrinaGridMode mode;
   final bool enableHeaderTools;
   final TrinaGridSelectingMode selectingMode;
   final TrinaAutoSizeMode autoSizeMode;
+
+  /// Drops a scrollbar and the space it reserves when its content already fits,
+  /// so the row lines reach the right edge.
+  final bool hideUnneededScrollbars;
+
+  /// In select modes the grid highlights the first row by itself. Set false when
+  /// that row is not really selected.
+  final bool autoSelectFirstRow;
 
   const AppDataGrid({
     super.key,
@@ -28,6 +39,8 @@ class AppDataGrid extends StatelessWidget {
     this.enableHeaderTools = false,
     this.selectingMode = TrinaGridSelectingMode.row,
     this.autoSizeMode = TrinaAutoSizeMode.none,
+    this.hideUnneededScrollbars = false,
+    this.autoSelectFirstRow = true,
   });
 
   @override
@@ -43,7 +56,11 @@ class AppDataGrid extends StatelessWidget {
     final textColor =
         Theme.of(context).textTheme.bodyLarge?.color ?? AppColors.textColorDark;
 
-    return ClipRRect(
+    Widget buildGrid({
+      bool showVerticalScrollbar = true,
+      bool showHorizontalScrollbar = true,
+    }) => ClipRRect(
+      key: ValueKey((showVerticalScrollbar, showHorizontalScrollbar)),
       borderRadius: BorderRadius.circular(12),
       child: TrinaGrid(
         mode: mode,
@@ -52,11 +69,12 @@ class AppDataGrid extends StatelessWidget {
         onRowDoubleTap: onRowDoubleTap == null
             ? null
             : (event) {
-                onRowDoubleTap!(event.rowIdx);
+                onRowDoubleTap!(event.row);
               },
         onSelected: onSelected,
         onLoaded: onLoaded,
         configuration: TrinaGridConfiguration(
+          enableAutoSelectFirstRow: autoSelectFirstRow,
           selectingMode: selectingMode,
           columnSize: TrinaGridColumnSizeConfig(
             // Keep useful column widths instead of compressing every label.
@@ -65,6 +83,8 @@ class AppDataGrid extends StatelessWidget {
           ),
           scrollbar: TrinaGridScrollbarConfig(
             isAlwaysShown: true,
+            showVertical: showVerticalScrollbar,
+            showHorizontal: showHorizontalScrollbar,
             thumbColor: AppColors.primaryColor.withValues(alpha: 0.65),
             trackColor: Theme.of(
               context,
@@ -109,6 +129,21 @@ class AppDataGrid extends StatelessWidget {
           ),
         ),
       ),
+    );
+
+    if (!hideUnneededScrollbars) return buildGrid();
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final height = _columnHeight + rows.length * _rowHeight + _chromeHeight;
+        final width = columns.fold<double>(
+          0,
+          (sum, column) => sum + column.minWidth,
+        );
+        return buildGrid(
+          showVerticalScrollbar: height > constraints.maxHeight,
+          showHorizontalScrollbar: width > constraints.maxWidth,
+        );
+      },
     );
   }
 }
