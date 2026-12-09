@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:el_csadmin/core/theme/theme.dart';
 import 'package:el_csadmin/core/notifications/dashboard_notification_center.dart';
 import 'package:el_csadmin/features/dashboard/presentation/bloc/dashboard_bloc.dart';
 import 'package:el_csadmin/features/dashboard/presentation/bloc/dashboard_event.dart';
@@ -12,6 +11,7 @@ import 'package:el_csadmin/features/online/approval/presentation/widgets/approva
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/src/app_colors.dart';
+import 'dashboard_palette.dart';
 
 class DashboardPendingApprovalWidget extends StatefulWidget {
   const DashboardPendingApprovalWidget({super.key});
@@ -136,67 +136,39 @@ class _DashboardPendingApprovalWidgetState
 
   @override
   Widget build(BuildContext context) {
+    final palette = DashboardPalette.of(context);
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: Theme.of(
-          context,
-        ).extension<ThemeColors>()?.appContainerBackground,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: Theme.of(context).brightness == Brightness.dark
-              ? AppColors.separatorDark
-              : AppColors.separatorLight,
-        ),
-      ),
+      decoration: palette.panel(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.all(20.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  "Pending Approval",
-                  style: TextStyle(
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
+          DashboardPanelHeader(
+            title: "Pending Approval",
+            trailing: TextButton(
+              onPressed: () {
+                final approvalBloc = context.read<ApprovalScreenBloc>();
+                final dashboardBloc = context.read<DashboardBloc>();
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) =>
+                        const ApprovalScreenPage(showBackButton: true),
                   ),
+                ).then((_) {
+                  approvalBloc.add(const FetchApprovals(silent: true));
+                  dashboardBloc.add(FetchDashboardMetricsEvent());
+                });
+              },
+              child: Text(
+                "View All",
+                style: TextStyle(
+                  color: palette.accent,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
                 ),
-                TextButton(
-                  onPressed: () {
-                    final approvalBloc = context.read<ApprovalScreenBloc>();
-                    final dashboardBloc = context.read<DashboardBloc>();
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            const ApprovalScreenPage(showBackButton: true),
-                      ),
-                    ).then((_) {
-                      approvalBloc.add(const FetchApprovals(silent: true));
-                      dashboardBloc.add(FetchDashboardMetricsEvent());
-                    });
-                  },
-                  child: const Text(
-                    "View All",
-                    style: TextStyle(
-                      color: AppColors.primaryDark,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
-          Divider(
-            color: Theme.of(context).brightness == Brightness.dark
-                ? AppColors.separatorDark
-                : AppColors.separatorLight,
-            height: 1,
           ),
           Expanded(
             child: BlocConsumer<ApprovalScreenBloc, ApprovalScreenState>(
@@ -228,19 +200,21 @@ class _DashboardPendingApprovalWidgetState
                   previous.errorMessage != current.errorMessage,
               builder: (context, state) {
                 if (state.isLoading) {
-                  return const Center(
+                  return Center(
                     child: CircularProgressIndicator(
-                      color: AppColors.primaryDark,
+                      color: palette.accent,
+                      strokeWidth: 2.5,
                     ),
                   );
                 }
                 if (state.hasError) {
                   return Center(
-                    child: Text(
-                      "Failed to load data:\n${state.errorMessage}",
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: AppColors.destructiveRedDark,
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(
+                        "Failed to load data:\n${state.errorMessage}",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: palette.error),
                       ),
                     ),
                   );
@@ -255,12 +229,35 @@ class _DashboardPendingApprovalWidgetState
 
                 if (pendingList.isEmpty) {
                   return Center(
-                    child: Text(
-                      "No customers are awaiting approval 🎉",
-                      style: TextStyle(
-                        color: Theme.of(
-                          context,
-                        ).extension<ThemeColors>()?.unselectedLabel,
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: palette.success.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Icon(
+                              Icons.check_rounded,
+                              color: palette.success,
+                              size: 26,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          Text(
+                            "No customers are awaiting approval",
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: palette.subText,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   );
@@ -269,38 +266,35 @@ class _DashboardPendingApprovalWidgetState
                 return ListView.separated(
                   padding: EdgeInsets.zero,
                   itemCount: pendingList.length,
-                  separatorBuilder: (context, index) => Divider(
-                    color: Theme.of(context).brightness == Brightness.dark
-                        ? AppColors.separatorDark
-                        : AppColors.separatorLight,
-                    height: 1,
-                  ),
+                  separatorBuilder: (context, index) =>
+                      Divider(color: palette.border, height: 1),
                   itemBuilder: (context, index) {
                     final ApprovalRequest item = pendingList[index];
 
                     return Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20.0,
-                        vertical: 12.0,
-                      ),
+                      padding: const EdgeInsets.fromLTRB(20, 10, 12, 10),
                       child: Row(
                         children: [
-                          CircleAvatar(
-                            radius: 20,
-                            backgroundColor: AppColors.primaryDark.withValues(
-                              alpha: 0.15,
+                          Container(
+                            width: 36,
+                            height: 36,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: palette.avatar,
+                              shape: BoxShape.circle,
                             ),
                             child: Text(
                               item.loginId.isNotEmpty
                                   ? item.loginId[0].toUpperCase()
                                   : '?',
-                              style: const TextStyle(
-                                color: AppColors.primaryDark,
-                                fontWeight: FontWeight.bold,
+                              style: TextStyle(
+                                color: palette.text,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
-                          const SizedBox(width: 16),
+                          const SizedBox(width: 14),
                           Expanded(
                             flex: 3,
                             child: Column(
@@ -308,23 +302,21 @@ class _DashboardPendingApprovalWidgetState
                               children: [
                                 Text(
                                   item.loginId,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    color: Theme.of(
-                                      context,
-                                    ).textTheme.bodyLarge?.color,
+                                    color: palette.text,
                                     fontWeight: FontWeight.w600,
                                     fontSize: 14,
                                   ),
                                 ),
-                                const SizedBox(height: 4),
+                                const SizedBox(height: 3),
                                 Text(
                                   item.email,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    color: Theme.of(
-                                      context,
-                                    ).extension<ThemeColors>()?.unselectedLabel,
+                                    color: palette.subText,
                                     fontSize: 12,
                                   ),
                                 ),
@@ -335,49 +327,56 @@ class _DashboardPendingApprovalWidgetState
                             flex: 2,
                             child: Text(
                               "${item.actionLabel} ${item.loginTypeLabel}",
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                color: Theme.of(
-                                  context,
-                                ).extension<ThemeColors>()?.unselectedLabel,
+                                color: palette.subText,
                                 fontSize: 13,
                               ),
                             ),
                           ),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
+                              horizontal: 10,
+                              vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.orangeAccent.withValues(
-                                alpha: 0.15,
+                              color: AppColors.statusPending.withValues(
+                                alpha: 0.12,
                               ),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: Colors.orangeAccent.withValues(
-                                  alpha: 0.5,
-                                ),
-                              ),
+                              borderRadius: BorderRadius.circular(999),
                             ),
-                            child: const Text(
-                              "Pending",
-                              style: TextStyle(
-                                color: Colors.orangeAccent,
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                              ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 6,
+                                  height: 6,
+                                  decoration: BoxDecoration(
+                                    color: palette.pending,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  "Pending",
+                                  style: TextStyle(
+                                    color: palette.pending,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(width: 16),
+                          const SizedBox(width: 8),
                           IconButton(
                             onPressed: () =>
                                 showApprovalDetailDialog(context, item),
                             icon: Icon(
-                              Icons.arrow_forward_ios,
-                              color: Theme.of(
-                                context,
-                              ).extension<ThemeColors>()?.unselectedLabel,
-                              size: 16,
+                              Icons.chevron_right_rounded,
+                              color: palette.subText,
+                              size: 22,
                             ),
                             splashRadius: 20,
                           ),

@@ -8,6 +8,7 @@ import 'package:el_csadmin/features/online/online_id/domain/entities/online_user
 import 'package:el_csadmin/features/online/online_id/domain/repositories/online_id_repository.dart';
 import 'package:el_csadmin/injector.dart';
 import 'package:el_csadmin/shared/widgets/app_dialog_button.dart';
+import 'package:el_csadmin/shared/widgets/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -309,145 +310,231 @@ class _OnlineIdPrintDialogState extends State<OnlineIdPrintDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final background = isDark
+    final palette = AppPalette.of(context);
+    final background = palette.isDark
         ? AppColors.systemGroupedBackgroundDark
         : AppColors.white;
-    final textColor = isDark ? Colors.white : AppColors.black;
+    final fieldStyle = TextStyle(color: palette.text, fontSize: 14);
 
     return Dialog(
       backgroundColor: background,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: palette.border),
+      ),
       child: SizedBox(
-        width: 700,
+        width: 560,
         child: Padding(
-          padding: const EdgeInsets.all(28),
+          padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
           child: Form(
             key: _formKey,
             child: Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: palette.accent.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        Icons.print_outlined,
+                        color: palette.accent,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
                     Expanded(
-                      child: Text(
-                        'Form Print Data',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: textColor,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Print Data',
+                            style: TextStyle(
+                              color: palette.text,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Online ID list as a PDF report.',
+                            style: TextStyle(
+                              color: palette.subText,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     IconButton(
+                      tooltip: 'Close',
                       onPressed: _isPrinting
                           ? null
                           : () => Navigator.pop(context),
-                      icon: const Icon(
-                        Icons.close,
-                        color: AppColors.destructiveRedDark,
+                      icon: Icon(Icons.close_rounded, color: palette.subText),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                _label('Print Scope', palette),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _ScopeOption(
+                        icon: Icons.description_outlined,
+                        title: 'Current Page',
+                        subtitle: 'One page of the list',
+                        selected: !_printAll,
+                        onTap: _isPrinting
+                            ? null
+                            : () => setState(() => _printAll = false),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _ScopeOption(
+                        icon: Icons.library_books_outlined,
+                        title: 'All Data',
+                        subtitle: 'Every online ID',
+                        selected: _printAll,
+                        onTap: _isPrinting
+                            ? null
+                            : () => setState(() => _printAll = true),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
-                _fieldRow(
-                  'Print Scope',
-                  SegmentedButton<bool>(
-                    segments: const [
-                      ButtonSegment<bool>(
-                        value: false,
-                        icon: Icon(Icons.description_outlined),
-                        label: Text('Current Page'),
+                const SizedBox(height: 18),
+                // Page and Per Page only matter for Current Page.
+                AnimatedOpacity(
+                  duration: const Duration(milliseconds: 150),
+                  opacity: _printAll ? 0.45 : 1,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _label('Page', palette),
+                            TextFormField(
+                              controller: _pageController,
+                              autofocus: true,
+                              enabled: !_printAll,
+                              keyboardType: TextInputType.number,
+                              style: fieldStyle,
+                              validator: _printAll
+                                  ? null
+                                  : _positiveNumberValidator,
+                              decoration: _inputDecoration(
+                                palette,
+                                'Insert Page',
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      ButtonSegment<bool>(
-                        value: true,
-                        icon: Icon(Icons.library_books_outlined),
-                        label: Text('All Data'),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _label('Per Page', palette),
+                            TextFormField(
+                              controller: _perPageController,
+                              enabled: !_printAll,
+                              keyboardType: TextInputType.number,
+                              style: fieldStyle,
+                              validator: _printAll
+                                  ? null
+                                  : _positiveNumberValidator,
+                              decoration: _inputDecoration(
+                                palette,
+                                'Insert Per Page',
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
-                    selected: {_printAll},
-                    showSelectedIcon: false,
-                    onSelectionChanged: _isPrinting
-                        ? null
-                        : (selection) {
-                            setState(() => _printAll = selection.first);
-                          },
                   ),
-                  textColor,
                 ),
-                _fieldRow(
-                  'Page',
-                  TextFormField(
-                    controller: _pageController,
-                    autofocus: true,
-                    enabled: !_printAll,
-                    keyboardType: TextInputType.number,
-                    validator: _printAll ? null : _positiveNumberValidator,
-                    decoration: _inputDecoration('Insert Page'),
+                const SizedBox(height: 18),
+                _label('Search', palette),
+                DropdownMenu<OnlineUser>(
+                  controller: _searchController,
+                  expandedInsets: EdgeInsets.zero,
+                  enableFilter: true,
+                  enableSearch: true,
+                  requestFocusOnTap: true,
+                  textStyle: fieldStyle,
+                  hintText: _isLoadingSearchOptions
+                      ? 'Loading data...'
+                      : 'Search Login ID / Email',
+                  menuHeight: 240,
+                  leadingIcon: Icon(
+                    Icons.search_rounded,
+                    color: palette.subText,
+                    size: 18,
                   ),
-                  textColor,
-                ),
-                _fieldRow(
-                  'Per Page',
-                  TextFormField(
-                    controller: _perPageController,
-                    enabled: !_printAll,
-                    keyboardType: TextInputType.number,
-                    validator: _printAll ? null : _positiveNumberValidator,
-                    decoration: _inputDecoration('Insert Per Page'),
-                  ),
-                  textColor,
-                ),
-                _fieldRow(
-                  'Search',
-                  DropdownMenu<OnlineUser>(
-                    controller: _searchController,
-                    expandedInsets: EdgeInsets.zero,
-                    enableFilter: true,
-                    enableSearch: true,
-                    requestFocusOnTap: true,
-                    hintText: _isLoadingSearchOptions
-                        ? 'Loading data...'
-                        : 'Search Login ID / Email',
-                    menuHeight: 240,
-                    trailingIcon: _isLoadingSearchOptions
-                        ? const Padding(
-                            padding: EdgeInsets.all(12),
-                            child: SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
+                  trailingIcon: _isLoadingSearchOptions
+                      ? Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: palette.accent,
                             ),
-                          )
-                        : const Icon(Icons.arrow_drop_down),
-                    inputDecorationTheme: const InputDecorationTheme(
-                      isDense: true,
-                      border: OutlineInputBorder(),
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                    ),
-                    dropdownMenuEntries: _searchOptions
-                        .map(
-                          (option) => DropdownMenuEntry(
-                            value: option,
-                            label: '${option.loginId} - ${option.email}',
                           ),
                         )
-                        .toList(),
-                    onSelected: (option) {
-                      if (option == null) return;
-                      _searchController.text =
-                          '${option.loginId} - ${option.email}';
-                    },
+                      : Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          color: palette.subText,
+                        ),
+                  inputDecorationTheme: InputDecorationTheme(
+                    isDense: true,
+                    filled: true,
+                    fillColor: palette.control,
+                    hintStyle: TextStyle(color: palette.subText, fontSize: 13),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 13,
+                    ),
+                    border: _outline(palette.border),
+                    enabledBorder: _outline(palette.border),
+                    focusedBorder: _outline(palette.accent, 1.4),
                   ),
-                  textColor,
+                  menuStyle: MenuStyle(
+                    backgroundColor: WidgetStatePropertyAll(palette.surface),
+                  ),
+                  dropdownMenuEntries: _searchOptions
+                      .map(
+                        (option) => DropdownMenuEntry(
+                          value: option,
+                          label: '${option.loginId} - ${option.email}',
+                        ),
+                      )
+                      .toList(),
+                  onSelected: (option) {
+                    if (option == null) return;
+                    _searchController.text =
+                        '${option.loginId} - ${option.email}';
+                  },
                 ),
-                const SizedBox(height: 28),
+                const SizedBox(height: 6),
+                Text(
+                  'Leave empty to print without a filter.',
+                  style: TextStyle(color: palette.subText, fontSize: 12),
+                ),
+                const SizedBox(height: 24),
                 AppDialogActions(
                   alignment: MainAxisAlignment.end,
                   children: [
@@ -479,31 +566,129 @@ class _OnlineIdPrintDialogState extends State<OnlineIdPrintDialog> {
     );
   }
 
-  Widget _fieldRow(String label, Widget field, Color textColor) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 210,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Text(label, style: TextStyle(color: textColor)),
-            ),
-          ),
-          Expanded(child: field),
-        ],
+  Widget _label(String text, AppPalette palette) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(
+      text,
+      style: TextStyle(
+        color: palette.subText,
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.2,
       ),
-    );
-  }
+    ),
+  );
 
-  InputDecoration _inputDecoration(String hint) {
+  OutlineInputBorder _outline(Color color, [double width = 1]) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppPalette.controlRadius),
+        borderSide: BorderSide(color: color, width: width),
+      );
+
+  InputDecoration _inputDecoration(AppPalette palette, String hint) {
     return InputDecoration(
       isDense: true,
       hintText: hint,
-      border: const OutlineInputBorder(),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      hintStyle: TextStyle(color: palette.subText, fontSize: 13),
+      filled: true,
+      fillColor: palette.control,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      border: _outline(palette.border),
+      enabledBorder: _outline(palette.border),
+      disabledBorder: _outline(palette.border.withValues(alpha: 0.5)),
+      focusedBorder: _outline(palette.accent, 1.4),
+      errorBorder: _outline(palette.error),
+      focusedErrorBorder: _outline(palette.error, 1.4),
+    );
+  }
+}
+
+/// One choice of the print scope: a selectable card with an icon, a title,
+/// a short hint and a radio mark.
+class _ScopeOption extends StatelessWidget {
+  const _ScopeOption({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+    final borderRadius = BorderRadius.circular(12);
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: borderRadius,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: selected
+                  ? palette.accent.withValues(
+                      alpha: palette.isDark ? 0.12 : 0.08,
+                    )
+                  : palette.control,
+              borderRadius: borderRadius,
+              border: Border.all(
+                color: selected ? palette.accent : palette.border,
+                width: selected ? 1.4 : 1,
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  icon,
+                  size: 20,
+                  color: selected ? palette.accent : palette.subText,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: TextStyle(
+                          color: palette.text,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: palette.subText, fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  selected
+                      ? Icons.radio_button_checked_rounded
+                      : Icons.radio_button_unchecked_rounded,
+                  size: 18,
+                  color: selected ? palette.accent : palette.muted,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -524,44 +709,75 @@ class _OnlineIdPdfPreviewDialog extends StatelessWidget {
         ? AppColors.systemGroupedBackgroundDark
         : AppColors.white;
     final textColor = isDark ? Colors.white : AppColors.black;
+    final palette = AppPalette.of(context);
     final screenSize = MediaQuery.sizeOf(context);
 
     return Dialog(
       insetPadding: const EdgeInsets.all(24),
       backgroundColor: background,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: palette.border),
+      ),
       child: SizedBox(
         width: screenSize.width * .82,
         height: screenSize.height * .82,
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 8, 8),
+              padding: const EdgeInsets.fromLTRB(20, 14, 10, 12),
               child: Row(
                 children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: palette.accent.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.picture_as_pdf_outlined,
+                      color: palette.accent,
+                      size: 19,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
-                      'Report Online User Preview',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: textColor,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Report Online User Preview',
+                          style: TextStyle(
+                            color: textColor,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          fileName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: palette.subText,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   IconButton(
                     tooltip: 'Close',
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(
-                      Icons.close,
-                      color: AppColors.destructiveRedDark,
-                    ),
+                    icon: Icon(Icons.close_rounded, color: palette.subText),
                   ),
                 ],
               ),
             ),
+            Divider(height: 1, color: palette.border),
             Expanded(
               child: PdfPreview(
                 build: buildPdf,

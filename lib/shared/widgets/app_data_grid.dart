@@ -28,6 +28,9 @@ class AppDataGrid extends StatelessWidget {
   /// that row is not really selected.
   final bool autoSelectFirstRow;
 
+  /// Background of the selected row; null keeps the theme's color.
+  final Color? activatedColor;
+
   const AppDataGrid({
     super.key,
     required this.columns,
@@ -41,6 +44,7 @@ class AppDataGrid extends StatelessWidget {
     this.autoSizeMode = TrinaAutoSizeMode.none,
     this.hideUnneededScrollbars = false,
     this.autoSelectFirstRow = true,
+    this.activatedColor,
   });
 
   @override
@@ -109,9 +113,15 @@ class AppDataGrid extends StatelessWidget {
             enableCellBorderHorizontal: true,
             enableRowHoverColor: true,
             rowHoveredColor: AppColors.primaryColor.withValues(alpha: 0.08),
-            activatedColor:
-                themePluto?.activatedColor ??
-                AppColors.primaryDark.withValues(alpha: 0.2),
+            // The grid paints the selected row and then the clicked cell on
+            // top of it with this same color. A see-through color would add
+            // up twice on the clicked cell, so it is made solid first.
+            activatedColor: Color.alphaBlend(
+              activatedColor ??
+                  themePluto?.activatedColor ??
+                  AppColors.primaryDark.withValues(alpha: 0.2),
+              themePluto?.rowColor ?? AppColors.systemGroupedBackgroundDark,
+            ),
             activatedBorderColor:
                 themePluto?.activatedBorderColor ?? Colors.transparent,
             menuBackgroundColor:

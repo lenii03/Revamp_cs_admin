@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../../core/theme/src/app_colors.dart';
-import '../../../../../core/theme/theme.dart';
+import '../../../../../shared/widgets/app_palette.dart';
 import '../bloc/approve_opening_bloc.dart';
 import '../bloc/approve_opening_event.dart';
 import '../bloc/approve_opening_state.dart';
@@ -13,26 +12,51 @@ class ApproveOpeningTableWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final themeColors = Theme.of(context).extension<ThemeColors>();
+    final palette = AppPalette.of(context);
 
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: themeColors?.appContainerBackground,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark ? AppColors.separatorDark : AppColors.separatorLight,
-        ),
-      ),
+      decoration: palette.panel(),
       child: BlocBuilder<ApproveOpeningBloc, ApproveOpeningState>(
         buildWhen: (previous, current) => previous.staged != current.staged,
         builder: (context, state) {
           if (state.staged.isEmpty) {
             return Center(
-              child: Text(
-                'No opening accounts selected.',
-                style: TextStyle(color: themeColors?.unselectedLabel),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: palette.control,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Icon(
+                        Icons.person_add_alt_1_outlined,
+                        color: palette.subText,
+                        size: 24,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      'No opening accounts selected.',
+                      style: TextStyle(
+                        color: palette.text,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Press Add to pick the accounts that should get the opening email.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: palette.subText, fontSize: 13),
+                    ),
+                  ],
+                ),
               ),
             );
           }

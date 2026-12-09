@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:trina_grid/trina_grid.dart';
 
-import '../../../../../core/theme/theme.dart';
 import '../../../../../core/utils/app_date_formatter.dart';
 import '../../../../../shared/widgets/app_notice_dialog.dart';
+import '../../../../../shared/widgets/app_palette.dart';
 import '../../domain/entities/forgot_email_request.dart';
 import '../bloc/send_email_bloc.dart';
 import '../bloc/send_email_event.dart';
@@ -17,19 +17,15 @@ class SendEmailForgotTableWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final themeColors = Theme.of(context).extension<ThemeColors>();
+    final palette = AppPalette.of(context);
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: themeColors?.appContainerBackground,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-      ),
+      decoration: palette.panel(),
       child: dataList.isEmpty
           ? Center(
               child: Text(
                 'No user data found.',
-                style: TextStyle(color: themeColors?.unselectedLabel),
+                style: TextStyle(color: palette.subText),
               ),
             )
           : _buildTable(context),
@@ -55,33 +51,73 @@ class SendEmailForgotTableWidget extends StatelessWidget {
   }
 
   Widget _buildTable(BuildContext context) {
+    final palette = AppPalette.of(context);
+
+    // PIN: an indigo keypad tile. Password: a cyan lock tile.
     Widget actionRenderer(TrinaColumnRendererContext renderContext) {
       final action = renderContext.cell.value.toString();
-      final color = switch (action) {
-        'PIN' => Colors.greenAccent,
-        'Password' => Colors.orangeAccent,
-        _ => Colors.grey,
+      final (icon, color) = switch (action) {
+        'PIN' => (Icons.pin_outlined, const Color(0xFF818CF8)),
+        'Password' => (Icons.lock_outline_rounded, palette.accent),
+        _ => (Icons.help_outline_rounded, palette.muted),
       };
-      return Text(
-        action,
-        style: TextStyle(
-          color: color,
-          fontWeight: FontWeight.bold,
-          fontSize: 13,
-        ),
+      return Row(
+        children: [
+          Container(
+            width: 26,
+            height: 26,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: palette.isDark ? 0.14 : 0.12),
+              borderRadius: BorderRadius.circular(7),
+            ),
+            child: Icon(icon, size: 15, color: color),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              action,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: palette.text,
+                fontWeight: FontWeight.w500,
+                fontSize: 13,
+              ),
+            ),
+          ),
+        ],
       );
     }
 
+    Widget loginTypeRenderer(TrinaColumnRendererContext renderContext) => Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: palette.border),
+        ),
+        child: Text(
+          renderContext.cell.value.toString(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: palette.text,
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+
+    // A soft pill with a dot: Pending amber, Email Send green, Rejected red.
     Widget statusRenderer(TrinaColumnRendererContext renderContext) {
       final status = renderContext.cell.value.toString();
-      final (color, icon) = switch (status) {
-        'Pending' => (const Color(0xFFE58A9B), Icons.schedule_rounded),
-        'Email Send' => (
-          const Color(0xFF22C55E),
-          Icons.mark_email_read_outlined,
-        ),
-        'Rejected' => (const Color(0xFFEF4444), Icons.cancel_outlined),
-        _ => (Colors.grey, Icons.help_outline_rounded),
+      final color = switch (status) {
+        'Pending' => palette.warning,
+        'Email Send' => palette.success,
+        'Rejected' => palette.error,
+        _ => palette.muted,
       };
       return Align(
         alignment: Alignment.centerLeft,
@@ -89,17 +125,23 @@ class SendEmailForgotTableWidget extends StatelessWidget {
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.14),
+              color: color.withValues(alpha: palette.isDark ? 0.14 : 0.12),
               borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: color.withValues(alpha: 0.45)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, color: color, size: 14),
-                const SizedBox(width: 4),
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: color,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 6),
                 Text(
                   status,
                   maxLines: 1,
@@ -160,7 +202,7 @@ class SendEmailForgotTableWidget extends StatelessWidget {
         column('Action', 'action', 100, renderer: actionRenderer),
         column('Login Id', 'loginId', 130),
         column('Email', 'email', 240),
-        column('Login Type', 'loginType', 150),
+        column('Login Type', 'loginType', 150, renderer: loginTypeRenderer),
         column('Create Date', 'createDate', 110),
         column('Send Date', 'sendDate', 110),
         column('Status', 'status', 170, renderer: statusRenderer),
@@ -168,6 +210,9 @@ class SendEmailForgotTableWidget extends StatelessWidget {
       rows: rows,
       autoSizeMode: TrinaAutoSizeMode.scale,
       hideUnneededScrollbars: true,
+      activatedColor: palette.accent.withValues(
+        alpha: palette.isDark ? 0.24 : 0.16,
+      ),
       onRowDoubleTap: (row) {
         final request = requestsByRow[row];
         if (request != null && !request.isSent) _confirmSend(context, request);
