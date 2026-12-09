@@ -2,10 +2,9 @@ import 'package:el_csadmin/features/online/online_id/presentation/bloc/online_id
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:trina_grid/trina_grid.dart';
-import '../../../../../core/theme/src/app_colors.dart';
-import '../../../../../core/theme/theme.dart';
 import '../../../../../core/utils/app_date_formatter.dart';
 import '../../../../../shared/widgets/app_data_grid.dart';
+import '../../../../../shared/widgets/app_palette.dart';
 import '../../domain/entities/online_user.dart';
 import '../bloc/online_id_bloc.dart';
 import '../bloc/online_id_state.dart';
@@ -15,29 +14,22 @@ class OnlineIdTableWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final containerColor = Theme.of(
-      context,
-    ).extension<ThemeColors>()?.appContainerBackground;
-    final separatorColor = isDark
-        ? AppColors.separatorDark
-        : AppColors.separatorLight;
+    final palette = AppPalette.of(context);
 
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: containerColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: separatorColor),
-      ),
+      decoration: palette.panel(),
       child: BlocBuilder<OnlineIdBloc, OnlineIdState>(
         buildWhen: (previous, current) =>
             previous.status != current.status ||
             previous.users != current.users,
         builder: (context, state) {
           if (state.isLoading || state.status == OnlineIdStatus.initial) {
-            return const Center(
-              child: CircularProgressIndicator(color: AppColors.primaryColor),
+            return Center(
+              child: CircularProgressIndicator(
+                color: palette.accent,
+                strokeWidth: 2.5,
+              ),
             );
           }
           if (state.hasError) {
@@ -48,7 +40,7 @@ class OnlineIdTableWidget extends StatelessWidget {
                   Text(
                     state.errorMessage,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: AppColors.destructiveRedDark),
+                    style: TextStyle(color: palette.error),
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
@@ -66,11 +58,7 @@ class OnlineIdTableWidget extends StatelessWidget {
             return Center(
               child: Text(
                 "No user data found.",
-                style: TextStyle(
-                  color: Theme.of(
-                    context,
-                  ).extension<ThemeColors>()?.unselectedLabel,
-                ),
+                style: TextStyle(color: palette.subText),
               ),
             );
           }
@@ -81,14 +69,8 @@ class OnlineIdTableWidget extends StatelessWidget {
   }
 
   Widget _buildTable(BuildContext context, List<OnlineUser> users) {
-    final defaultTextColor = Theme.of(context).textTheme.bodyLarge?.color;
+    final palette = AppPalette.of(context);
     final usersByLoginId = {for (final user in users) user.loginId: user};
-
-    Color? approvalColor(bool? approved) => switch (approved) {
-      true => Colors.green,
-      false => Colors.red,
-      null => defaultTextColor,
-    };
 
     Widget text(String value, {Color? color, FontWeight? weight}) => Text(
       value,
@@ -97,34 +79,108 @@ class OnlineIdTableWidget extends StatelessWidget {
       style: TextStyle(color: color, fontWeight: weight, fontSize: 13),
     );
 
+    // Approved: a cyan check. Otherwise no mark, but the same space stays
+    // empty so the text lines up in every row. An empty value shows a dash.
     TrinaColumnRenderer approvalRenderer(bool? Function(OnlineUser) approved) =>
         (renderContext) {
+          final value = renderContext.cell.value.toString().trim();
+          final empty = value.isEmpty || value == '-';
           final user =
               usersByLoginId[renderContext.row.cells['loginId']?.value];
-          return text(
-            renderContext.cell.value.toString(),
-            color: approvalColor(user == null ? null : approved(user)),
+          final verified = !empty && user != null && approved(user) == true;
+          return Row(
+            children: [
+              SizedBox(
+                width: 22,
+                child: verified
+                    ? Tooltip(
+                        message: 'Verified',
+                        child: Icon(
+                          Icons.check_rounded,
+                          size: 15,
+                          color: palette.accent,
+                        ),
+                      )
+                    : null,
+              ),
+              Expanded(
+                child: empty
+                    ? text('-', color: palette.subText)
+                    : text(value),
+              ),
+            ],
           );
         };
 
     Widget statusRenderer(TrinaColumnRendererContext renderContext) {
       final value = renderContext.cell.value.toString();
       final color = switch (value) {
-        'Inactive' => Colors.red,
-        'Active' => Colors.green,
+        'Inactive' => palette.error,
+        'Active' => palette.success,
         'Suspend Trading' => Colors.orange,
-        'Suspend Login' => Colors.amber,
-        _ => defaultTextColor,
+        'Suspend Login' => palette.warning,
+        _ => palette.muted,
       };
-      return text(value, color: color, weight: FontWeight.bold);
+      return Row(
+        children: [
+          Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 8),
+          Expanded(child: text(value, weight: FontWeight.w500)),
+        ],
+      );
     }
 
-    Widget flagRenderer(TrinaColumnRendererContext renderContext) => Center(
-      child: Text(
-        renderContext.cell.value == 'Y' ? '✔️' : '❌',
-        style: const TextStyle(fontSize: 14),
+    Widget loginTypeRenderer(TrinaColumnRendererContext renderContext) => Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: palette.border),
+        ),
+        child: Text(
+          renderContext.cell.value.toString(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: palette.text,
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
       ),
     );
+
+    Widget flagRenderer(TrinaColumnRendererContext renderContext) {
+      final yes = renderContext.cell.value == 'Y';
+      return Center(
+        child: yes
+            ? Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  color: palette.accent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Icon(
+                  Icons.check_rounded,
+                  size: 15,
+                  color: palette.accent,
+                  semanticLabel: 'Yes',
+                ),
+              )
+            : Icon(
+                Icons.close_rounded,
+                size: 17,
+                color: palette.error,
+                semanticLabel: 'No',
+              ),
+      );
+    }
 
     TrinaColumn column(
       String title,
@@ -160,7 +216,7 @@ class OnlineIdTableWidget extends StatelessWidget {
       ),
       column('Handphone No Approved At', 'phoneNumberApprovedAt', 200),
       column('Birth Date', 'birthDate', 120),
-      column('Login Type', 'loginType', 160),
+      column('Login Type', 'loginType', 160, renderer: loginTypeRenderer),
       column('Status', 'status', 150, renderer: statusRenderer),
       column('PWD Retry', 'errorPwdRetry', 100),
       column('PIN Retry', 'errorPinRetry', 100),
@@ -217,6 +273,9 @@ class OnlineIdTableWidget extends StatelessWidget {
       columns: columns,
       rows: rows,
       mode: TrinaGridMode.selectWithOneTap,
+      activatedColor: palette.accent.withValues(
+        alpha: palette.isDark ? 0.24 : 0.16,
+      ),
       onSelected: (event) {
         // Resolve by LoginId: the row index changes when a column is sorted.
         final TrinaRow? row = event.row;

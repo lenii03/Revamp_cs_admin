@@ -1,7 +1,6 @@
-import 'package:el_csadmin/core/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../core/theme/src/app_colors.dart';
+import 'dashboard_palette.dart';
 import '../../../../injector.dart';
 import '../../../cs/cs_logs/presentation/bloc/cs_logs_bloc.dart';
 import '../../../cs/cs_logs/presentation/bloc/cs_logs_event.dart';
@@ -45,14 +44,7 @@ class DashboardRecentActivityWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final separatorColor = isDark
-        ? AppColors.separatorDark
-        : AppColors.separatorLight;
-    final textColor = Theme.of(context).textTheme.bodyLarge?.color;
-    final subTextColor = Theme.of(
-      context,
-    ).extension<ThemeColors>()?.unselectedLabel;
+    final palette = DashboardPalette.of(context);
 
     return BlocProvider(
       create: (context) =>
@@ -60,45 +52,29 @@ class DashboardRecentActivityWidget extends StatelessWidget {
             ..add(const FetchCsLogsEvent(page: 1, pageSize: 30)),
       child: Container(
         width: double.infinity,
-        decoration: BoxDecoration(
-          color: Theme.of(
-            context,
-          ).extension<ThemeColors>()?.appContainerBackground,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: separatorColor),
-        ),
+        decoration: palette.panel(),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Text(
-                "Recent CS Activity",
-                style: TextStyle(
-                  color: textColor,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-            Divider(color: separatorColor, height: 1),
-
+            const DashboardPanelHeader(title: "Recent CS Activity"),
             Expanded(
               child: BlocBuilder<CsLogsBloc, CsLogsState>(
                 builder: (context, state) {
                   if (state.isLoading && state.logs.isEmpty) {
-                    return const Center(
+                    return Center(
                       child: CircularProgressIndicator(
-                        color: AppColors.primaryDark,
+                        color: palette.accent,
+                        strokeWidth: 2.5,
                       ),
                     );
                   } else if (state.hasError && state.logs.isEmpty) {
                     return Center(
-                      child: Text(
-                        'Failed to load logs:\n${state.errorMessage}',
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: AppColors.destructiveRedDark,
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          'Failed to load logs:\n${state.errorMessage}',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: palette.error),
                         ),
                       ),
                     );
@@ -118,7 +94,11 @@ class DashboardRecentActivityWidget extends StatelessWidget {
                       return Center(
                         child: Text(
                           "No CS activity yet",
-                          style: TextStyle(color: subTextColor),
+                          style: TextStyle(
+                            color: palette.subText,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       );
                     }
@@ -127,62 +107,91 @@ class DashboardRecentActivityWidget extends StatelessWidget {
                       padding: EdgeInsets.zero,
                       itemCount: recentLogs.length,
                       separatorBuilder: (context, index) =>
-                          Divider(color: separatorColor, height: 1),
+                          Divider(color: palette.border, height: 1),
                       itemBuilder: (context, index) {
                         final logData = recentLogs[index];
                         final formattedTime = _formatLogTime(logData.logTime);
 
-                        return ListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 20.0,
-                            vertical: 8.0,
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 12,
                           ),
-                          leading: CircleAvatar(
-                            backgroundColor: AppColors.primaryDark.withValues(
-                              alpha: 0.1,
-                            ),
-                            child: const Icon(
-                              Icons.person,
-                              color: AppColors.primaryDark,
-                            ),
-                          ),
-                          title: Text(
-                            logData.csLoginId,
-                            style: TextStyle(
-                              color: textColor,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          subtitle: Text(
-                            logData.description,
-                            style: TextStyle(color: subTextColor),
-                          ),
-                          trailing: Tooltip(
-                            message: 'Server time: ${logData.logTime}',
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  formattedTime.date,
-                                  style: TextStyle(
-                                    color: subTextColor,
-                                    fontSize: 11,
-                                  ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 36,
+                                height: 36,
+                                decoration: BoxDecoration(
+                                  color: palette.avatar,
+                                  shape: BoxShape.circle,
                                 ),
-                                if (formattedTime.time.isNotEmpty) ...[
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    formattedTime.time,
-                                    style: const TextStyle(
-                                      color: AppColors.primaryDark,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
+                                child: Icon(
+                                  Icons.person_outline_rounded,
+                                  color: palette.subText,
+                                  size: 19,
+                                ),
+                              ),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      logData.csLoginId,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: palette.text,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
-                                  ),
-                                ],
-                              ],
-                            ),
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      logData.description,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: palette.subText,
+                                        fontSize: 12.5,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Tooltip(
+                                message: 'Server time: ${logData.logTime}',
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                      formattedTime.date,
+                                      style: TextStyle(
+                                        color: palette.subText,
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                    if (formattedTime.time.isNotEmpty) ...[
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        formattedTime.time,
+                                        style: TextStyle(
+                                          color: palette.accent,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         );
                       },

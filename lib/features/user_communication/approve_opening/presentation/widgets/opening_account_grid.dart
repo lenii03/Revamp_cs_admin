@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:trina_grid/trina_grid.dart';
 
 import '../../../../../shared/widgets/app_data_grid.dart';
+import '../../../../../shared/widgets/app_palette.dart';
 import '../../domain/entities/opening_account.dart';
 
 /// The account table used by the page and by the Add dialog.
@@ -70,6 +71,9 @@ class OpeningAccountGrid extends StatelessWidget {
       autoSizeMode: TrinaAutoSizeMode.scale,
       hideUnneededScrollbars: true,
       autoSelectFirstRow: highlightFirstRow,
+      activatedColor: AppPalette.of(context).accent.withValues(
+        alpha: AppPalette.of(context).isDark ? 0.24 : 0.16,
+      ),
       onSelected: (event) {
         final TrinaRow? row = event.row;
         final account = row == null ? null : accountsByRow[row];

@@ -9,9 +9,9 @@ import 'package:el_csadmin/features/online/approval/presentation/bloc/approval_e
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/theme/src/app_colors.dart';
 import '../../../../injector.dart';
 import '../widgets/dashboard_metric_card.dart';
+import '../widgets/dashboard_palette.dart';
 import '../widgets/dashboard_recent_activity_widget.dart';
 
 class DashboardPage extends StatelessWidget {
@@ -38,8 +38,9 @@ class DashboardPage extends StatelessWidget {
           final summaryTitle = Text(
             'System Summary',
             style: TextStyle(
-              fontSize: compact ? 20 : 22,
-              fontWeight: FontWeight.bold,
+              fontSize: compact ? 22 : 26,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.5,
               color: Theme.of(context).textTheme.bodyLarge?.color,
             ),
           );
@@ -51,12 +52,12 @@ class DashboardPage extends StatelessWidget {
                 summaryTitle,
                 const SizedBox(height: 16),
                 const _DashboardMetricsSection(compact: true),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
                 const SizedBox(
                   height: 360,
                   child: DashboardPendingApprovalWidget(),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
                 const SizedBox(
                   height: 360,
                   child: DashboardRecentActivityWidget(),
@@ -73,7 +74,7 @@ class DashboardPage extends StatelessWidget {
                 summaryTitle,
                 const SizedBox(height: 24),
                 const _DashboardMetricsSection(),
-                const SizedBox(height: 24),
+                const SizedBox(height: 16),
                 const Expanded(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -82,7 +83,7 @@ class DashboardPage extends StatelessWidget {
                         flex: 6,
                         child: DashboardPendingApprovalWidget(),
                       ),
-                      SizedBox(width: 24),
+                      SizedBox(width: 16),
                       Expanded(flex: 4, child: DashboardRecentActivityWidget()),
                     ],
                   ),
@@ -103,6 +104,7 @@ class _DashboardMetricsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = DashboardPalette.of(context);
     return BlocBuilder<DashboardBloc, DashboardState>(
       builder: (context, state) {
         String totalCs = '—';
@@ -131,32 +133,28 @@ class _DashboardMetricsSection extends StatelessWidget {
           value: totalCs,
           errorMessage: metricErrors['totalCs'],
           icon: Icons.support_agent,
-          iconColor: const Color(0xFF2EBDAD),
-          gradient: AppColors.tealGradient,
+          iconColor: palette.accent,
         );
         Widget totalOnlineCard() => DashboardMetricCard(
           title: 'Total Online ID',
           value: totalUserOnline,
           errorMessage: metricErrors['totalOnlineId'],
           icon: Icons.public,
-          iconColor: const Color(0xFF7D43E0),
-          gradient: AppColors.purpleGradient,
+          iconColor: palette.indigo,
         );
         Widget pendingCard() => DashboardMetricCard(
           title: 'Pending Approval',
           value: totalPending,
           errorMessage: metricErrors['totalPending'],
           icon: Icons.pending_actions,
-          iconColor: const Color(0xFFE97A44),
-          gradient: AppColors.orangeGradient,
+          iconColor: palette.amber,
         );
         Widget incompleteCard() => DashboardMetricCard(
           title: 'Incomplete Credentials',
           value: incompleteCredentials,
           errorMessage: metricErrors['incompleteCredentials'],
           icon: Icons.contact_page_outlined,
-          iconColor: const Color(0xFFD81B60),
-          gradient: AppColors.pinkGradient,
+          iconColor: palette.pink,
           onViewDetails:
               state is DashboardLoaded &&
                   metricErrors['incompleteCredentials'] == null

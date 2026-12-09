@@ -1,87 +1,113 @@
 import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:el_csadmin/features/online/online_id/presentation/widgets/online_id_commands.dart';
 import 'package:flutter/material.dart';
-import '../../../../../core/theme/src/app_colors.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../../shared/widgets/app_palette.dart';
+import '../bloc/online_id_bloc.dart';
+import '../bloc/online_id_state.dart';
+
+enum _ButtonKind { neutral, primary, destructive }
 
 class OnlineIdActionButtonsWidget extends StatelessWidget {
   const OnlineIdActionButtonsWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final primaryActions = <Widget>[
-          _buildActionButton(
-            context,
-            "Add",
-            Icons.add,
-            OnlineIdCommand.create,
-            isPrimary: true,
-          ),
-          _buildActionButton(context, "Edit", Icons.edit, OnlineIdCommand.edit),
-          _buildActionButton(
-            context,
-            "Delete",
-            Icons.delete,
-            OnlineIdCommand.delete,
-            isDestructive: true,
-          ),
-          _buildActionButton(
-            context,
-            "Reset Password",
-            Icons.lock_reset,
-            OnlineIdCommand.resetPassword,
-          ),
-          _buildActionButton(
-            context,
-            "Reset PIN",
-            Icons.pin,
-            OnlineIdCommand.resetPin,
-          ),
-          _buildActionButton(
-            context,
-            "Update Status",
-            Icons.manage_accounts,
-            OnlineIdCommand.updateStatus,
-          ),
-          _buildActionButton(
-            context,
-            "Send Email Pembukaan Account",
-            Icons.mark_email_read_outlined,
-            OnlineIdCommand.sendEmail,
-          ),
-        ];
-        final linkAccount = _buildActionButton(
-          context,
-          "Link Account",
-          Icons.link,
-          OnlineIdCommand.linkAccount,
-          isPrimary: true,
-        );
+    final palette = AppPalette.of(context);
 
-        if (constraints.maxWidth < 700) {
-          return Wrap(
-            spacing: 12.0,
-            runSpacing: 12.0,
-            children: [...primaryActions, linkAccount],
-          );
-        }
-
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                children: primaryActions,
-              ),
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
+      decoration: palette.panel(),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final actions = <Widget>[
+            const _SelectedLabel(),
+            _buildActionButton(
+              context,
+              "Add",
+              Icons.add_rounded,
+              OnlineIdCommand.create,
+              kind: _ButtonKind.primary,
             ),
-            const SizedBox(width: 12),
-            linkAccount,
-          ],
-        );
-      },
+            _buildActionButton(
+              context,
+              "Edit",
+              Icons.edit_outlined,
+              OnlineIdCommand.edit,
+            ),
+            _buildActionButton(
+              context,
+              "Reset Password",
+              Icons.lock_reset_rounded,
+              OnlineIdCommand.resetPassword,
+            ),
+            _buildActionButton(
+              context,
+              "Reset PIN",
+              Icons.pin_outlined,
+              OnlineIdCommand.resetPin,
+            ),
+            _buildActionButton(
+              context,
+              "Update Status",
+              Icons.manage_accounts_outlined,
+              OnlineIdCommand.updateStatus,
+            ),
+            _buildActionButton(
+              context,
+              "Send Email Pembukaan Account",
+              Icons.mark_email_read_outlined,
+              OnlineIdCommand.sendEmail,
+            ),
+            Container(
+              width: 1,
+              height: 24,
+              margin: const EdgeInsets.symmetric(vertical: 7),
+              color: palette.border,
+            ),
+            _buildActionButton(
+              context,
+              "Delete",
+              Icons.delete_outline_rounded,
+              OnlineIdCommand.delete,
+              kind: _ButtonKind.destructive,
+            ),
+          ];
+          final linkAccount = _buildActionButton(
+            context,
+            "Link Account",
+            Icons.link_rounded,
+            OnlineIdCommand.linkAccount,
+            kind: _ButtonKind.primary,
+          );
+
+          if (constraints.maxWidth < 700) {
+            return Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [...actions, linkAccount],
+            );
+          }
+
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: actions,
+                ),
+              ),
+              const SizedBox(width: 8),
+              linkAccount,
+            ],
+          );
+        },
+      ),
     );
   }
 
@@ -90,37 +116,96 @@ class OnlineIdActionButtonsWidget extends StatelessWidget {
     String title,
     IconData icon,
     OnlineIdCommand command, {
-    bool isPrimary = false,
-    bool isDestructive = false,
+    _ButtonKind kind = _ButtonKind.neutral,
   }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    Color bgColor = isDark ? const Color(0xFF2A2A36) : AppColors.lighterGrey;
-    Color textColor = isDark ? AppColors.textColorDark : AppColors.black;
+    final palette = AppPalette.of(context);
+    final (background, foreground, border) = switch (kind) {
+      _ButtonKind.primary => (
+        palette.accent,
+        const Color(0xFF04232B),
+        palette.accent,
+      ),
+      _ButtonKind.destructive => (
+        palette.error.withValues(alpha: 0.08),
+        palette.error,
+        palette.error.withValues(alpha: 0.35),
+      ),
+      _ButtonKind.neutral => (palette.surface, palette.text, palette.border),
+    };
 
-    if (isPrimary) {
-      bgColor = AppColors.primaryColor;
-      textColor = Colors.white;
-    } else if (isDestructive) {
-      bgColor = AppColors.destructiveRedDark.withValues(alpha: 0.2);
-      textColor = AppColors.destructiveRedDark;
-    }
+    return SizedBox(
+      height: 38,
+      child: OutlinedButton.icon(
+        onPressed: () {
+          WLog.click(_logId(command));
+          runOnlineIdCommand(context, command);
+        },
+        icon: Icon(icon, color: foreground, size: 17),
+        label: Text(
+          title,
+          style: TextStyle(
+            color: foreground,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        style: OutlinedButton.styleFrom(
+          backgroundColor: background,
+          foregroundColor: foreground,
+          side: BorderSide(color: border),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+        ),
+      ),
+    );
+  }
+}
 
-    return ElevatedButton.icon(
-      onPressed: () {
-        WLog.click(_logId(command));
-        runOnlineIdCommand(context, command);
+/// Shows which account the buttons act on: the selected row, or the first
+/// row when nothing is selected (as [runOnlineIdCommand] does).
+class _SelectedLabel extends StatelessWidget {
+  const _SelectedLabel();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+    return BlocBuilder<OnlineIdBloc, OnlineIdState>(
+      buildWhen: (previous, current) =>
+          previous.selectedUser != current.selectedUser ||
+          previous.users != current.users,
+      builder: (context, state) {
+        final user = onlineIdCommandTarget(state);
+        if (user == null) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: SizedBox(
+            height: 38,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Selected',
+                  style: TextStyle(color: palette.subText, fontSize: 13),
+                ),
+                const SizedBox(width: 8),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 180),
+                  child: Text(
+                    user.loginId,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: palette.accent,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
       },
-      icon: Icon(icon, color: textColor, size: 18),
-      label: Text(
-        title,
-        style: TextStyle(color: textColor, fontWeight: FontWeight.bold),
-      ),
-      style: ElevatedButton.styleFrom(
-        backgroundColor: bgColor,
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        elevation: 0,
-      ),
     );
   }
 }

@@ -1,13 +1,12 @@
 import 'package:el_csadmin/core/logging/w_log.dart';
-import 'package:el_csadmin/core/theme/theme.dart';
 import 'package:el_csadmin/features/cs/manage_cs/presentation/bloc/manage_cs_event.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:trina_grid/trina_grid.dart';
 import '../../../../../core/authorization/app_permission.dart';
-import '../../../../../core/theme/src/app_colors.dart';
 import '../../../../../shared/widgets/app_data_grid.dart';
 import '../../../../../shared/widgets/app_notice_dialog.dart';
+import '../../../../../shared/widgets/app_palette.dart';
 import '../../domain/entities/manage_cs_user.dart';
 import '../bloc/manage_cs_bloc.dart';
 import '../bloc/manage_cs_state.dart';
@@ -51,27 +50,21 @@ class ManageCsTableWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: Theme.of(
-          context,
-        ).extension<ThemeColors>()?.appContainerBackground,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: Theme.of(context).brightness == Brightness.dark
-              ? AppColors.separatorDark
-              : AppColors.separatorLight,
-        ),
-      ),
+      decoration: palette.panel(),
       child: BlocBuilder<ManageCsBloc, ManageCsState>(
         buildWhen: (previous, current) =>
             previous.status != current.status ||
             previous.csUsers != current.csUsers,
         builder: (context, state) {
           if (state.isLoading || state.status == ManageCsStatus.initial) {
-            return const Center(
-              child: CircularProgressIndicator(color: AppColors.primaryDark),
+            return Center(
+              child: CircularProgressIndicator(
+                color: palette.accent,
+                strokeWidth: 2.5,
+              ),
             );
           }
           if (state.hasError) {
@@ -82,7 +75,7 @@ class ManageCsTableWidget extends StatelessWidget {
                   Text(
                     state.errorMessage,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: AppColors.destructiveRedDark),
+                    style: TextStyle(color: palette.error),
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
@@ -96,11 +89,8 @@ class ManageCsTableWidget extends StatelessWidget {
             );
           }
           if (state.csUsers.isEmpty) {
-            return const Center(
-              child: Text(
-                "No Data",
-                style: TextStyle(color: AppColors.secondaryTextColorDark),
-              ),
+            return Center(
+              child: Text("No Data", style: TextStyle(color: palette.subText)),
             );
           }
           return _buildDataTable(context, state.csUsers);
@@ -110,11 +100,42 @@ class ManageCsTableWidget extends StatelessWidget {
   }
 
   Widget _buildDataTable(BuildContext context, List<ManageCsUser> dataList) {
+    final palette = AppPalette.of(context);
+
+    // Yes: a blue check in a soft square. No: a red cross.
+    Widget flagRenderer(TrinaColumnRendererContext renderContext) {
+      final yes = renderContext.cell.value == 'Y';
+      return Center(
+        child: yes
+            ? Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  color: palette.accent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Icon(
+                  Icons.check_rounded,
+                  size: 15,
+                  color: palette.accent,
+                  semanticLabel: 'Yes',
+                ),
+              )
+            : Icon(
+                Icons.close_rounded,
+                size: 17,
+                color: palette.error,
+                semanticLabel: 'No',
+              ),
+      );
+    }
+
     TrinaColumn textColumn(
       String title,
       String field,
       double width, {
       TrinaColumnFrozen frozen = TrinaColumnFrozen.none,
+      TrinaColumnRenderer? renderer,
     }) {
       return TrinaColumn(
         frozen: frozen,
@@ -123,6 +144,7 @@ class ManageCsTableWidget extends StatelessWidget {
         type: TrinaColumnType.text(),
         readOnly: true,
         width: width,
+        renderer: renderer,
       );
     }
 
@@ -135,12 +157,13 @@ class ManageCsTableWidget extends StatelessWidget {
         frozen: TrinaColumnFrozen.start,
       ),
       textColumn('Email', 'email', 220),
-      textColumn('Active', 'isActive', 100),
+      textColumn('Active', 'isActive', 100, renderer: flagRenderer),
       for (final column in _permissionColumns)
         textColumn(
           column.title,
           column.field,
           column.title.length > 12 ? 190 : 110,
+          renderer: flagRenderer,
         ),
       textColumn('Created', 'created', 180),
       textColumn('Last Modified', 'lastModified', 180),
@@ -166,13 +189,14 @@ class ManageCsTableWidget extends StatelessWidget {
               .where((item) => item.loginId == loginId)
               .firstOrNull;
           return PopupMenuButton<String>(
-            icon: Icon(
-              Icons.more_vert,
-              color: Theme.of(context).iconTheme.color,
+            tooltip: 'Actions',
+            icon: Icon(Icons.more_vert_rounded, color: palette.subText),
+            color: palette.surface,
+            elevation: 6,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+              side: BorderSide(color: palette.border),
             ),
-            color: Theme.of(
-              context,
-            ).extension<ThemeColors>()?.appContainerBackground,
             enabled: user != null,
             onSelected: (String result) {
               if (user == null) return;
@@ -189,23 +213,38 @@ class ManageCsTableWidget extends StatelessWidget {
               }
             },
             itemBuilder: (BuildContext context) {
-              final textColor = Theme.of(context).textTheme.bodyLarge?.color;
-              return <PopupMenuEntry<String>>[
-                PopupMenuItem<String>(
-                  value: 'Edit',
-                  child: Text('Edit', style: TextStyle(color: textColor)),
-                ),
-                PopupMenuItem<String>(
-                  value: 'Delete',
-                  child: Text('Delete', style: TextStyle(color: textColor)),
-                ),
-                PopupMenuItem<String>(
-                  value: 'Reset',
-                  child: Text(
-                    'Reset Password',
-                    style: TextStyle(color: textColor),
+              PopupMenuItem<String> item(
+                String value,
+                String label,
+                IconData icon, {
+                bool destructive = false,
+              }) {
+                final color = destructive ? palette.error : palette.text;
+                return PopupMenuItem<String>(
+                  value: value,
+                  height: 40,
+                  child: Row(
+                    children: [
+                      Icon(icon, size: 17, color: color),
+                      const SizedBox(width: 10),
+                      Text(
+                        label,
+                        style: TextStyle(color: color, fontSize: 13),
+                      ),
+                    ],
                   ),
+                );
+              }
+
+              return <PopupMenuEntry<String>>[
+                item('Edit', 'Edit', Icons.edit_outlined),
+                item(
+                  'Delete',
+                  'Delete',
+                  Icons.delete_outline_rounded,
+                  destructive: true,
                 ),
+                item('Reset', 'Reset Password', Icons.lock_reset_rounded),
               ];
             },
           );
@@ -213,7 +252,7 @@ class ManageCsTableWidget extends StatelessWidget {
       ),
     ];
 
-    String check(bool value) => value ? '✔️' : '❌';
+    String check(bool value) => value ? 'Y' : 'N';
     String orDash(String value) => value.trim().isEmpty ? '-' : value;
 
     final List<TrinaRow> rows = dataList.map((csUser) {
@@ -243,6 +282,9 @@ class ManageCsTableWidget extends StatelessWidget {
       rows: rows,
       enableHeaderTools: false,
       selectingMode: TrinaGridSelectingMode.row,
+      activatedColor: palette.accent.withValues(
+        alpha: palette.isDark ? 0.24 : 0.16,
+      ),
     );
   }
 
