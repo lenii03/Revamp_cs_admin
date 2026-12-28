@@ -1,21 +1,25 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:el_csadmin/features/updater/domain/entities/appcast_release.dart';
 import 'package:el_csadmin/features/updater/domain/services/update_installer.dart';
+import 'package:path/path.dart' as p;
 
+import 'hidden_process_stub.dart' if (dart.library.ffi) 'hidden_process.dart';
+import 'update_package.dart';
 import 'windows_scripts.dart';
 import 'windows_signature_verifier.dart';
 
-/// In-app updater for Windows: download -> size check -> ECDSA check ->
-/// hidden helper replaces the app folder -> app relaunches.
+/// In-app updater for Windows (aligned with Neo Online Trading):
+/// download -> size check -> ECDSA check -> extract changed files to a
+/// same-volume staging folder -> hold exclusive lock file -> start hidden
+/// `.cmd` helper via Win32 `CreateProcessW` -> pre-swap `.exe`/`.dll` ->
+/// terminate immediately with `TerminateProcess` -> helper moves remaining
+/// files (with `robocopy` fallback), relaunches app, and cleans up.
 class WindowsUpdateInstaller implements UpdateInstaller {
-  /// Files in the app folder that survive an update (copied into the new
-  /// folder before the swap).
-  static const keepFiles = ['csLog.csv'];
+  static const _payloadFolderName = 'payload';
 
   final Dio _dio;
   final WindowsSignatureVerifier? _verifier;
@@ -23,6 +27,7 @@ class WindowsUpdateInstaller implements UpdateInstaller {
   /// `%TEMP%\cs_admin_update`
   final Directory baseDir;
   CancelToken? _cancelToken;
+  RandomAccessFile? _applyLockHandle;
 
   WindowsUpdateInstaller({
     required WindowsSignatureVerifier? verifier,
@@ -42,6 +47,10 @@ class WindowsUpdateInstaller implements UpdateInstaller {
     '${Directory.systemTemp.path}${Platform.pathSeparator}'
     '${WindowsScripts.appSlug}_update',
   );
+
+  /// Ends the current process immediately via Win32 `TerminateProcess` so the
+  /// exclusive lock file and loaded binaries are released within milliseconds.
+  static Never terminateApp() => terminateCurrentProcessImmediately(0);
 
   @override
   String get platform => 'windows';
@@ -132,56 +141,151 @@ class WindowsUpdateInstaller implements UpdateInstaller {
   @override
   void cancelDownload() => _cancelToken?.cancel('cancelled by user');
 
+  /// Unpacks changed files into a same-volume staging folder, acquires an
+  /// exclusive lock file, starts the hidden `.cmd` helper, and pre-swaps
+  /// binaries while the app is still open.
   @override
   Future<void> launch(String file, AppcastRelease release) async {
-    final dir = File(file).parent;
-    final script = File(_join(dir.path, WindowsScripts.applyScriptName));
-    final config = File(_join(dir.path, WindowsScripts.applyConfigName));
-    await script.writeAsString(
-      WindowsScripts.applyUpdate,
-      encoding: ascii,
-      flush: true,
+    final app = Platform.resolvedExecutable;
+    final appDir = WindowsScripts.stripTrailingSeparators(
+      p.windows.dirname(app),
     );
-    // Dart writes UTF-8 without BOM, which ConvertFrom-Json reads fine.
-    await config.writeAsString(
-      jsonEncode({
-        'installer': file,
-        'arguments': release.installerArguments ?? '',
-        'app': Platform.resolvedExecutable,
-        'appPid': pid,
-        'keepFiles': keepFiles,
-      }),
-      flush: true,
+    final tempRoot = Directory.systemTemp.path;
+    final logPath = p.join(tempRoot, WindowsScripts.logName);
+    final runId = '${pid}_${DateTime.now().millisecondsSinceEpoch}';
+    final scriptFile = File(
+      p.join(tempRoot, '${WindowsScripts.appSlug}_apply_$runId.cmd'),
     );
-    final helperPid = await startHiddenScript(script);
-    WLog.info(
-      name: LogId.updater,
-      description:
-          'Update helper started (pid $helperPid) for ${release.version}',
-    );
-  }
 
-  /// Starts [script] hidden through a PowerShell relay and returns the
-  /// helper's process id. Throws when it did not start.
-  static Future<int> startHiddenScript(File script) async {
-    final result = await Process.run('powershell.exe', [
-      '-NoProfile',
-      '-NonInteractive',
-      '-ExecutionPolicy',
-      'Bypass',
-      '-EncodedCommand',
-      WindowsScripts.encodeCommand(WindowsScripts.relayCommand(script.path)),
-    ]);
-    final started = int.tryParse('${result.stdout}'.trim());
-    if (result.exitCode != 0 || started == null || started <= 0) {
-      throw ProcessException(
-        'powershell.exe',
-        const [],
-        'update helper did not start',
-        result.exitCode,
+    if (!file.toLowerCase().endsWith('.zip')) {
+      final content = WindowsScripts.runInstaller(
+        installerPath: file,
+        arguments: release.installerArguments ?? '',
+        appPath: app,
+        appPid: pid,
+        logPath: logPath,
+      );
+      await scriptFile.writeAsString(content, flush: true);
+      final helperPid = startHiddenCmdScript(
+        scriptFile.path,
+        workingDir: tempRoot,
+      );
+      WLog.info(
+        name: LogId.updater,
+        description:
+            'Update installer helper started (pid $helperPid) for ${release.version}',
+      );
+      return;
+    }
+
+    final stagingRoot = await _resolveStagingRoot(appDir, tempRoot);
+    final payloadDir = p.join(stagingRoot, _payloadFolderName);
+    final stagedRelativePaths = await UpdatePackage.extract(
+      zipPath: file,
+      targetDir: payloadDir,
+      exeName: p.windows.basename(app),
+      appDir: appDir,
+    );
+    final existingTargetPaths = <String>{
+      for (final rel in stagedRelativePaths)
+        if (await File(p.joinAll([appDir, ...rel.split(r'\')])).exists()) rel,
+    };
+    final useSameVolumeMove = UpdatePackage.isSameVolume(payloadDir, appDir);
+
+    final lockFile = File(
+      p.join(tempRoot, '${WindowsScripts.appSlug}_update_$runId.lock'),
+    );
+    await _releaseApplyLock();
+    await lockFile.parent.create(recursive: true);
+
+    try {
+      final lockHandle = await lockFile.open(mode: FileMode.write);
+      await lockHandle.lock(FileLock.exclusive);
+      _applyLockHandle = lockHandle;
+
+      final content = WindowsScripts.applyFiles(
+        appPid: pid,
+        stageDir: payloadDir,
+        stagingRoot: stagingRoot,
+        appDir: appDir,
+        appPath: app,
+        logPath: logPath,
+        runId: runId,
+        lockFilePath: lockFile.path,
+        useSameVolumeMove: useSameVolumeMove,
+        stagedRelativePaths: stagedRelativePaths,
+        existingTargetPaths: existingTargetPaths,
+        requiredFiles: UpdatePackage.requiredFiles,
+      );
+
+      await scriptFile.parent.create(recursive: true);
+      await scriptFile.writeAsString(content, flush: true);
+
+      final helperPid = startHiddenCmdScript(
+        scriptFile.path,
+        workingDir: tempRoot,
+      );
+      WLog.info(
+        name: LogId.updater,
+        description:
+            'Update helper started (pid $helperPid) for ${release.version} '
+            '(${stagedRelativePaths.length} changed files)',
+      );
+    } catch (_) {
+      await _releaseApplyLock(deleteFile: lockFile);
+      await _deleteQuietly(scriptFile);
+      rethrow;
+    }
+
+    // Pre-swap .exe/.dll while the app is still open so antivirus scans happen
+    // before exit; any file that cannot be swapped stays staged for the script.
+    if (useSameVolumeMove) {
+      await preSwapBinaries(
+        payloadDir: payloadDir,
+        appDir: appDir,
+        runId: runId,
+        stagedRelativePaths: stagedRelativePaths,
       );
     }
-    return started;
+  }
+
+  /// Moves staged `.exe` and `.dll` files into [appDir] while the app is still
+  /// running by renaming each installed binary aside to a `.update-old` backup.
+  static Future<int> preSwapBinaries({
+    required String payloadDir,
+    required String appDir,
+    required String runId,
+    required List<String> stagedRelativePaths,
+  }) async {
+    var swappedCount = 0;
+    for (final rel in stagedRelativePaths) {
+      if (!WindowsScripts.isPreSwapCandidate(rel)) continue;
+      final segments = rel.replaceAll('/', r'\').split(r'\');
+      final staged = File(p.joinAll([payloadDir, ...segments]));
+      final targetPath = p.joinAll([appDir, ...segments]);
+      final target = File(targetPath);
+      final backupPath = WindowsScripts.preSwapBackupPath(targetPath, runId);
+      var isMovedAside = false;
+      try {
+        if (await target.exists()) {
+          await target.rename(backupPath);
+          isMovedAside = true;
+        } else {
+          await target.parent.create(recursive: true);
+        }
+        await staged.rename(targetPath);
+        swappedCount++;
+      } on FileSystemException {
+        if (isMovedAside && !await target.exists()) {
+          try {
+            await File(backupPath).rename(targetPath);
+          } on FileSystemException {
+            // The apply script will still move the staged file into place.
+          }
+        }
+      }
+    }
+    return swappedCount;
   }
 
   @override
@@ -190,6 +294,84 @@ class WindowsUpdateInstaller implements UpdateInstaller {
       if (await baseDir.exists()) await baseDir.delete(recursive: true);
     } catch (e) {
       WLog.info(name: LogId.updater, description: 'Cleanup skipped ($e)');
+    }
+
+    final appDir = WindowsScripts.stripTrailingSeparators(
+      p.windows.dirname(Platform.resolvedExecutable),
+    );
+    final tempRoot = Directory.systemTemp.path;
+    final stagingDirs = [
+      p.join(tempRoot, '${WindowsScripts.appSlug}_update_staging'),
+      p.join(appDir, '.${WindowsScripts.appSlug}_update_staging'),
+    ];
+    for (final path in stagingDirs) {
+      try {
+        final dir = Directory(path);
+        if (await dir.exists()) await dir.delete(recursive: true);
+      } catch (_) {}
+    }
+
+    await _deletePreSwapBackups(appDir);
+  }
+
+  static Future<String> _resolveStagingRoot(
+    String appDir,
+    String tempRoot,
+  ) async {
+    final tempStaging = p.join(
+      tempRoot,
+      '${WindowsScripts.appSlug}_update_staging',
+    );
+    if (UpdatePackage.isSameVolume(appDir, tempRoot)) {
+      return tempStaging;
+    }
+    final localStaging = p.join(
+      appDir,
+      '.${WindowsScripts.appSlug}_update_staging',
+    );
+    try {
+      await Directory(localStaging).create(recursive: true);
+      return localStaging;
+    } on FileSystemException {
+      return tempStaging;
+    }
+  }
+
+  static Future<void> _deletePreSwapBackups(String appDirPath) async {
+    try {
+      final appDir = Directory(appDirPath);
+      if (!await appDir.exists()) return;
+      await for (final entity in appDir.list(
+        recursive: true,
+        followLinks: false,
+      )) {
+        if (entity is File &&
+            entity.path.endsWith(WindowsScripts.preSwapBackupExtension)) {
+          try {
+            await entity.delete();
+          } on FileSystemException {
+            // Still in use; a later check tries again.
+          }
+        }
+      }
+    } on FileSystemException {
+      // Harmless.
+    }
+  }
+
+  Future<void> _releaseApplyLock({File? deleteFile}) async {
+    final handle = _applyLockHandle;
+    _applyLockHandle = null;
+    if (handle != null) {
+      try {
+        await handle.unlock();
+      } catch (_) {}
+      try {
+        await handle.close();
+      } catch (_) {}
+    }
+    if (deleteFile != null) {
+      await _deleteQuietly(deleteFile);
     }
   }
 

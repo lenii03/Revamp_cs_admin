@@ -210,8 +210,8 @@ class AddOpeningAccountDialog extends StatelessWidget {
   ) {
     final cubit = context.read<OpeningAccountPickerCubit>();
     if (state.isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(color: AppColors.primaryColor),
+      return Center(
+        child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary),
       );
     }
     if (state.errorMessage.isNotEmpty) {

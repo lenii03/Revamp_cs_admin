@@ -235,17 +235,17 @@ class _CsLogsTopBarState extends State<CsLogsTopBar> {
               height: 42,
               child: ElevatedButton.icon(
                 onPressed: _search,
-                icon: const Icon(
+                icon: Icon(
                   Icons.search_rounded,
-                  color: Color(0xFF04232B),
+                  color: palette.onAccent,
                   size: 18,
                 ),
-                label: const Text(
+                label: Text(
                   "Search",
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
-                    color: Color(0xFF04232B),
+                    color: palette.onAccent,
                   ),
                 ),
                 style: ElevatedButton.styleFrom(

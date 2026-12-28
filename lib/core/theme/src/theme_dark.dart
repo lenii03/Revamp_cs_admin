@@ -12,16 +12,16 @@ ThemeData darkTheme() {
       labelSmall: TextStyle(color: AppColors.white),
     ),
     scaffoldBackgroundColor: AppColors.backgroundDark,
-    primaryColor: AppColors.primary,
-    colorScheme: const ColorScheme.dark(
-      primary: AppColors.primary,
-      onPrimary: Colors.white,
+    primaryColor: AppColors.primaryDark,
+    colorScheme: ColorScheme.dark(
+      primary: AppColors.primaryDark,
+      onPrimary: AppColors.onPrimaryDark,
       surface: AppColors.systemGroupedBackgroundDark,
       onSurface: AppColors.textColorDark,
       onSurfaceVariant: AppColors.secondaryTextColorDark,
-      outline: Color(0xFF334155),
+      outline: const Color(0xFF334155),
       outlineVariant: AppColors.separatorDark,
-      surfaceContainer: Color(0xFF162231),
+      surfaceContainer: const Color(0xFF162231),
       surfaceContainerLow: AppColors.systemGroupedBackgroundDark,
     ),
 
@@ -99,7 +99,7 @@ ThemeData darkTheme() {
     scrollbarTheme: ScrollbarThemeData(
       thickness: WidgetStateProperty.all(6),
       thumbColor: WidgetStateProperty.all(
-        AppColors.primary.withValues(alpha: 0.5),
+        AppColors.primaryDark.withValues(alpha: 0.5),
       ),
       radius: const Radius.circular(10),
       thumbVisibility: WidgetStateProperty.all(true),
@@ -120,7 +120,7 @@ ThemeData darkTheme() {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        side: const BorderSide(color: AppColors.primary, width: 1),
+        side: BorderSide(color: AppColors.primaryDark, width: 1),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         foregroundColor: AppColors.white.withValues(alpha: 0.8),
         visualDensity: VisualDensity.compact,
@@ -136,16 +136,16 @@ ThemeData darkTheme() {
       todayForegroundColor: const WidgetStatePropertyAll(AppColors.white),
       yearForegroundColor: const WidgetStatePropertyAll(AppColors.white),
       dayOverlayColor: WidgetStatePropertyAll(
-        AppColors.primary.withValues(alpha: 0.5),
+        AppColors.primaryDark.withValues(alpha: 0.5),
       ),
-      yearStyle: const TextStyle(color: AppColors.primary),
+      yearStyle: TextStyle(color: AppColors.primaryDark),
       yearOverlayColor: WidgetStatePropertyAll(
-        AppColors.primary.withValues(alpha: 0.5),
+        AppColors.primaryDark.withValues(alpha: 0.5),
       ),
-      headerBackgroundColor: AppColors.primary,
+      headerBackgroundColor: AppColors.primaryDark,
 
       surfaceTintColor: AppColors.backgroundDark,
-      dividerColor: AppColors.primary,
+      dividerColor: AppColors.primaryDark,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
     ),
 

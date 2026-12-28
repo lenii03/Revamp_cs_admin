@@ -1,14 +1,19 @@
-/// Auto-update settings, read from `--dart-define-from-file=config/<env>.json`
-/// like the OLT app.
+import 'package:el_csadmin/app_config/app_config.dart';
+import 'package:el_csadmin/core/network/server_config.dart';
+import 'package:flutter/foundation.dart';
+
+/// Auto-update settings, resolved from `--dart-define` /
+/// `--dart-define-from-file=config/<env>.json` with fallback to the active
+/// [AppConfig] brand configuration.
 ///
-/// - `config/prod.json`: release builds for users (the release tool uses it).
-/// - `config/local.json`: the mock update server on this computer.
-/// - `config/dev.json` (or no config at all): APPCAST_URL is empty, so
-///   development builds never check for or download a release.
-///
-/// APPCAST_URL is the full address of appcast.xml on the one update server
-/// (for example `http://host:port/cs-admin/appcast.xml`). Empty or not
-/// http(s) turns auto update off.
+/// Resolution order:
+/// 1. Explicit `APPCAST_URL` from `--dart-define` (e.g. `config/local.json`
+///    for local mock server testing or explicit override).
+/// 2. Active brand's `AppConfig.appcastUrl` or default server origin
+///    (`{origin}/appcast/cs-admin/appcast.xml`) when `AppConfig.useAppUpdate`
+///    is enabled (disabled in debug mode unless
+///    `AppConfig.enableAppUpdateInDebug` is true).
+/// 3. Empty string -> auto-update disabled.
 class AppUpdateConfig {
   final String appcastUrl;
   final int initialDelaySeconds;
@@ -36,6 +41,40 @@ class AppUpdateConfig {
         'APPCAST_REMIND_AFTER_HOURS',
         defaultValue: 24,
       );
+
+  /// Resolves update settings using `--dart-define` first, falling back to
+  /// [AppConfig] when the active brand has auto-update enabled.
+  factory AppUpdateConfig.resolved({bool? isDebug}) {
+    const env = AppUpdateConfig.fromEnvironment();
+    if (env.appcastUrl.trim().isNotEmpty) {
+      return env;
+    }
+    final debugMode = isDebug ?? kDebugMode;
+    final allowedInMode = !debugMode || AppConfig.enableAppUpdateInDebug;
+    var brandUrl = '';
+    if (AppConfig.useAppUpdate && allowedInMode) {
+      brandUrl = (AppConfig.appcastUrl ?? '').trim();
+      if (brandUrl.isEmpty) {
+        final defaultServer = AppConfig.defaultServer;
+        if (defaultServer != null) {
+          final presetUrl = (defaultServer.appcastUrl ?? '').trim();
+          brandUrl = presetUrl.isNotEmpty
+              ? presetUrl
+              : (ServerAddress.parse(
+                      defaultServer.address,
+                      secure: defaultServer.isSecure,
+                    ).appcastUri?.toString() ??
+                    '');
+        }
+      }
+    }
+    return AppUpdateConfig(
+      appcastUrl: brandUrl,
+      initialDelaySeconds: env.initialDelaySeconds,
+      checkIntervalMinutes: env._checkIntervalMinutes,
+      remindAfterHours: env.remindAfterHours,
+    );
+  }
 
   /// The appcast address, or null when auto update is off (empty, not
   /// http(s), or without a host). http is fine on any host, like OLT.

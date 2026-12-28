@@ -1,3 +1,4 @@
+import 'package:el_csadmin/app_config/app_config.dart';
 import 'package:flutter/material.dart';
 
 class AppColors {
@@ -13,11 +14,21 @@ class AppColors {
   static const Color systemGroupedBackgroundLight = Color(0xFFFFFFFF);
 
   // ==========================================
-  // 2. WARNA PRIMER & BAWAAN LAMA (Agar tidak error di Login dll)
+  // 2. WARNA PRIMER & BAWAAN LAMA (Dynamic per active BrandConfig)
   // ==========================================
-  static const Color primaryColor = Color(0xFF06B6D4);
-  static const Color primaryLight = Color(0xFF06B6D4);
-  static const Color primaryDark = Color(0xFF22D3EE);
+  static Color get primaryColor => AppConfig.primaryColor;
+  static Color get primaryLight => AppConfig.primaryLightColor;
+  static Color get primaryDark => AppConfig.primaryDarkColor;
+  static Color get onPrimaryLight => AppConfig.onPrimaryLightColor;
+  static Color get onPrimaryDark => AppConfig.onPrimaryDarkColor;
+
+  /// Returns whichever foreground ([light] or [dark]) has the higher WCAG
+  /// contrast ratio against [background].
+  static Color contrastOn(
+    Color background, {
+    Color light = Colors.white,
+    Color dark = const Color(0xFF04232B),
+  }) => BrandConfig.contrastOn(background, light: light, dark: dark);
 
   static const Color accentGreen = Color(0xFF10B981);
   static const Color successGreen = Color(0xFF2ECA8B);
@@ -102,7 +113,7 @@ class AppColors {
   static const Color lighterGrey = Color(0xFFE2E8F0);
   static const Color darkerGrey = Color(0xFF475569);
   static const Color darkestGrey = Color(0xFF0F172A);
-  static const Color primary = Color(0xFF06B6D4);
+  static Color get primary => AppConfig.primaryColor;
   static const Color foregroundLight = Color(0xFFFFFFFF);
   static const Color foregroundDark = Color(0xFF101924);
   static const Color backgroundLight = Color(0xFFF8FAFC);

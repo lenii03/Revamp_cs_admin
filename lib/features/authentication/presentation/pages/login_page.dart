@@ -1,5 +1,9 @@
+import 'dart:async';
+
+import 'package:el_csadmin/app_config/app_config.dart';
 import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:el_csadmin/data/remote/dio_client.dart';
+import 'package:el_csadmin/features/updater/presentation/bloc/update_cubit.dart';
 import 'package:el_csadmin/features/updater/presentation/widgets/update_login_notice.dart';
 import 'package:el_csadmin/injector.dart';
 import 'package:flutter/material.dart';
@@ -32,9 +36,6 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  static const String _defaultCompanyLogoAsset =
-      'assets/images/launcher_logo.png';
-
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final FocusNode _usernameFocus = FocusNode();
@@ -220,14 +221,14 @@ class _LoginPageState extends State<LoginPage> {
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: AppColors.primaryColor.withValues(
+                              color: Theme.of(context).colorScheme.primary.withValues(
                                 alpha: 0.1,
                               ),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.lock_reset_rounded,
-                              color: AppColors.primaryColor,
+                              color: Theme.of(context).colorScheme.primary,
                               size: 26,
                             ),
                           ),
@@ -301,8 +302,8 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
-                            borderSide: const BorderSide(
-                              color: AppColors.primaryColor,
+                            borderSide: BorderSide(
+                              color: Theme.of(context).colorScheme.primary,
                               width: 1.5,
                             ),
                           ),
@@ -378,10 +379,12 @@ class _LoginPageState extends State<LoginPage> {
     if (!mounted) return;
     if (saved == true) {
       final newBaseUrl = await ServerConfig.getBaseUrl();
+      final newAppcastUri = await ServerConfig.getAppcastUri();
       if (!mounted) return;
       setState(() {
         _activeServerUrl = newBaseUrl.replaceFirst(RegExp(r'/$'), '');
       });
+      unawaited(context.read<UpdateCubit>().changeFeed(newAppcastUri));
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           backgroundColor: AppColors.successGreen,
@@ -389,6 +392,14 @@ class _LoginPageState extends State<LoginPage> {
         ),
       );
     }
+  }
+
+  Future<void> _refreshActiveServerUrl() async {
+    final savedBaseUrl = await ServerConfig.getBaseUrl();
+    if (!mounted) return;
+    setState(() {
+      _activeServerUrl = savedBaseUrl.replaceFirst(RegExp(r'/$'), '');
+    });
   }
 
   @override
@@ -402,8 +413,11 @@ class _LoginPageState extends State<LoginPage> {
         ? AppColors.textGrey.withValues(alpha: 0.5)
         : AppColors.separatorLight;
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
+    return BlocListener<UpdateCubit, UpdateState>(
+      listenWhen: (p, c) => p.blocksApp && !c.blocksApp,
+      listener: (_, _) => _refreshActiveServerUrl(),
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
       body: ClipRRect(
         borderRadius: BorderRadius.circular(
           AppWindowResizeFrame.cornerRadiusOf(context, 20),
@@ -474,7 +488,7 @@ class _LoginPageState extends State<LoginPage> {
                                     widthFactor: 0.94,
                                     heightFactor: 0.94,
                                     child: Image.asset(
-                                      'assets/images/login_illustration.png',
+                                      AppConfig.imageLoginIllustration,
                                       fit: BoxFit.contain,
                                     ),
                                   ),
@@ -522,7 +536,7 @@ class _LoginPageState extends State<LoginPage> {
                                       const SizedBox(height: 4),
                                       Expanded(
                                         child: Image.asset(
-                                          _defaultCompanyLogoAsset,
+                                          AppConfig.imageCompanyLogo,
                                           width: double.infinity,
                                           fit: BoxFit.contain,
                                           alignment: Alignment.centerLeft,
@@ -574,7 +588,7 @@ class _LoginPageState extends State<LoginPage> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      "Login Screen",
+                                      AppConfig.loginTitle,
                                       style: TextStyle(
                                         color: titleColor,
                                         fontSize: 22,
@@ -583,7 +597,7 @@ class _LoginPageState extends State<LoginPage> {
                                     ),
                                     const SizedBox(height: 8),
                                     Text(
-                                      "Enter your credentials to continue.",
+                                      AppConfig.loginSubtitle,
                                       style: TextStyle(
                                         color: secondaryColor,
                                         fontSize: 14,
@@ -654,9 +668,9 @@ class _LoginPageState extends State<LoginPage> {
                                               child: Checkbox(
                                                 value: _rememberMe,
                                                 activeColor:
-                                                    AppColors.primaryColor,
+                                                    Theme.of(context).colorScheme.primary,
                                                 checkColor:
-                                                    AppColors.backgroundDark,
+                                                    Theme.of(context).colorScheme.onPrimary,
                                                 side: BorderSide(color: secondaryColor),
                                                 onChanged: (value) {
                                                   setState(() {
@@ -686,12 +700,12 @@ class _LoginPageState extends State<LoginPage> {
                                                   MaterialTapTargetSize.shrinkWrap,
                                             ),
                                             onPressed: _showForgotPasswordDialog,
-                                            child: const Text(
+                                            child: Text(
                                               "Forgot Password? Reset here.",
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
-                                                color: AppColors.primaryColor,
+                                                color: Theme.of(context).colorScheme.primary,
                                                 fontSize: 12,
                                               ),
                                             ),
@@ -765,7 +779,7 @@ class _LoginPageState extends State<LoginPage> {
               bottom: 10,
               child: Center(
                 child: Text(
-                  'CS Admin ${_appVersion.isEmpty ? '' : 'v$_appVersion'}  •  '
+                  '${AppConfig.appName} ${_appVersion.isEmpty ? '' : 'v$_appVersion'}  •  '
                   'Active Host ${_activeServerUrl.isEmpty ? 'Not configured' : _activeServerUrl}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -791,6 +805,7 @@ class _LoginPageState extends State<LoginPage> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

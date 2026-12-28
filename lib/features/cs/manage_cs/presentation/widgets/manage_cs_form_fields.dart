@@ -150,7 +150,7 @@ class ManageCsCheckbox extends StatelessWidget {
           child: Checkbox(
             value: value,
             onChanged: onChanged,
-            activeColor: AppColors.primaryColor,
+            activeColor: Theme.of(context).colorScheme.primary,
             checkColor: AppColors.textWhite,
             side: BorderSide(color: separatorColor),
           ),

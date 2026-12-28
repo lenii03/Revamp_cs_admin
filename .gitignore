@@ -54,3 +54,7 @@ csLog.csv
 .release_keys/
 # Release output of tool/appcast.dart when run without --dist
 /dist/
+# Release output of app_config release
+/release/
+# Python bytecode from app_config/gui.py
+app_config/__pycache__/

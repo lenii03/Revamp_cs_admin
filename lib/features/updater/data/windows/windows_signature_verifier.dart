@@ -1,35 +1,35 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
+import 'package:crypto/crypto.dart';
+import 'package:el_csadmin/app_config/app_config.dart';
 import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:flutter/services.dart';
+import 'package:pointycastle/export.dart' as pc;
 
 import 'ecdsa_p256.dart';
-import 'windows_scripts.dart';
 
-/// Verifies update packages with the public key in
-/// `assets/update/windows_update_pub.pem`, using .NET through PowerShell
-/// (no crypto package).
+/// Verifies update packages (SHA-256, ECDSA P-256) with the public key in
+/// `assets/update/windows_update_pub.pem`. Runs inside the app: no helper
+/// process or script is needed.
 class WindowsSignatureVerifier {
   static const assetPath = 'assets/update/windows_update_pub.pem';
 
   final EcdsaP256PublicKey publicKey;
-  final Directory workDir;
 
-  WindowsSignatureVerifier(this.publicKey, {required this.workDir});
+  const WindowsSignatureVerifier(this.publicKey);
 
   /// Null when the asset is missing or invalid: every update is then
   /// rejected.
   static Future<WindowsSignatureVerifier?> load({
-    required Directory workDir,
     AssetBundle? bundle,
+    String? publicKeyAssetPath,
   }) async {
     try {
-      final pem = await (bundle ?? rootBundle).loadString(assetPath);
-      return WindowsSignatureVerifier(
-        EcdsaP256PublicKey.fromPem(pem),
-        workDir: workDir,
-      );
+      final path = publicKeyAssetPath ?? AppConfig.windowsUpdatePublicKeyAsset;
+      final pem = await (bundle ?? rootBundle).loadString(path);
+      return WindowsSignatureVerifier(EcdsaP256PublicKey.fromPem(pem));
     } catch (e) {
       WLog.error(
         name: LogId.updater,
@@ -42,9 +42,11 @@ class WindowsSignatureVerifier {
 
   /// True when [derBase64Signature] (openssl DER, base64) signs [file].
   Future<bool> verify(File file, String derBase64Signature) async {
-    final String raw;
+    final Uint8List raw;
     try {
-      raw = EcdsaSignatureCodec.derBase64ToRawBase64(derBase64Signature);
+      raw = EcdsaSignatureCodec.derToRaw(
+        base64Decode(derBase64Signature.trim()),
+      );
     } on FormatException catch (e) {
       WLog.error(
         name: LogId.updater,
@@ -52,38 +54,40 @@ class WindowsSignatureVerifier {
       );
       return false;
     }
-    await workDir.create(recursive: true);
-    final script = File(
-      '${workDir.path}${Platform.pathSeparator}${WindowsScripts.verifyScriptName}',
-    );
-    await script.writeAsString(WindowsScripts.verifySignature, flush: true);
-    final result = await Process.run('powershell.exe', [
-      '-NoProfile',
-      '-NonInteractive',
-      '-ExecutionPolicy',
-      'Bypass',
-      '-File',
-      script.path,
-      '-Path',
-      file.path,
-      '-X',
-      _b64(publicKey.x),
-      '-Y',
-      _b64(publicKey.y),
-      '-Signature',
-      raw,
-    ]);
-    final output = '${result.stdout}'.trim();
-    if (result.exitCode != 0) {
+    try {
+      return await _verifyInIsolate(file.path, publicKey.x, publicKey.y, raw);
+    } catch (e) {
       WLog.error(
         name: LogId.updater,
-        description:
-            'Signature check: powershell exited with ${result.exitCode}: '
-            '${'${result.stderr}'.trim()}',
+        description: 'Signature check failed: $e',
       );
+      return false;
     }
-    return result.exitCode == 0 && output.split(RegExp(r'\s+')).last == 'VALID';
   }
 
-  static String _b64(List<int> bytes) => base64Encode(bytes);
+  static Future<bool> _verifyInIsolate(
+    String path,
+    Uint8List x,
+    Uint8List y,
+    Uint8List raw,
+  ) => Isolate.run(() async {
+    final digest = await sha256.bind(File(path).openRead()).first;
+    final domain = pc.ECCurve_secp256r1();
+    final point = domain.curve.decodePoint([0x04, ...x, ...y]);
+    // No digest is given to the signer because the input is already hashed.
+    final signer = pc.ECDSASigner()
+      ..init(false, pc.PublicKeyParameter(pc.ECPublicKey(point, domain)));
+    return signer.verifySignature(
+      Uint8List.fromList(digest.bytes),
+      pc.ECSignature(_toBigInt(raw, 0), _toBigInt(raw, 32)),
+    );
+  });
+
+  static BigInt _toBigInt(Uint8List bytes, int start) {
+    var value = BigInt.zero;
+    for (var i = start; i < start + 32; i++) {
+      value = (value << 8) | BigInt.from(bytes[i]);
+    }
+    return value;
+  }
 }

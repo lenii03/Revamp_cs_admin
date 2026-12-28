@@ -1,7 +1,10 @@
 import 'dart:io';
 
+import 'package:el_csadmin/app_config/app_config.dart';
 import 'package:el_csadmin/core/config/app_update_config.dart';
+import 'package:el_csadmin/core/network/server_config.dart';
 import 'package:el_csadmin/core/window_manager/windows_manage_helper.dart';
+import 'package:flutter/foundation.dart';
 import 'package:el_csadmin/features/updater/data/appcast_client_impl.dart';
 import 'package:el_csadmin/features/updater/data/update_preferences_impl.dart';
 import 'package:el_csadmin/features/updater/data/windows/windows_signature_verifier.dart';
@@ -355,12 +358,18 @@ Future<void> setupLocator() async {
 /// when APPCAST_URL is empty (dev builds) or the update public key is
 /// missing.
 Future<void> _setupUpdater() async {
-  const config = AppUpdateConfig.fromEnvironment();
+  const envConfig = AppUpdateConfig.fromEnvironment();
+  final hasEnvOverride = envConfig.isEnabled;
+  final config = AppUpdateConfig.resolved();
+
+  final allowedInMode = !kDebugMode || AppConfig.enableAppUpdateInDebug;
+  final updaterEnabled =
+      hasEnvOverride || (AppConfig.useAppUpdate && allowedInMode);
 
   UpdateInstaller? installer;
-  if (config.isEnabled && Platform.isWindows) {
+  if (updaterEnabled && Platform.isWindows) {
     final baseDir = WindowsUpdateInstaller.defaultBaseDir();
-    final verifier = await WindowsSignatureVerifier.load(workDir: baseDir);
+    final verifier = await WindowsSignatureVerifier.load();
     if (verifier != null) {
       installer = WindowsUpdateInstaller(verifier: verifier, baseDir: baseDir);
     }
@@ -383,9 +392,19 @@ Future<void> _setupUpdater() async {
         current;
   } catch (_) {}
 
+  final Uri? initialFeed;
+  if (installer == null) {
+    initialFeed = null;
+  } else if (hasEnvOverride) {
+    initialFeed = envConfig.feedUri;
+  } else {
+    initialFeed = await ServerConfig.getAppcastUri() ?? config.feedUri;
+  }
+
   locator.registerSingleton<UpdateCubit>(
     UpdateCubit(
-      feed: installer == null ? null : config.feedUri,
+      feed: initialFeed,
+      fallbackFeed: config.feedUri,
       client: locator<AppcastClient>(),
       preferences: locator<UpdatePreferences>(),
       installer: installer,
@@ -393,6 +412,9 @@ Future<void> _setupUpdater() async {
       quitApp: () async {
         // Same as closing CS Admin: the saved session password is cleared.
         await locator<SessionService>().write(SessionKey.password, '');
+        if (Platform.isWindows) {
+          WindowsUpdateInstaller.terminateApp();
+        }
         await WindowsManageHelper.closeApp();
       },
       initialDelay: config.initialDelay,

@@ -57,7 +57,8 @@ class AppDialogButton extends StatelessWidget {
 
     if (type == AppDialogButtonType.secondary) {
       final foreground =
-          Theme.of(context).textTheme.bodyLarge?.color ?? AppColors.primary;
+          Theme.of(context).textTheme.bodyLarge?.color ??
+          Theme.of(context).colorScheme.primary;
       return OutlinedButton(
         onPressed: pressed,
         autofocus: autofocus,
@@ -77,18 +78,22 @@ class AppDialogButton extends StatelessWidget {
       );
     }
 
-    final background = type == AppDialogButtonType.destructive
+    final isDestructive = type == AppDialogButtonType.destructive;
+    final background = isDestructive
         ? AppColors.destructiveRedDark
-        : AppColors.primaryColor;
+        : Theme.of(context).colorScheme.primary;
+    final foreground = isDestructive
+        ? AppColors.textWhite
+        : Theme.of(context).colorScheme.onPrimary;
     return ElevatedButton(
       onPressed: pressed,
       autofocus: autofocus,
       focusNode: focusNode,
       style: ElevatedButton.styleFrom(
         backgroundColor: background,
-        foregroundColor: AppColors.textWhite,
+        foregroundColor: foreground,
         disabledBackgroundColor: background.withValues(alpha: 0.45),
-        disabledForegroundColor: AppColors.textWhite.withValues(alpha: 0.8),
+        disabledForegroundColor: foreground.withValues(alpha: 0.8),
         elevation: 0,
         shadowColor: Colors.transparent,
         minimumSize: size,
@@ -99,7 +104,7 @@ class AppDialogButton extends StatelessWidget {
         shape: shape,
         textStyle: textStyle,
       ),
-      child: _content(AppColors.textWhite),
+      child: _content(foreground),
     );
   }
 

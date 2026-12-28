@@ -118,13 +118,13 @@ class AppPaginationBar extends StatelessWidget {
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.primaryColor,
+                  color: Theme.of(context).colorScheme.primary,
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
                   '${totalPages == 0 ? 0 : page} of $totalPages',
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onPrimary,
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
                   ),

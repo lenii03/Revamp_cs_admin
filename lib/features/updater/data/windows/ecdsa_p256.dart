@@ -130,8 +130,4 @@ class EcdsaSignatureCodec {
     out.setRange(size * 2 - s.length, size * 2, s);
     return out;
   }
-
-  /// Base64 DER (as in `sparkle:ecdsaSignature`) -> base64 raw `r || s`.
-  static String derBase64ToRawBase64(String derBase64) =>
-      base64Encode(derToRaw(base64Decode(derBase64.trim())));
 }

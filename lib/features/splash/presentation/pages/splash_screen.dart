@@ -1,3 +1,4 @@
+import 'package:el_csadmin/app_config/app_config.dart';
 import 'package:el_csadmin/features/authentication/presentation/pages/login_page.dart';
 import 'package:el_csadmin/features/updater/presentation/bloc/update_cubit.dart';
 import 'package:flutter/material.dart';
@@ -58,9 +59,12 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: ClipRRect(
+    return BlocListener<UpdateCubit, UpdateState>(
+      listenWhen: (p, c) => p.blocksApp && !c.blocksApp,
+      listener: (_, _) => _navigateToLogin(),
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: ClipRRect(
         borderRadius: BorderRadius.circular(
           AppWindowResizeFrame.cornerRadiusOf(context, 20),
         ),
@@ -99,6 +103,7 @@ class _SplashScreenState extends State<SplashScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }
@@ -141,18 +146,18 @@ class _SplashCard extends StatelessWidget {
                 width: compact ? 30 : 34,
                 height: compact ? 30 : 34,
                 decoration: BoxDecoration(
-                  color: AppColors.primaryColor.withValues(alpha: 0.12),
+                  color: AppColors.primaryDark.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
                   Icons.admin_panel_settings_outlined,
-                  color: AppColors.primaryColor,
+                  color: AppColors.primaryDark,
                   size: compact ? 19 : 21,
                 ),
               ),
               const SizedBox(width: 10),
               Text(
-                'CS Admin',
+                AppConfig.appName,
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: compact ? 17 : 18,
@@ -169,7 +174,7 @@ class _SplashCard extends StatelessWidget {
             ),
           ),
           Text(
-            'Preparing CS Admin',
+            'Preparing ${AppConfig.appName}',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Colors.white,
@@ -189,11 +194,11 @@ class _SplashCard extends StatelessWidget {
             ),
           ),
           SizedBox(height: compact ? 16 : 28),
-          const LinearProgressIndicator(
+          LinearProgressIndicator(
             minHeight: 5,
-            borderRadius: BorderRadius.all(Radius.circular(8)),
-            color: AppColors.primaryColor,
-            backgroundColor: Color(0xFF203244),
+            borderRadius: const BorderRadius.all(Radius.circular(8)),
+            color: AppColors.primaryDark,
+            backgroundColor: const Color(0xFF203244),
           ),
         ],
       ),

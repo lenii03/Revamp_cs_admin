@@ -325,8 +325,8 @@ class _CredentialUserRow extends StatelessWidget {
                   horizontal: 10,
                   vertical: 8,
                 ),
-                side: const BorderSide(color: AppColors.primaryColor),
-                foregroundColor: AppColors.primaryDark,
+                side: BorderSide(color: Theme.of(context).colorScheme.primary),
+                foregroundColor: Theme.of(context).colorScheme.primary,
               ),
               child: const Text(
                 'Edit',

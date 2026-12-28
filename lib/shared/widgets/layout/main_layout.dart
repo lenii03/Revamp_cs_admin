@@ -1,3 +1,4 @@
+import 'package:el_csadmin/app_config/app_config.dart';
 import 'package:el_csadmin/core/theme/theme.dart';
 import 'package:el_csadmin/core/theme/theme_cubit.dart';
 import 'package:el_csadmin/core/logging/w_log.dart';
@@ -207,7 +208,7 @@ class _MainLayoutState extends State<MainLayout> with WindowListener {
                   children: [
             Flexible(
               child: Text(
-                "CS Admin",
+                AppConfig.appName,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).extension<ThemeTextStyles>()?.appTitle,
               ),
@@ -397,19 +398,20 @@ class _MainLayoutState extends State<MainLayout> with WindowListener {
     String? tooltip,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primary = Theme.of(context).colorScheme.primary;
     final badge = Container(
       constraints: const BoxConstraints(maxWidth: 360),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.primaryDark.withValues(alpha: isDark ? 0.1 : 0.07),
+        color: primary.withValues(alpha: isDark ? 0.1 : 0.07),
         borderRadius: BorderRadius.circular(4),
       ),
       child: Text(
         label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          color: AppColors.primaryDark,
+        style: TextStyle(
+          color: primary,
           fontSize: 12,
           fontWeight: FontWeight.w600,
           letterSpacing: 0.1,

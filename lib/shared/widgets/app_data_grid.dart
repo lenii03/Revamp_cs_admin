@@ -89,7 +89,7 @@ class AppDataGrid extends StatelessWidget {
             isAlwaysShown: true,
             showVertical: showVerticalScrollbar,
             showHorizontal: showHorizontalScrollbar,
-            thumbColor: AppColors.primaryColor.withValues(alpha: 0.65),
+            thumbColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.65),
             trackColor: Theme.of(
               context,
             ).colorScheme.outlineVariant.withValues(alpha: 0.45),
@@ -112,14 +112,14 @@ class AppDataGrid extends StatelessWidget {
             enableCellBorderVertical: false,
             enableCellBorderHorizontal: true,
             enableRowHoverColor: true,
-            rowHoveredColor: AppColors.primaryColor.withValues(alpha: 0.08),
+            rowHoveredColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
             // The grid paints the selected row and then the clicked cell on
             // top of it with this same color. A see-through color would add
             // up twice on the clicked cell, so it is made solid first.
             activatedColor: Color.alphaBlend(
               activatedColor ??
                   themePluto?.activatedColor ??
-                  AppColors.primaryDark.withValues(alpha: 0.2),
+                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
               themePluto?.rowColor ?? AppColors.systemGroupedBackgroundDark,
             ),
             activatedBorderColor:

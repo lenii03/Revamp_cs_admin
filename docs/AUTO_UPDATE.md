@@ -20,7 +20,7 @@ WinSCP, dan SSH) ada di folder rilis:
 - Paket update berupa **zip yang ditandatangani** (ECDSA P-256). Paket yang tanda
   tangannya tidak cocok dengan kunci publik di dalam aplikasi langsung ditolak.
 - Ada tiga jenis update: **Biasa**, **Penting**, dan **Wajib** (lihat bagian 4).
-- Update dipasang dengan **mengganti seluruh folder aplikasi** lewat script PowerShell
+- Update dipasang dengan **mengganti seluruh folder aplikasi** lewat script `.cmd`
   kecil yang jalan setelah CS Admin tertutup, lalu CS Admin dibuka lagi.
 
 ## 2. Perbandingan dengan OLT dan Monitoring
@@ -105,17 +105,35 @@ otomatis setelah login.
 1. Zip diunduh ke `%TEMP%\cs_admin_update\<versi>\`. Ukurannya dicek terhadap `length`
    di appcast.
 2. Tanda tangan zip dicek dengan kunci publik `assets/update/windows_update_pub.pem`
-   (lewat .NET CNG di PowerShell, tanpa package tambahan). Kalau tidak cocok, file
+   (di dalam aplikasi, package `crypto` + `pointycastle`). Kalau tidak cocok, file
    dihapus dan user melihat pesan gagal.
 3. User klik **Restart** (atau Update Now pada update Wajib):
-   - CS Admin menulis `cs_admin_apply_update.ps1` dan `.json` lalu menjalankannya
-     tersembunyi, kemudian CS Admin menutup diri. Password sesi dihapus seperti saat
-     menutup aplikasi biasa.
-   - Script menunggu proses CS Admin selesai, mengekstrak zip ke `<folder aplikasi>.update`,
-     menyalin `csLog.csv` dari folder lama, lalu menukar folder:
-     `<folder>` → `<folder>.previous`, `<folder>.update` → `<folder>`.
-   - Kalau gagal di tengah jalan, folder lama dikembalikan (rollback).
-   - CS Admin dibuka lagi di versi baru.
+   - Selagi masih terbuka, CS Admin mengekstrak **hanya file yang berubah** dari zip ke
+     folder staging di drive yang sama (`%TEMP%\cs_admin_update_staging\payload`, atau
+     `.cs_admin_update_staging` di dalam folder aplikasi jika beda drive) menggunakan
+     package `archive`, sambil memverifikasi kelengkapan paket.
+   - CS Admin membuka lock file eksklusif (`%TEMP%\cs_admin_update_<runId>.lock`), menulis
+     `%TEMP%\cs_admin_apply_<runId>.cmd`, menjalankannya tersembunyi dengan `cmd.exe`
+     (Win32 `CreateProcessW`), lalu melakukan pre-swap file `.exe`/`.dll` (rename versi
+     lama ke `.update-old`) sebelum menutup diri secara instan lewat Win32
+     `TerminateProcess` agar semua lock file langsung lepas. Password sesi tetap dihapus
+     terlebih dahulu sebelum keluar.
+   - Script mendeteksi aplikasi tertutup lewat lock file dalam hitungan milidetik,
+     mengecek kelengkapan staging, lalu mem-backup setiap file lama yang akan ditimpa ke
+     `.<runId>.update-old` sebelum memindahkan sisa file staging (`move /Y` dengan retry +
+     fallback `robocopy`) tanpa me-rename folder aplikasi — jadi `csLog.csv` tetap aman
+     dan tidak terblokir jika folder aplikasi sedang terbuka di Explorer/antivirus.
+   - Setelah pemasangan, script memverifikasi bahwa `cs_admin.exe`, file wajib
+     (`flutter_windows.dll`, `data\app.so`), dan seluruh file baru benar-benar ada. Jika
+     gagal atau ada file hilang (misalnya dikarantina antivirus), semua backup
+     `.update-old` otomatis dikembalikan dan file tambahan baru dihapus (rollback).
+   - CS Admin dibuka lagi (versi baru, atau versi lama hasil rollback), lalu script
+     membersihkan folder staging, backup `.update-old`, lock file, dan dirinya sendiri di
+     background.
+   Updater tidak memakai PowerShell, karena perintah tersembunyi dengan `-EncodedCommand` dan
+   `-ExecutionPolicy Bypass` mudah dianggap berbahaya oleh antivirus. Versi lama yang sudah
+   terpasang masih memakai updater PowerShell sampai diperbarui; PC yang memblokirnya perlu
+   dipasang manual sekali.
 4. Log pemasangan: `%TEMP%\cs_admin_update.log`. Log aplikasi memakai id
    `Updater::Appcast` (`LogId.updater`).
 
@@ -236,7 +254,8 @@ lib/features/updater/
 │   ├── appcast/ (appcast_format, release_notes_text)   parser + penulis appcast.xml
 │   ├── appcast_client_impl.dart                Dio
 │   ├── update_preferences_impl.dart            SessionService
-│   └── windows/ (installer, signature verifier, ecdsa_p256, scripts)
+│   └── windows/ (installer, signature verifier, ecdsa_p256, update_package,
+│                scripts, hidden_process)
 └── presentation/
     ├── bloc/update_cubit.dart, update_state.dart   jadwal cek, download, allowsStart
     ├── pages/updates_page.dart                 menu "Updates" di sidebar

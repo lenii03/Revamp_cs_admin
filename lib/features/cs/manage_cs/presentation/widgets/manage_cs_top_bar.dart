@@ -146,17 +146,17 @@ class ManageCsTopBar extends StatelessWidget {
                     LogId.btnCsAdd,
                     () => showManageCsUserFormDialog(context),
                   ),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.add_rounded,
-                    color: Color(0xFF04232B),
+                    color: palette.onAccent,
                     size: 19,
                   ),
-                  label: const Text(
+                  label: Text(
                     "Add New User",
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
                       fontSize: 13,
-                      color: Color(0xFF04232B),
+                      color: palette.onAccent,
                     ),
                   ),
                   style: ElevatedButton.styleFrom(

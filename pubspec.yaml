@@ -26,6 +26,8 @@ dependencies:
   package_info_plus: ^10.2.1
   window_manager: ^0.5.2
   crypto: ^3.0.7
+  pointycastle: ^3.9.1
+  archive: ^4.0.7
   path: ^1.9.1
   lottie: ^3.5.1
   mask_text_input_formatter: ^2.9.0

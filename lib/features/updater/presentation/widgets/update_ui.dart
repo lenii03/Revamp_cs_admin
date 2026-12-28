@@ -41,6 +41,7 @@ abstract final class UpdateTexts {
   static const retry = 'Try Again';
   static const manualDownload = 'Download Manually';
   static const fullNotes = 'Full Release Notes';
+  static const changeServer = 'Change Server';
   static const closeApp = 'Close CS Admin';
   static const close = 'Close';
 
@@ -134,7 +135,7 @@ class UpdateColors {
           ? AppColors.secondaryTextColorDark
           : AppColors.secondaryTextColorLight,
       separator: theme.colorScheme.outlineVariant,
-      primary: AppColors.primaryColor,
+      primary: theme.colorScheme.primary,
       success: isDark ? AppColors.systemGreenDark : AppColors.systemGreenLight,
       warning: isDark
           ? AppColors.systemOrangeDark
@@ -150,14 +151,17 @@ class UpdateColors {
 abstract final class UpdateUi {
   /// Main action (Update Now / Restart), like the other CS Admin primary
   /// buttons.
-  static final primaryButton = ElevatedButton.styleFrom(
-    backgroundColor: AppColors.primaryColor,
-    foregroundColor: const Color(0xFF07111A),
-    elevation: 0,
-    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-    textStyle: const TextStyle(fontWeight: FontWeight.w700),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-  );
+  static ButtonStyle primaryButton(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return ElevatedButton.styleFrom(
+      backgroundColor: colorScheme.primary,
+      foregroundColor: colorScheme.onPrimary,
+      elevation: 0,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      textStyle: const TextStyle(fontWeight: FontWeight.w700),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+    );
+  }
 
   static String notesOf(AppcastRelease release) => release.notesFor('en');
 

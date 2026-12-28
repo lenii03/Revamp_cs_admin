@@ -48,6 +48,8 @@ class AppPalette {
   Color get faint => isDark ? const Color(0xFF3A4B5A) : const Color(0xFFCBD5E1);
 
   Color get accent => isDark ? AppColors.primaryDark : AppColors.primaryLight;
+  Color get onAccent =>
+      isDark ? AppColors.onPrimaryDark : AppColors.onPrimaryLight;
   Color get success =>
       isDark ? AppColors.systemGreenDark : AppColors.systemGreenLight;
   Color get warning =>

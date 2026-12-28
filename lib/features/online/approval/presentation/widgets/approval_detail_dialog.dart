@@ -142,7 +142,7 @@ class ApprovalDetailDialog extends StatelessWidget {
                     ),
                     _InfoRow('Birth Date', text(request.birthDate), textColor),
                     _InfoRow('Status', _statusBadge(), textColor),
-                    _InfoRow('Permissions', _permissions(textColor), textColor),
+                    _InfoRow('Permissions', _permissions(context, textColor), textColor),
                     _InfoRow(
                       'Expired',
                       text(
@@ -263,7 +263,7 @@ class ApprovalDetailDialog extends StatelessWidget {
     );
   }
 
-  Widget _permissions(Color textColor) {
+  Widget _permissions(BuildContext context, Color textColor) {
     Widget item(String label, bool value) => Expanded(
       child: Row(
         children: [
@@ -274,7 +274,7 @@ class ApprovalDetailDialog extends StatelessWidget {
               child: Checkbox(
                 value: value,
                 onChanged: (_) {},
-                activeColor: AppColors.primaryColor,
+                activeColor: Theme.of(context).colorScheme.primary,
                 side: const BorderSide(color: Colors.grey),
               ),
             ),
@@ -429,17 +429,19 @@ class _LinkedTile extends StatelessWidget {
           Container(
             height: 200,
             padding: const EdgeInsets.all(8),
-            child: _content(),
+            child: _content(context),
           ),
         ],
       ),
     );
   }
 
-  Widget _content() {
+  Widget _content(BuildContext context) {
     if (isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(color: AppColors.primaryColor),
+      return Center(
+        child: CircularProgressIndicator(
+          color: Theme.of(context).colorScheme.primary,
+        ),
       );
     }
     if (error.isNotEmpty) {

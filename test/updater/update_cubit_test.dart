@@ -315,4 +315,51 @@ void main() {
     expect(h.cubit.state.showPrompt, isFalse);
     expect(h.preferences.storedReminder, isNull);
   });
+
+  group('changeFeed (server switch)', () {
+    test('unlocks when the new server has no forced update', () async {
+      h = Harness(releases: [release('1.1.0+2', forced: true)]);
+      expect(await h.cubit.allowsStart(), isFalse);
+      expect(h.cubit.state.blocksApp, isTrue);
+
+      final otherFeed = Uri.parse(
+        'http://192.168.1.20:8080/appcast/cs-admin/appcast.xml',
+      );
+      h.client.items = [release('1.0.0+1')];
+      expect(await h.cubit.changeFeed(otherFeed), UpdateCheckResult.done);
+      expect(h.client.feeds.last, otherFeed);
+      expect(h.cubit.state.blocksApp, isFalse);
+      expect(h.cubit.state.status, UpdateStatus.upToDate);
+    });
+
+    test('fails open and unlocks when the new server has no appcast', () async {
+      h = Harness(releases: [release('1.1.0+2', forced: true)]);
+      expect(await h.cubit.allowsStart(), isFalse);
+      expect(h.cubit.state.blocksApp, isTrue);
+
+      final otherFeed = Uri.parse(
+        'http://192.168.1.21:8080/appcast/cs-admin/appcast.xml',
+      );
+      h.client.error = Exception('404 not found');
+      expect(await h.cubit.changeFeed(otherFeed), UpdateCheckResult.failed);
+      expect(h.client.feeds.last, otherFeed);
+      expect(h.cubit.state.blocksApp, isFalse);
+      expect(h.cubit.state.release, isNull);
+      expect(h.cubit.state.status, UpdateStatus.failed);
+    });
+
+    test('stays locked with the new release when new server also forces', () async {
+      h = Harness(releases: [release('1.1.0+2', forced: true)]);
+      expect(await h.cubit.allowsStart(), isFalse);
+
+      final otherFeed = Uri.parse(
+        'http://192.168.1.22:8080/appcast/cs-admin/appcast.xml',
+      );
+      h.client.items = [release('1.2.0+3', forced: true, notes: 'Server B')];
+      expect(await h.cubit.changeFeed(otherFeed), UpdateCheckResult.done);
+      expect(h.client.feeds.last, otherFeed);
+      expect(h.cubit.state.blocksApp, isTrue);
+      expect(h.cubit.state.release?.version.full, '1.2.0+3');
+    });
+  });
 }

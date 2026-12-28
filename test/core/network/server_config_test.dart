@@ -1,11 +1,42 @@
 import 'dart:io';
 
+import 'package:el_csadmin/app_config/app_config.dart';
+import 'package:el_csadmin/app_config/configs/rendezvous_config.dart';
 import 'package:el_csadmin/core/network/server_config.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+class _TestBrandWithPresets extends BrandConfig {
+  _TestBrandWithPresets(this._servers);
+
+  final List<BrandServerPreset> _servers;
+
+  @override
+  String get brandId => 'test_presets';
+
+  @override
+  String get securitiesCode => 'TP';
+
+  @override
+  String get securitiesName => 'Test Presets';
+
+  @override
+  String get bundleId => 'com.test.presets';
+
+  @override
+  String get innoSetupAppId => '{{22222222-2222-2222-2222-222222222222}';
+
+  @override
+  List<BrandServerPreset> get defaultServers => _servers;
+}
+
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() {
+    AppConfig.overrideConfig = RendezvousConfig();
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  tearDown(() => AppConfig.overrideConfig = null);
 
   group('ServerAddress.parse', () {
     test('uses the address as written, on http by default', () {
@@ -56,6 +87,18 @@ void main() {
       expect(ServerAddress.parse('   ').host, isEmpty);
       expect(ServerAddress.parse(':8080').host, isEmpty);
     });
+
+    test('derives appcastUri from origin regardless of server path', () {
+      expect(
+        ServerAddress.parse('115.85.84.52:9001/csAdmin').appcastUri,
+        Uri.parse('http://115.85.84.52:9001/appcast/cs-admin/appcast.xml'),
+      );
+      expect(
+        ServerAddress.parse('server.id:29001', secure: true).appcastUri,
+        Uri.parse('https://server.id:29001/appcast/cs-admin/appcast.xml'),
+      );
+      expect(ServerAddress.parse('   ').appcastUri, isNull);
+    });
   });
 
   group('ServerConfig', () {
@@ -63,6 +106,7 @@ void main() {
       expect(await ServerConfig.getBaseUrl(), isEmpty);
       expect(await ServerConfig.getAddressInput(), isEmpty);
       expect(await ServerConfig.isSecure(), isFalse);
+      expect(await ServerConfig.getAppcastUri(), isNull);
     });
 
     test('saves the address and the secure option', () async {
@@ -71,6 +115,10 @@ void main() {
       expect(await ServerConfig.getBaseUrl(), 'https://server.id:29001/');
       expect(await ServerConfig.getAddressInput(), 'server.id:29001');
       expect(await ServerConfig.isSecure(), isTrue);
+      expect(
+        await ServerConfig.getAppcastUri(),
+        Uri.parse('https://server.id:29001/appcast/cs-admin/appcast.xml'),
+      );
     });
 
     test('saving again what the dialog shows keeps the address', () async {
@@ -163,6 +211,49 @@ void main() {
 
     test('fails without a host', () async {
       expect(await ServerConfig.checkConnection(address: ' '), isFalse);
+    });
+  });
+
+  group('ServerConfig with AppConfig presets', () {
+    test('uses preset appcastUrl override when present, else origin path', () async {
+      const primary = BrandServerPreset(
+        id: 'primary',
+        name: 'Primary',
+        address: 'cs.example.com:29001/csAdmin',
+        isSecure: true,
+        isDefault: true,
+        appcastUrl: 'https://cdn.example.com/custom/appcast.xml',
+      );
+      const uat = BrandServerPreset(
+        id: 'uat',
+        name: 'UAT',
+        address: '192.168.10.20:8080/csAdmin',
+        isSecure: false,
+      );
+      AppConfig.overrideConfig = _TestBrandWithPresets(const [primary, uat]);
+
+      // Nothing saved yet -> falls back to default preset.
+      expect(await ServerConfig.getSelectedPresetId(), 'primary');
+      expect(
+        await ServerConfig.getAppcastUri(),
+        Uri.parse('https://cdn.example.com/custom/appcast.xml'),
+      );
+
+      // Save UAT preset (no appcastUrl override) -> derives from origin.
+      await ServerConfig.savePreset(uat);
+      expect(await ServerConfig.getSelectedPresetId(), 'uat');
+      expect(
+        await ServerConfig.getAppcastUri(),
+        Uri.parse('http://192.168.10.20:8080/appcast/cs-admin/appcast.xml'),
+      );
+
+      // Save custom server -> clears preset selection.
+      await ServerConfig.saveServer('10.0.0.5:9000/csAdmin');
+      expect(await ServerConfig.getSelectedPresetId(), isNull);
+      expect(
+        await ServerConfig.getAppcastUri(),
+        Uri.parse('http://10.0.0.5:9000/appcast/cs-admin/appcast.xml'),
+      );
     });
   });
 }

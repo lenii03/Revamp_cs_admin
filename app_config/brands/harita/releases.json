@@ -1,0 +1,15 @@
+{
+  "brandId": "harita",
+  "maxAppcastItems": 10,
+  "releases": [
+    {
+      "version": "2.0.12+13",
+      "date": "2026-12-28T00:00:00.000Z",
+      "urgency": "normal",
+      "notes": [
+        "Initial white-label brand configuration for Harita CS Admin"
+      ],
+      "platforms": {}
+    }
+  ]
+}

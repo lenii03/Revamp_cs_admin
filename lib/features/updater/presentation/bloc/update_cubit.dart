@@ -17,7 +17,8 @@ export 'update_state.dart';
 ///
 /// [feed] is APPCAST_URL from the build config; null turns auto update off.
 class UpdateCubit extends Cubit<UpdateState> {
-  final Uri? _feed;
+  Uri? _feed;
+  final Uri? _fallbackFeed;
   final AppcastClient _client;
   final UpdatePreferences _preferences;
   final UpdateInstaller? _installer;
@@ -40,10 +41,12 @@ class UpdateCubit extends Cubit<UpdateState> {
   AppVersion? _readyVersion;
   bool _loggedIn = false;
   bool _reminded = false;
+  int _feedGeneration = 0;
   final Stopwatch _progressClock = Stopwatch();
 
   UpdateCubit({
     required Uri? feed,
+    Uri? fallbackFeed,
     required AppcastClient client,
     required UpdatePreferences preferences,
     required UpdateInstaller? installer,
@@ -55,6 +58,7 @@ class UpdateCubit extends Cubit<UpdateState> {
     this.remindAfter = const Duration(hours: 24),
     this.progressThrottle = const Duration(milliseconds: 150),
   }) : _feed = feed,
+       _fallbackFeed = fallbackFeed ?? feed,
        _client = client,
        _preferences = preferences,
        _installer = installer,
@@ -70,6 +74,8 @@ class UpdateCubit extends Cubit<UpdateState> {
        );
 
   bool get isSupported => _feed != null && _installer != null;
+
+  Uri? get currentFeed => _feed;
 
   Stream<UpdateNotice> get notices => _notices.stream;
 
@@ -105,6 +111,7 @@ class UpdateCubit extends Cubit<UpdateState> {
   Future<UpdateCheckResult> _runCheck({
     required bool userInitiated,
     required bool notify,
+    bool resetOnFailure = false,
   }) async {
     if (!isSupported || isClosed) return UpdateCheckResult.disabled;
     final running = _checking;
@@ -113,7 +120,10 @@ class UpdateCubit extends Cubit<UpdateState> {
       if (notify) _announceCheck(result);
       return result;
     }
-    final future = _check(userInitiated: userInitiated);
+    final future = _check(
+      userInitiated: userInitiated,
+      resetOnFailure: resetOnFailure,
+    );
     _checking = future;
     try {
       final result = await future;
@@ -124,6 +134,79 @@ class UpdateCubit extends Cubit<UpdateState> {
     }
   }
 
+  /// Switches the appcast feed (e.g. after the user changes server) and
+  /// re-checks against the new server. Fails open on error or timeout so a
+  /// server without appcast.xml unlocks the app.
+  Future<UpdateCheckResult> changeFeed(
+    Uri? feed, {
+    Duration timeout = startupCheckTimeout,
+  }) async {
+    if (_installer == null || isClosed) return UpdateCheckResult.disabled;
+    final nextFeed = feed ?? _fallbackFeed;
+    _feedGeneration++;
+    _checking = null;
+    if (_downloadingVersion != null) {
+      _installer.cancelDownload();
+    }
+    _downloading = null;
+    _downloadingVersion = null;
+    _readyFile = null;
+    _readyVersion = null;
+    _reminded = false;
+    _feed = nextFeed;
+
+    if (nextFeed == null) {
+      emit(
+        state.copyWith(
+          status: UpdateStatus.unsupported,
+          release: null,
+          history: const [],
+          critical: false,
+          forced: false,
+          skipped: false,
+          prompt: false,
+          received: 0,
+          total: 0,
+          checkedAt: null,
+        ),
+      );
+      return UpdateCheckResult.disabled;
+    }
+
+    final generation = _feedGeneration;
+    final future = _runCheck(
+      userInitiated: false,
+      notify: false,
+      resetOnFailure: true,
+    );
+    try {
+      return await future.timeout(timeout);
+    } on TimeoutException {
+      WLog.info(
+        name: LogId.updater,
+        description:
+            'Update check after server change timed out after ${timeout.inSeconds}s, unlocking',
+      );
+      if (!isClosed && generation == _feedGeneration) {
+        emit(
+          state.copyWith(
+            status: UpdateStatus.failed,
+            release: null,
+            history: const [],
+            critical: false,
+            forced: false,
+            skipped: false,
+            prompt: false,
+            received: 0,
+            total: 0,
+            checkedAt: null,
+          ),
+        );
+      }
+      return UpdateCheckResult.failed;
+    }
+  }
+
   void _announceCheck(UpdateCheckResult result) {
     if (result != UpdateCheckResult.done) {
       return _notify(UpdateNotice.checkFailed);
@@ -131,16 +214,22 @@ class UpdateCubit extends Cubit<UpdateState> {
     _notify(state.hasUpdate ? UpdateNotice.showDetails : UpdateNotice.upToDate);
   }
 
-  Future<UpdateCheckResult> _check({required bool userInitiated}) async {
+  Future<UpdateCheckResult> _check({
+    required bool userInitiated,
+    bool resetOnFailure = false,
+  }) async {
     final installer = _installer!;
     final feed = _feed!;
+    final generation = _feedGeneration;
     final previous = state;
-    if (!_isBusy(previous.status)) {
+    if (resetOnFailure || !_isBusy(previous.status)) {
       emit(state.copyWith(status: UpdateStatus.checking));
     }
     try {
       final history = await _client.releases(feed, installer.platform);
-      if (isClosed) return UpdateCheckResult.disabled;
+      if (isClosed || generation != _feedGeneration) {
+        return UpdateCheckResult.disabled;
+      }
       final current = state.current;
       final newer = history.where((r) => r.version > current).toList();
       final latest = newer.isEmpty ? null : newer.first;
@@ -157,7 +246,9 @@ class UpdateCubit extends Cubit<UpdateState> {
             reminder.version == latest.version.full &&
             _now().difference(reminder.at) < remindAfter;
       }
-      if (isClosed) return UpdateCheckResult.disabled;
+      if (isClosed || generation != _feedGeneration) {
+        return UpdateCheckResult.disabled;
+      }
       _reminded = reminded;
 
       if (_downloadingVersion != null &&
@@ -209,12 +300,31 @@ class UpdateCubit extends Cubit<UpdateState> {
         name: LogId.updater,
         description: 'Update check failed ($feed): $e',
       );
-      if (isClosed) return UpdateCheckResult.disabled;
-      final keep =
-          _isBusy(previous.status) || previous.status == UpdateStatus.available;
-      emit(
-        state.copyWith(status: keep ? previous.status : UpdateStatus.failed),
-      );
+      if (isClosed || generation != _feedGeneration) {
+        return UpdateCheckResult.disabled;
+      }
+      if (resetOnFailure) {
+        emit(
+          state.copyWith(
+            status: UpdateStatus.failed,
+            release: null,
+            history: const [],
+            critical: false,
+            forced: false,
+            skipped: false,
+            prompt: false,
+            received: 0,
+            total: 0,
+            checkedAt: null,
+          ),
+        );
+      } else {
+        final keep =
+            _isBusy(previous.status) || previous.status == UpdateStatus.available;
+        emit(
+          state.copyWith(status: keep ? previous.status : UpdateStatus.failed),
+        );
+      }
       return UpdateCheckResult.failed;
     }
   }
@@ -246,12 +356,17 @@ class UpdateCubit extends Cubit<UpdateState> {
   }
 
   Future<void> _download(AppcastRelease release) async {
+    final generation = _feedGeneration;
     try {
       final file = await _installer!.download(
         release,
         onProgress: (received, total) => _onProgress(release, received, total),
       );
-      if (isClosed || state.release?.version != release.version) return;
+      if (isClosed ||
+          generation != _feedGeneration ||
+          state.release?.version != release.version) {
+        return;
+      }
       _readyFile = file;
       _readyVersion = release.version;
       WLog.info(
@@ -266,29 +381,33 @@ class UpdateCubit extends Cubit<UpdateState> {
         ),
       );
     } on UpdateCancelledException {
-      if (!isClosed && state.status == UpdateStatus.downloading) {
+      if (!isClosed &&
+          generation == _feedGeneration &&
+          state.status == UpdateStatus.downloading) {
         emit(state.copyWith(status: UpdateStatus.available, received: 0));
       }
     } on UpdateInstallException catch (e) {
       WLog.error(name: LogId.updater, description: '$e');
-      if (!isClosed) {
+      if (!isClosed && generation == _feedGeneration) {
         emit(state.copyWith(status: UpdateStatus.available, received: 0));
+        _notify(
+          e.kind == UpdateFailureKind.verify
+              ? UpdateNotice.verifyFailed
+              : UpdateNotice.downloadFailed,
+        );
       }
-      _notify(
-        e.kind == UpdateFailureKind.verify
-            ? UpdateNotice.verifyFailed
-            : UpdateNotice.downloadFailed,
-      );
     } catch (e) {
       WLog.error(name: LogId.updater, description: 'Download failed: $e');
-      if (!isClosed) {
+      if (!isClosed && generation == _feedGeneration) {
         emit(state.copyWith(status: UpdateStatus.available, received: 0));
+        _notify(UpdateNotice.downloadFailed);
       }
-      _notify(UpdateNotice.downloadFailed);
     } finally {
-      _downloading = null;
-      _downloadingVersion = null;
-      _progressClock.stop();
+      if (generation == _feedGeneration) {
+        _downloading = null;
+        _downloadingVersion = null;
+        _progressClock.stop();
+      }
     }
   }
 

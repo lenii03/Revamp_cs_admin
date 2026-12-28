@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:el_csadmin/app_config/app_config.dart';
+import 'package:el_csadmin/app_config/configs/rendezvous_config.dart';
 import 'package:el_csadmin/core/network/server_config.dart';
 import 'package:el_csadmin/data/remote/dio_client.dart';
 import 'package:el_csadmin/injector.dart';
@@ -9,7 +11,34 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+class _TestBrandWithServers extends BrandConfig {
+  _TestBrandWithServers(this._servers);
+
+  final List<BrandServerPreset> _servers;
+
+  @override
+  String get brandId => 'test_dialog_servers';
+
+  @override
+  String get securitiesCode => 'TD';
+
+  @override
+  String get securitiesName => 'Test Dialog';
+
+  @override
+  String get bundleId => 'com.test.dialog';
+
+  @override
+  String get innoSetupAppId => '{{33333333-3333-3333-3333-333333333333}';
+
+  @override
+  List<BrandServerPreset> get defaultServers => _servers;
+}
+
 void main() {
+  setUp(() => AppConfig.overrideConfig = RendezvousConfig());
+  tearDown(() => AppConfig.overrideConfig = null);
+
   Future<void> settle(WidgetTester tester) async {
     for (var i = 0; i < 20; i++) {
       await tester.runAsync(
@@ -169,5 +198,157 @@ void main() {
 
     // Lets the 3 second connection timeout of the check run out.
     await tester.pump(const Duration(seconds: 4));
+  });
+
+  group('with AppConfig defaultServers dropdown', () {
+    tearDown(() => AppConfig.overrideConfig = null);
+
+    testWidgets(
+      'shows dropdown, hides manual fields for preset, shows them for Custom',
+      (tester) async {
+        AppConfig.overrideConfig = _TestBrandWithServers(const [
+          BrandServerPreset(
+            id: 'primary',
+            name: 'Production',
+            address: 'cs.example.com:29001/csAdmin',
+            isSecure: true,
+            isDefault: true,
+          ),
+          BrandServerPreset(
+            id: 'uat',
+            name: 'UAT',
+            address: '192.168.10.20:8080/csAdmin',
+          ),
+        ]);
+        SharedPreferences.setMockInitialValues({});
+        await openDialog(tester);
+
+        expect(
+          find.byKey(const ValueKey('server-config-dropdown')),
+          findsOneWidget,
+        );
+        expect(find.text('Production'), findsOneWidget);
+        expect(find.byType(TextField), findsNothing);
+        expect(find.byType(Checkbox), findsNothing);
+
+        // Switch dropdown to Custom -> manual fields appear.
+        await tester.tap(find.byKey(const ValueKey('server-config-dropdown')));
+        await settle(tester);
+        await tester.tap(find.text('Custom').last);
+        await settle(tester);
+
+        expect(find.byType(TextField), findsOneWidget);
+        expect(find.byType(Checkbox), findsOneWidget);
+        expect(find.text('Server Host & Port'), findsOneWidget);
+      },
+    );
+
+    testWidgets('saves selected preset from dropdown', (tester) async {
+      final overrides = HttpOverrides.current;
+      HttpOverrides.global = null;
+      addTearDown(() => HttpOverrides.global = overrides);
+      SharedPreferences.setMockInitialValues({});
+      if (!locator.isRegistered<DioClient>()) {
+        locator.registerSingleton<DioClient>(
+          DioClient.local(baseUrl: 'http://unused/'),
+        );
+      }
+      addTearDown(locator.unregister<DioClient>);
+
+      final server = (await tester.runAsync(
+        () => HttpServer.bind(InternetAddress.loopbackIPv4, 0),
+      ))!;
+      final port = server.port;
+      server.listen((request) {
+        request.response.statusCode = 404;
+        request.response.close();
+      });
+
+      AppConfig.overrideConfig = _TestBrandWithServers([
+        const BrandServerPreset(
+          id: 'primary',
+          name: 'Production',
+          address: 'cs.example.com:29001/csAdmin',
+          isSecure: true,
+          isDefault: true,
+        ),
+        BrandServerPreset(
+          id: 'local',
+          name: 'Local UAT',
+          address: '127.0.0.1:$port/csAdmin',
+          isSecure: false,
+          appcastUrl: 'http://127.0.0.1:$port/custom/appcast.xml',
+        ),
+      ]);
+
+      await openDialog(tester);
+
+      await tester.tap(find.byKey(const ValueKey('server-config-dropdown')));
+      await settle(tester);
+      await tester.tap(find.text('Local UAT').last);
+      await settle(tester);
+
+      await tester.tap(find.text('Save'));
+      await settle(tester);
+
+      expect(find.text('Server Configuration'), findsNothing);
+      final presetId = await tester.runAsync(ServerConfig.getSelectedPresetId);
+      final baseUrl = await tester.runAsync(ServerConfig.getBaseUrl);
+      final appcastUri = await tester.runAsync(ServerConfig.getAppcastUri);
+      await tester.runAsync(() => server.close(force: true));
+
+      expect(presetId, 'local');
+      expect(baseUrl, 'http://127.0.0.1:$port/csAdmin/');
+      expect(appcastUri, Uri.parse('http://127.0.0.1:$port/custom/appcast.xml'));
+
+      await tester.pump(const Duration(seconds: 4));
+    });
+
+    testWidgets(
+      'fits 800x460 login window without overflow in Custom mode with error',
+      (tester) async {
+        AppConfig.overrideConfig = _TestBrandWithServers(const [
+          BrandServerPreset(
+            id: 'primary',
+            name: 'Production',
+            address: 'cs.example.com:29001/csAdmin',
+            isSecure: true,
+            isDefault: true,
+          ),
+        ]);
+        SharedPreferences.setMockInitialValues({'server_host': '127.0.0.1'});
+
+        tester.view.physicalSize = const Size(800, 460);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(
+          MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(0.55)),
+            child: MaterialApp(
+              home: Scaffold(
+                body: Builder(
+                  builder: (context) => TextButton(
+                    onPressed: () =>
+                        ServerConfigDialog.show(context, isDismissible: true),
+                    child: const Text('open'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('open'));
+        await settle(tester);
+
+        // Clear host and tap Save to also display the status error line.
+        await tester.enterText(find.byType(TextField), '');
+        await tester.tap(find.text('Save'));
+        await settle(tester);
+
+        expect(find.text('Server host cannot be empty.'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

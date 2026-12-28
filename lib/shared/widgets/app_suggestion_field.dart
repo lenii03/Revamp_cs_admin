@@ -89,7 +89,7 @@ class AppSuggestionField<T extends Object> extends StatelessWidget {
                     onTap: () => onSelected(option),
                     child: Container(
                       color: highlighted
-                          ? AppColors.primaryColor.withValues(alpha: 0.15)
+                          ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.15)
                           : null,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,

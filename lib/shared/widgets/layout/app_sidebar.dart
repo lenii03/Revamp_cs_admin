@@ -116,7 +116,7 @@ class _AppSidebarState extends State<AppSidebar> {
     required bool enabled,
   }) {
     final selected = widget.selectedRoute == route;
-    final baseColor = selected ? AppColors.primaryColor : Theme.of(context).extension<ThemeColors>()!.unselectedLabel;
+    final baseColor = selected ? Theme.of(context).colorScheme.primary : Theme.of(context).extension<ThemeColors>()!.unselectedLabel;
     final color = enabled ? baseColor : baseColor.withValues(alpha: 0.38);
     return Padding(
       padding: const EdgeInsets.only(left: 20, right: 12, bottom: 4),
@@ -148,7 +148,7 @@ class _AppSidebarState extends State<AppSidebar> {
     Widget? trailing,
     Widget Function(Widget icon)? iconWrapper,
   }) {
-    final color = selected ? AppColors.primaryColor : Theme.of(context).extension<ThemeColors>()!.unselectedLabel;
+    final color = selected ? Theme.of(context).colorScheme.primary : Theme.of(context).extension<ThemeColors>()!.unselectedLabel;
     final item = Padding(
       padding: EdgeInsets.fromLTRB(widget.isOpen ? 12 : 10, 0, widget.isOpen ? 12 : 10, 8),
       child: _SidebarInkItem(
@@ -234,7 +234,7 @@ class _SidebarInkItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = AppColors.primaryColor;
+    final primary = Theme.of(context).colorScheme.primary;
     return Material(
       color: selected ? primary.withValues(alpha: 0.12) : Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: borderRadius, side: selected ? BorderSide(color: primary) : BorderSide.none),

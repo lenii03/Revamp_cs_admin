@@ -802,9 +802,9 @@ class _OnlineIdPdfPreviewDialog extends StatelessWidget {
                       ? AppColors.black.withValues(alpha: .35)
                       : AppColors.separatorLight,
                 ),
-                loadingWidget: const Center(
+                loadingWidget: Center(
                   child: CircularProgressIndicator(
-                    color: AppColors.primaryColor,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                 ),
               ),

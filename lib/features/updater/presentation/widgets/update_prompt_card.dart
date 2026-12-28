@@ -155,13 +155,13 @@ class _UpdatePromptCardState extends State<UpdatePromptCard> {
                 ),
                 if (ready)
                   ElevatedButton(
-                    style: UpdateUi.primaryButton,
+                    style: UpdateUi.primaryButton(context),
                     onPressed: cubit.restartToUpdate,
                     child: const Text(UpdateTexts.restart),
                   )
                 else if (!downloading && !installing)
                   ElevatedButton(
-                    style: UpdateUi.primaryButton,
+                    style: UpdateUi.primaryButton(context),
                     onPressed: cubit.install,
                     child: const Text(UpdateTexts.updateNow),
                   ),

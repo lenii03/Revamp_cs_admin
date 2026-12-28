@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:el_csadmin/app_config/app_config.dart';
 import 'package:el_csadmin/core/logging/cs_log_navigator_observer.dart';
 import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:el_csadmin/core/theme/theme.dart';
@@ -16,6 +17,7 @@ import 'data/local/session_service.dart';
 import 'features/authentication/presentation/bloc/authentication_bloc.dart';
 import 'injector.dart';
 import 'shared/widgets/app_window_resize_frame.dart';
+import 'shared/widgets/server_config_dialog.dart';
 
 void main() async {
   WLog.config(
@@ -71,13 +73,14 @@ class MainApp extends StatelessWidget {
           return MaterialApp(
             navigatorKey: AppNavigator.navigatorKey,
             navigatorObservers: [_csLogObserver],
-            title: 'CS Admin',
+            title: AppConfig.appName,
             debugShowCheckedModeBanner: false,
             builder: (context, child) => AppWindowResizeFrame(
               showWindowFrame: false,
               resizable: false,
               child: UpdateForceGate(
                 onQuit: WindowsManageHelper.closeApp,
+                onChangeServer: ServerConfigDialog.show,
                 child: child ?? const SizedBox.shrink(),
               ),
             ),

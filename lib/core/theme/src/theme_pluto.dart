@@ -96,7 +96,7 @@ class ThemePluto extends ThemeExtension<ThemePluto> {
     borderColor: AppColors.separatorLight,
     menuBackgroundColor: AppColors.white,
     inactivatedBorderColor: AppColors.separatorLight,
-    activatedColor: AppColors.primary.withValues(alpha: 0.1),
+    activatedColor: AppColors.primaryLight.withValues(alpha: 0.1),
     activatedBorderColor: Colors.transparent,
     iconColor: AppColors.black,
     cellTextStyle: const TextStyle(
@@ -113,7 +113,7 @@ class ThemePluto extends ThemeExtension<ThemePluto> {
     borderColor: AppColors.separatorDark,
     menuBackgroundColor: AppColors.systemBackgroundDark,
     inactivatedBorderColor: AppColors.separatorDark,
-    activatedColor: AppColors.primaryColor.withValues(alpha: 0.2),
+    activatedColor: AppColors.primaryDark.withValues(alpha: 0.2),
     activatedBorderColor: Colors.transparent,
     iconColor: AppColors.white,
     cellTextStyle: const TextStyle(

@@ -196,9 +196,9 @@ class _LinkAccountDialogState extends State<LinkAccountDialog> {
             children: [
               ..._toLink.map(
                 (account) => ListTile(
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.add_link,
-                    color: AppColors.primaryColor,
+                    color: Theme.of(dialogContext).colorScheme.primary,
                   ),
                   title: Text(account.custId),
                   subtitle: Text(account.name),
@@ -254,7 +254,7 @@ class _LinkAccountDialogState extends State<LinkAccountDialog> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.link, color: AppColors.primaryColor),
+                  Icon(Icons.link, color: Theme.of(context).colorScheme.primary),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -347,7 +347,7 @@ class _LinkAccountDialogState extends State<LinkAccountDialog> {
                               _selectedCandidate?.custId == account.custId
                                   ? Icons.check_circle
                                   : Icons.radio_button_unchecked,
-                              color: AppColors.primaryColor,
+                              color: Theme.of(context).colorScheme.primary,
                             ),
                           ),
                         const SizedBox(height: 12),
@@ -528,7 +528,7 @@ class _LinkAccountDialogState extends State<LinkAccountDialog> {
                 return ListTile(
                   dense: true,
                   selected: selectedId == account.custId,
-                  selectedTileColor: AppColors.primaryColor.withValues(
+                  selectedTileColor: Theme.of(context).colorScheme.primary.withValues(
                     alpha: 0.12,
                   ),
                   onTap: onTap == null ? null : () => onTap(account),

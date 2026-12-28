@@ -119,7 +119,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
           child: const Text(UpdateTexts.details),
         ),
         ElevatedButton(
-          style: UpdateUi.primaryButton,
+          style: UpdateUi.primaryButton(context),
           onPressed: cubit.install,
           child: const Text(UpdateTexts.updateNow),
         ),
@@ -131,7 +131,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
         ),
       if (state.status == UpdateStatus.ready)
         ElevatedButton(
-          style: UpdateUi.primaryButton,
+          style: UpdateUi.primaryButton(context),
           onPressed: cubit.restartToUpdate,
           child: const Text(UpdateTexts.restart),
         ),

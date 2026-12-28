@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:el_csadmin/core/network/server_config.dart';
 import 'package:el_csadmin/features/updater/presentation/bloc/update_cubit.dart';
 import 'package:el_csadmin/shared/widgets/app_drag_to_move_area.dart';
 import 'package:el_csadmin/shared/widgets/app_window_resize_frame.dart';
@@ -11,13 +12,26 @@ import 'update_ui.dart';
 /// "Update required" screen. Placed in `MaterialApp.builder`, outside the
 /// navigator, so it covers the splash, Login and every page and dialog.
 /// While locked the app below receives no pointer or keyboard input.
-///
-/// There is no Overlay here: never use SelectableText or Tooltip.
 class UpdateForceGate extends StatefulWidget {
   final Widget child;
   final Future<void> Function() onQuit;
 
-  const UpdateForceGate({super.key, required this.child, required this.onQuit});
+  /// Opens the server configuration dialog when the user wants to switch
+  /// servers from the forced-update screen. Returns `true` when a new server
+  /// was saved.
+  final Future<bool?> Function(BuildContext context)? onChangeServer;
+
+  /// Resolves the appcast feed URI after a server change. Defaults to
+  /// [ServerConfig.getAppcastUri].
+  final Future<Uri?> Function()? resolveFeedUri;
+
+  const UpdateForceGate({
+    super.key,
+    required this.child,
+    required this.onQuit,
+    this.onChangeServer,
+    this.resolveFeedUri,
+  });
 
   @override
   State<UpdateForceGate> createState() => _UpdateForceGateState();
@@ -46,14 +60,21 @@ class _UpdateForceGateState extends State<UpdateForceGate> {
     super.dispose();
   }
 
+  Future<void> _handleChangeServer(BuildContext gateContext) async {
+    final onChangeServer = widget.onChangeServer;
+    if (onChangeServer == null) return;
+    final saved = await onChangeServer(gateContext);
+    if (!mounted || saved != true) return;
+    setState(() => _error = null);
+    final feed = await (widget.resolveFeedUri ?? ServerConfig.getAppcastUri)();
+    if (!mounted) return;
+    await context.read<UpdateCubit>().changeFeed(feed);
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<UpdateCubit, UpdateState>(
-      buildWhen: (p, c) =>
-          p.blocksApp != c.blocksApp ||
-          p.status != c.status ||
-          p.progress != c.progress ||
-          p.release != c.release,
+      buildWhen: (p, c) => p.blocksApp != c.blocksApp,
       builder: (context, state) {
         final locked = state.blocksApp;
         return Stack(
@@ -69,23 +90,51 @@ class _UpdateForceGateState extends State<UpdateForceGate> {
                   borderRadius: BorderRadius.circular(
                     AppWindowResizeFrame.cornerRadiusOf(context, 20),
                   ),
-                  child: ColoredBox(
-                    color: UpdateColors.of(context).inner,
-                    child: Stack(
-                      children: [
-                        LayoutBuilder(
-                          builder: (context, constraints) =>
-                              Center(child: _card(context, state, constraints)),
+                  child: HeroControllerScope.none(
+                    child: Navigator(
+                      onGenerateRoute: (_) => PageRouteBuilder<void>(
+                        transitionDuration: Duration.zero,
+                        reverseTransitionDuration: Duration.zero,
+                        pageBuilder: (gateContext, _, _) => ColoredBox(
+                          color: UpdateColors.of(gateContext).inner,
+                          child: Stack(
+                            children: [
+                              LayoutBuilder(
+                                builder: (context, constraints) => Center(
+                                  child: BlocBuilder<UpdateCubit, UpdateState>(
+                                    buildWhen: (p, c) =>
+                                        p.blocksApp != c.blocksApp ||
+                                        p.status != c.status ||
+                                        p.progress != c.progress ||
+                                        p.release != c.release,
+                                    builder: (context, innerState) {
+                                      if (!innerState.blocksApp ||
+                                          innerState.release == null) {
+                                        return const SizedBox.shrink();
+                                      }
+                                      return _card(
+                                        context,
+                                        innerState,
+                                        constraints,
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ),
+                              // The window is frameless: keep it movable.
+                              const Positioned(
+                                top: 0,
+                                left: 0,
+                                right: 0,
+                                height: 28,
+                                child: AppDragToMoveArea(
+                                  child: SizedBox.expand(),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        // The window is frameless: keep it movable.
-                        const Positioned(
-                          top: 0,
-                          left: 0,
-                          right: 0,
-                          height: 28,
-                          child: AppDragToMoveArea(child: SizedBox.expand()),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -104,6 +153,7 @@ class _UpdateForceGateState extends State<UpdateForceGate> {
     final colors = UpdateColors.of(context);
     final release = state.release!;
     final cubit = context.read<UpdateCubit>();
+    final checking = state.status == UpdateStatus.checking;
     final downloading = state.status == UpdateStatus.downloading;
     final ready = state.status == UpdateStatus.ready;
     final installing = state.status == UpdateStatus.installing;
@@ -112,14 +162,14 @@ class _UpdateForceGateState extends State<UpdateForceGate> {
     final Widget primary;
     if (ready) {
       primary = ElevatedButton(
-        style: UpdateUi.primaryButton,
+        style: UpdateUi.primaryButton(context),
         onPressed: () {
           setState(() => _error = null);
           cubit.restartToUpdate();
         },
         child: const Text(UpdateTexts.restart),
       );
-    } else if (downloading || installing) {
+    } else if (checking || downloading || installing) {
       primary = const SizedBox(
         width: 22,
         height: 22,
@@ -127,7 +177,7 @@ class _UpdateForceGateState extends State<UpdateForceGate> {
       );
     } else {
       primary = ElevatedButton(
-        style: UpdateUi.primaryButton,
+        style: UpdateUi.primaryButton(context),
         onPressed: () {
           setState(() => _error = null);
           cubit.install();
@@ -220,26 +270,40 @@ class _UpdateForceGateState extends State<UpdateForceGate> {
               ),
             ],
             SizedBox(height: compact ? 12 : 20),
-            Wrap(
-              alignment: WrapAlignment.end,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                // Like OLT: the manual route only appears after a failed
-                // download, verify or install, never while one is running.
-                if (_error != null && !downloading && !installing)
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.end,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  // Like OLT: the manual route only appears after a failed
+                  // download, verify or install, never while one is running.
+                  if (_error != null &&
+                      !checking &&
+                      !downloading &&
+                      !installing)
+                    TextButton(
+                      key: const ValueKey('update-force-gate-manual'),
+                      onPressed: () => UpdateUi.open(release.downloadUrl),
+                      child: const Text(UpdateTexts.manualDownload),
+                    ),
+                  if (widget.onChangeServer != null)
+                    TextButton(
+                      key: const ValueKey('update-force-gate-change-server'),
+                      onPressed: (checking || installing)
+                          ? null
+                          : () => _handleChangeServer(context),
+                      child: const Text(UpdateTexts.changeServer),
+                    ),
                   TextButton(
-                    key: const ValueKey('update-force-gate-manual'),
-                    onPressed: () => UpdateUi.open(release.downloadUrl),
-                    child: const Text(UpdateTexts.manualDownload),
+                    onPressed: widget.onQuit,
+                    child: const Text(UpdateTexts.closeApp),
                   ),
-                TextButton(
-                  onPressed: widget.onQuit,
-                  child: const Text(UpdateTexts.closeApp),
-                ),
-                primary,
-              ],
+                  primary,
+                ],
+              ),
             ),
           ],
         ),

@@ -143,7 +143,7 @@ class AppNoticeDialog extends StatelessWidget {
   final AppNoticeType type;
   final String buttonLabel;
 
-  ({IconData icon, Color color}) get _appearance {
+  ({IconData icon, Color color}) _appearance(BuildContext context) {
     return switch (type) {
       AppNoticeType.warning => (
         icon: Icons.warning_amber_rounded,
@@ -159,14 +159,14 @@ class AppNoticeDialog extends StatelessWidget {
       ),
       AppNoticeType.info => (
         icon: Icons.info_outline_rounded,
-        color: AppColors.primaryDark,
+        color: Theme.of(context).colorScheme.primary,
       ),
     };
   }
 
   @override
   Widget build(BuildContext context) {
-    final appearance = _appearance;
+    final appearance = _appearance(context);
     final containerColor = Theme.of(
       context,
     ).extension<ThemeColors>()?.appContainerBackground;

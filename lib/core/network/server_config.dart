@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:el_csadmin/app_config/app_config.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ServerAddress {
@@ -46,6 +47,9 @@ class ServerAddress {
   // Config saved before the path could be chosen always used this one.
   static const String _legacyPath = '/csAdmin/';
 
+  /// Appcast feed path served from the configured server's origin.
+  static const String appcastPath = '/appcast/cs-admin/appcast.xml';
+
   final String scheme;
   final String host;
   final String port;
@@ -54,6 +58,9 @@ class ServerAddress {
   String get authority => port.isNotEmpty ? '$host:$port' : host;
 
   String get baseUrl => '$scheme://$authority$path';
+
+  Uri? get appcastUri =>
+      host.isEmpty ? null : Uri.tryParse('$scheme://$authority$appcastPath');
 }
 
 class ServerConfig {
@@ -61,6 +68,7 @@ class ServerConfig {
   static const String _hostKey = 'server_host';
   static const String _portKey = 'server_port';
   static const String _pathKey = 'server_path';
+  static const String _presetIdKey = 'server_preset_id';
 
   static Future<void> saveServer(String input, {bool secure = false}) async {
     final address = ServerAddress.parse(input, secure: secure);
@@ -69,6 +77,56 @@ class ServerConfig {
     await prefs.setString(_hostKey, address.host);
     await prefs.setString(_portKey, address.port);
     await prefs.setString(_pathKey, address.path);
+    await prefs.remove(_presetIdKey);
+  }
+
+  static Future<void> savePreset(BrandServerPreset preset) async {
+    final address = ServerAddress.parse(
+      preset.address,
+      secure: preset.isSecure,
+    );
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_schemeKey, address.scheme);
+    await prefs.setString(_hostKey, address.host);
+    await prefs.setString(_portKey, address.port);
+    await prefs.setString(_pathKey, address.path);
+    await prefs.setString(_presetIdKey, preset.id);
+  }
+
+  static Future<String?> getSelectedPresetId() async {
+    final preset = await getSelectedPreset();
+    return preset?.id;
+  }
+
+  static Future<BrandServerPreset?> getSelectedPreset() async {
+    final presets = AppConfig.defaultServers;
+    if (presets.isEmpty) return null;
+
+    final prefs = await SharedPreferences.getInstance();
+    final savedPresetId = (prefs.getString(_presetIdKey) ?? '').trim();
+    if (savedPresetId.isNotEmpty) {
+      for (final preset in presets) {
+        if (preset.id == savedPresetId) return preset;
+      }
+    }
+
+    final savedHost = (prefs.getString(_hostKey) ?? '').trim();
+    if (savedHost.isEmpty) {
+      return AppConfig.defaultServer;
+    }
+
+    // Legacy / direct address match when no preset ID was recorded.
+    final current = await _savedAddress();
+    for (final preset in presets) {
+      final parsed = ServerAddress.parse(
+        preset.address,
+        secure: preset.isSecure,
+      );
+      if (parsed.baseUrl == current.baseUrl) {
+        return preset;
+      }
+    }
+    return null;
   }
 
   static Future<String> getAddressInput() async {
@@ -88,6 +146,23 @@ class ServerConfig {
   static Future<String> getBaseUrl() async {
     final address = await _savedAddress();
     return address.host.isEmpty ? '' : address.baseUrl;
+  }
+
+  static Future<Uri?> getAppcastUri() async {
+    final selectedPreset = await getSelectedPreset();
+    final presetAppcast = (selectedPreset?.appcastUrl ?? '').trim();
+    if (presetAppcast.isNotEmpty) {
+      final uri = Uri.tryParse(presetAppcast);
+      if (uri != null &&
+          uri.hasAuthority &&
+          uri.host.isNotEmpty &&
+          (uri.scheme.toLowerCase() == 'https' ||
+              uri.scheme.toLowerCase() == 'http')) {
+        return uri;
+      }
+    }
+    final address = await _savedAddress();
+    return address.appcastUri;
   }
 
   static Future<bool> checkConnection({
@@ -121,13 +196,45 @@ class ServerConfig {
     }
   }
 
+  static Future<bool> hasCustomServer() async {
+    final prefs = await SharedPreferences.getInstance();
+    return (prefs.getString(_hostKey) ?? '').trim().isNotEmpty;
+  }
+
+  static Future<void> resetToDefault() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_schemeKey);
+    await prefs.remove(_hostKey);
+    await prefs.remove(_portKey);
+    await prefs.remove(_pathKey);
+    await prefs.remove(_presetIdKey);
+  }
+
   static Future<ServerAddress> _savedAddress() async {
     final prefs = await SharedPreferences.getInstance();
-    return ServerAddress(
-      scheme: prefs.getString(_schemeKey) ?? ServerAddress._defaultScheme,
-      host: prefs.getString(_hostKey) ?? '',
-      port: prefs.getString(_portKey) ?? '',
-      path: prefs.getString(_pathKey) ?? ServerAddress._legacyPath,
+    final savedHost = prefs.getString(_hostKey) ?? '';
+    if (savedHost.isNotEmpty) {
+      return ServerAddress(
+        scheme: prefs.getString(_schemeKey) ?? ServerAddress._defaultScheme,
+        host: savedHost,
+        port: prefs.getString(_portKey) ?? '',
+        path: prefs.getString(_pathKey) ?? ServerAddress._legacyPath,
+      );
+    }
+
+    final brandDefault = AppConfig.defaultServer;
+    if (brandDefault != null && brandDefault.address.trim().isNotEmpty) {
+      return ServerAddress.parse(
+        brandDefault.address,
+        secure: brandDefault.isSecure,
+      );
+    }
+
+    return const ServerAddress(
+      scheme: ServerAddress._defaultScheme,
+      host: '',
+      port: '',
+      path: ServerAddress._legacyPath,
     );
   }
 }

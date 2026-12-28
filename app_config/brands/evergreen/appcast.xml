@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>CS Admin</title>
+    <item>
+      <title>Version 2.0.13</title>
+      <pubDate>Mon, 28 Dec 2026 04:42:15 +0000</pubDate>
+      <description>
+        <![CDATA[<h2>What's new in 2.0.13</h2>
+<ul>
+<li>Maintenance and stability improvements</li>
+</ul>]]>
+      </description>
+      <description xml:lang="en">
+        <![CDATA[<h2>What's new in 2.0.13</h2>
+<ul>
+<li>Maintenance and stability improvements</li>
+</ul>]]>
+      </description>
+      <sparkle:criticalUpdate/>
+      <sparkle:forcedUpdate/>
+      <enclosure url="2.0.13_14/CSAdmin-2.0.13-win64.zip" sparkle:version="2.0.13+14" sparkle:shortVersionString="2.0.13" sparkle:os="windows" sparkle:sha256="672fd55baa8e72b86c585b45abda58c0109aa807b7322b3527c71cbba2d07a3a" sparkle:ecdsaSignature="MEUCIQCpB1eEofTMdsUv1sX+UEggCAowECNRdtrmTTdnEvds2wIgaTO87NywxX2p6UDlAsByj7b6IxPEzbk77KOrDSbmiQM=" length="19570381" type="application/zip"/>
+    </item>
+    <item>
+      <title>Version 2.0.12</title>
+      <pubDate>Mon, 28 Dec 2026 04:40:42 +0000</pubDate>
+      <description>
+        <![CDATA[<h2>What's new in 2.0.12</h2>
+<ul>
+<li>Maintenance and stability improvements</li>
+</ul>]]>
+      </description>
+      <description xml:lang="en">
+        <![CDATA[<h2>What's new in 2.0.12</h2>
+<ul>
+<li>Maintenance and stability improvements</li>
+</ul>]]>
+      </description>
+      <sparkle:criticalUpdate/>
+      <sparkle:forcedUpdate/>
+      <enclosure url="2.0.12_13/CSAdmin-2.0.12-win64.zip" sparkle:version="2.0.12+13" sparkle:shortVersionString="2.0.12" sparkle:os="windows" sparkle:sha256="d4caea8ca195ededfd0909c0fa08a6a904fca6e077f754d2deb2ecb04e4ff239" sparkle:ecdsaSignature="MEUCIBBHrbFdJZOcJBBc3af3Nwe2tFAMLI5Csxb0/OeqVphhAiEAxAgyt4hNqehoreID9IKsqNVqoaRbI559z7BZrqRADk0=" length="19570382" type="application/zip"/>
+    </item>
+  </channel>
+</rss>

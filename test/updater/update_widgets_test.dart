@@ -20,6 +20,8 @@ Future<Harness> _pump(
   List<dynamic> releases = const [],
   String current = '1.0.0+1',
   bool gate = false,
+  Future<bool?> Function(BuildContext context)? onChangeServer,
+  Future<Uri?> Function()? resolveFeedUri,
 }) async {
   tester.view.physicalSize = const Size(1400, 1000);
   tester.view.devicePixelRatio = 1;
@@ -31,8 +33,12 @@ Future<Harness> _pump(
       child: MaterialApp(
         theme: lightTheme(),
         builder: gate
-            ? (context, child) =>
-                  UpdateForceGate(onQuit: () async => h.quits++, child: child!)
+            ? (context, child) => UpdateForceGate(
+                onQuit: () async => h.quits++,
+                onChangeServer: onChangeServer,
+                resolveFeedUri: resolveFeedUri,
+                child: child!,
+              )
             : null,
         home: Builder(builder: (context) => Scaffold(body: home(context))),
       ),
@@ -262,5 +268,61 @@ void main() {
     expect(manual, findsNothing, reason: 'no failure, no manual route');
     await tester.tap(find.text(UpdateTexts.closeApp));
     expect(h.quits, 1);
+  });
+
+  testWidgets('force gate allows changing server and unlocks on new server', (
+    tester,
+  ) async {
+    var taps = 0;
+    final newFeed = Uri.parse(
+      'http://192.168.1.99:8080/appcast/cs-admin/appcast.xml',
+    );
+    final h = await _pump(
+      tester,
+      (_) => Center(
+        child: ElevatedButton(
+          onPressed: () => taps++,
+          child: const Text('app'),
+        ),
+      ),
+      releases: [release('1.1.0+2', forced: true, notes: 'Must update')],
+      gate: true,
+      onChangeServer: (context) => showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Server Configuration'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Save Server'),
+            ),
+          ],
+        ),
+      ),
+      resolveFeedUri: () async => newFeed,
+    );
+
+    expect(await h.cubit.allowsStart(), isFalse);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('update-force-gate')), findsOneWidget);
+
+    final changeServerBtn = find.byKey(
+      const ValueKey('update-force-gate-change-server'),
+    );
+    expect(changeServerBtn, findsOneWidget);
+
+    h.client.items = [release('1.0.0+1')];
+    await tester.tap(changeServerBtn);
+    await tester.pumpAndSettle();
+    expect(find.text('Server Configuration'), findsOneWidget);
+
+    await tester.tap(find.text('Save Server'));
+    await tester.pumpAndSettle();
+
+    expect(h.client.feeds.last, newFeed);
+    expect(find.byKey(const ValueKey('update-force-gate')), findsNothing);
+
+    await tester.tap(find.text('app'));
+    expect(taps, 1, reason: 'app is interactive again after server switch');
   });
 }

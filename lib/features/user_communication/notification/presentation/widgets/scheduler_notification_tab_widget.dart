@@ -29,13 +29,16 @@ class SchedulerNotificationTabWidget extends StatelessWidget {
               builder: (context) => const CreateSchedulerDialog(),
             );
           },
-          icon: const Icon(Icons.add, color: Colors.white),
-          label: const Text(
+          icon: Icon(
+            Icons.add,
+            color: Theme.of(context).colorScheme.onPrimary,
+          ),
+          label: Text(
             'Add Scheduler',
-            style: TextStyle(color: Colors.white),
+            style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),
           ),
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primaryColor, 
+            backgroundColor: Theme.of(context).colorScheme.primary,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           ),
         ),

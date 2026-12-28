@@ -122,7 +122,7 @@ class OnlineIdActionButtonsWidget extends StatelessWidget {
     final (background, foreground, border) = switch (kind) {
       _ButtonKind.primary => (
         palette.accent,
-        const Color(0xFF04232B),
+        palette.onAccent,
         palette.accent,
       ),
       _ButtonKind.destructive => (

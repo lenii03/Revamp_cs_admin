@@ -761,7 +761,7 @@ class _AddEditOnlineIdDialogState extends State<AddEditOnlineIdDialog> {
         onExpansionChanged: (expanded) {
           if (expanded) _loadAccountLinks();
         },
-        iconColor: AppColors.primaryColor,
+        iconColor: Theme.of(context).colorScheme.primary,
         collapsedIconColor: textColor,
         title: Text(
           'New Linked Account',
@@ -856,9 +856,9 @@ class _AddEditOnlineIdDialogState extends State<AddEditOnlineIdDialog> {
                                 fontSize: 12,
                               ),
                             ),
-                            trailing: const Icon(
+                            trailing: Icon(
                               Icons.add_circle_outline,
-                              color: AppColors.primaryColor,
+                              color: Theme.of(context).colorScheme.primary,
                               size: 20,
                             ),
                             onTap: () => _selectAccount(account),
@@ -1157,7 +1157,7 @@ class _AddEditOnlineIdDialogState extends State<AddEditOnlineIdDialog> {
           child: Checkbox(
             value: value,
             onChanged: onChanged,
-            activeColor: AppColors.primaryColor,
+            activeColor: Theme.of(context).colorScheme.primary,
             checkColor: Colors.white,
             side: const BorderSide(color: Colors.grey),
           ),

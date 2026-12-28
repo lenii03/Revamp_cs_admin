@@ -12,17 +12,17 @@ ThemeData lightTheme() {
       labelSmall: TextStyle(color: AppColors.black),
     ),
     scaffoldBackgroundColor: AppColors.backgroundLight,
-    primaryColor: AppColors.primary,
-    colorScheme: const ColorScheme.light(
-      primary: AppColors.primary,
-      onPrimary: Colors.white,
+    primaryColor: AppColors.primaryLight,
+    colorScheme: ColorScheme.light(
+      primary: AppColors.primaryLight,
+      onPrimary: AppColors.onPrimaryLight,
       surface: AppColors.systemGroupedBackgroundLight,
       onSurface: AppColors.textColorLight,
       onSurfaceVariant: AppColors.secondaryTextColorLight,
       outline: AppColors.lighterGrey,
       outlineVariant: AppColors.separatorLight,
-      surfaceContainer: Color(0xFFF1F5F9),
-      surfaceContainerLow: Color(0xFFF8FAFC),
+      surfaceContainer: const Color(0xFFF1F5F9),
+      surfaceContainerLow: const Color(0xFFF8FAFC),
     ),
     extensions: <ThemeExtension<dynamic>>[
       ThemeColors.light,
@@ -100,7 +100,7 @@ ThemeData lightTheme() {
     scrollbarTheme: ScrollbarThemeData(
       thickness: WidgetStateProperty.all(6),
       thumbColor: WidgetStateProperty.all(
-        AppColors.primary.withValues(alpha: 0.5),
+        AppColors.primaryLight.withValues(alpha: 0.5),
       ),
       radius: const Radius.circular(10),
       thumbVisibility: WidgetStateProperty.all(true),
@@ -110,7 +110,7 @@ ThemeData lightTheme() {
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColors.white,
-        foregroundColor: AppColors.primary,
+        foregroundColor: AppColors.primaryLight,
         elevation: 0,
         shadowColor: Colors.transparent,
         visualDensity: VisualDensity.compact,
@@ -121,10 +121,10 @@ ThemeData lightTheme() {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        side: const BorderSide(color: AppColors.primary, width: 1),
+        side: BorderSide(color: AppColors.primaryLight, width: 1),
         minimumSize: const Size(100, 40),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-        foregroundColor: AppColors.primary,
+        foregroundColor: AppColors.primaryLight,
       ),
     ),
 
@@ -132,16 +132,16 @@ ThemeData lightTheme() {
       backgroundColor: AppColors.white,
       headerForegroundColor: AppColors.white,
       dayOverlayColor: WidgetStatePropertyAll(
-        AppColors.primary.withValues(alpha: 0.5),
+        AppColors.primaryLight.withValues(alpha: 0.5),
       ),
-      yearStyle: const TextStyle(color: AppColors.primary),
+      yearStyle: TextStyle(color: AppColors.primaryLight),
       yearOverlayColor: WidgetStatePropertyAll(
-        AppColors.primary.withValues(alpha: 0.5),
+        AppColors.primaryLight.withValues(alpha: 0.5),
       ),
-      headerBackgroundColor: AppColors.primary,
+      headerBackgroundColor: AppColors.primaryLight,
 
       surfaceTintColor: AppColors.white,
-      dividerColor: AppColors.primary,
+      dividerColor: AppColors.primaryLight,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
     ),
     checkboxTheme: CheckboxThemeData(
