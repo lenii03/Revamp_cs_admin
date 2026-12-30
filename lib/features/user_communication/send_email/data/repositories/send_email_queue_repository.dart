@@ -4,7 +4,9 @@ import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:el_csadmin/core/logging/w_log.dart';
-import 'package:el_csadmin/data/local/session_service.dart';
+import 'package:el_csadmin/data/local/app_preferences_store.dart';
+import 'package:el_csadmin/data/local/auth_session_store.dart';
+import 'package:el_csadmin/data/local/legacy_storage_migrator.dart';
 import 'package:el_csadmin/features/user_communication/send_email/data/datasources/send_email_remote_data_source.dart';
 import 'package:el_csadmin/features/user_communication/send_email/data/models/send_email_forgot_model.dart';
 import 'package:el_csadmin/features/user_communication/send_email/domain/entities/forgot_email_request.dart';
@@ -13,13 +15,15 @@ import 'package:encrypt/encrypt.dart';
 
 class SendEmailQueueRepository implements SendEmailRepository {
   SendEmailQueueRepository(
-    this._sessionService, {
+    this._preferencesStore,
+    this._authSessionStore, {
     SendEmailRemoteDataSource? remoteDataSource,
     String? userProfile,
   }) : _remoteDataSource = remoteDataSource,
        _userProfile = userProfile ?? Platform.environment['USERPROFILE'];
 
-  final SessionService _sessionService;
+  final AppPreferencesStore _preferencesStore;
+  final AuthSessionStore _authSessionStore;
   final SendEmailRemoteDataSource? _remoteDataSource;
   final String? _userProfile;
   final List<SendEmailForgotModel> _items = [];
@@ -32,7 +36,7 @@ class SendEmailQueueRepository implements SendEmailRepository {
   @override
   Future<Either<String, Unit>> enqueue(ForgotEmailRequest request) => _guard(
     () => _runExclusive(() async {
-      _load();
+      await _load();
       final item = SendEmailForgotModel.fromEntity(request);
       _items.insert(0, item);
       await _persist();
@@ -54,7 +58,7 @@ class SendEmailQueueRepository implements SendEmailRepository {
   @override
   Future<Either<String, List<ForgotEmailRequest>>> clearPending() => _guard(
     () => _runExclusive(() async {
-      _load();
+      await _load();
       _items.removeWhere((item) => item.status == 1);
       await _removePendingFromLegacyQueues();
       await _persist();
@@ -66,7 +70,7 @@ class SendEmailQueueRepository implements SendEmailRepository {
   Future<Either<String, List<ForgotEmailRequest>>> sendEmail(
     ForgotEmailRequest request,
   ) async {
-    final csLoginId = _sessionService.read(SessionKey.loginId);
+    final csLoginId = _authSessionStore.loginId;
     if (csLoginId.isEmpty) {
       return const Left(
         'The active CS Login ID was not found. Please log in again.',
@@ -86,12 +90,12 @@ class SendEmailQueueRepository implements SendEmailRepository {
   }
 
   Future<List<ForgotEmailRequest>> _requests() async {
-    _load();
+    await _load();
     return _items.map((item) => item.toEntity()).toList();
   }
 
   Future<void> _markSent(String requestKey) async {
-    _load();
+    await _load();
     final index = _items.indexWhere((item) => item.key == requestKey);
     if (index < 0) {
       throw StateError(
@@ -117,8 +121,8 @@ class SendEmailQueueRepository implements SendEmailRepository {
     }
   }
 
-  List<SendEmailForgotModel> _load() {
-    final raw = _sessionService.read(SessionKey.listPwdNPIN);
+  Future<List<SendEmailForgotModel>> _load() async {
+    final raw = _preferencesStore.forgotEmailQueueRaw;
     if (raw.isEmpty) {
       _items.clear();
     } else {
@@ -141,17 +145,19 @@ class SendEmailQueueRepository implements SendEmailRepository {
         );
     }
 
-    _synchronizeLegacyQueue();
+    await _synchronizeLegacyQueue();
     _items.sort((a, b) => b.createDate.compareTo(a.createDate));
     return List.unmodifiable(_items);
   }
 
   Future<void> _persist() {
-    return _sessionService.writeDB(SessionKey.listPwdNPIN, {
-      'ListEmailForgotPINAndPassword': _items
-          .map((item) => item.toJson())
-          .toList(),
-    });
+    return _preferencesStore.setForgotEmailQueueRaw(
+      jsonEncode({
+        'ListEmailForgotPINAndPassword': _items
+            .map((item) => item.toJson())
+            .toList(),
+      }),
+    );
   }
 
   Future<T> _runExclusive<T>(Future<T> Function() operation) {
@@ -166,8 +172,8 @@ class SendEmailQueueRepository implements SendEmailRepository {
     return completer.future;
   }
 
-  void _synchronizeLegacyQueue() {
-    final legacyItems = _readLegacyQueue();
+  Future<void> _synchronizeLegacyQueue() async {
+    final legacyItems = await _readLegacyQueue();
     if (legacyItems.isEmpty) return;
 
     final newApplicationItems = _items
@@ -235,17 +241,17 @@ class SendEmailQueueRepository implements SendEmailRepository {
       ..addAll(synchronized);
   }
 
-  List<SendEmailForgotModel> _readLegacyQueue() {
+  Future<List<SendEmailForgotModel>> _readLegacyQueue() async {
     final userProfile = _userProfile;
     if (userProfile == null || userProfile.isEmpty) return const [];
 
     for (final storageName in const ['Debug_CS_ADMIN', 'CS_ADMIN']) {
       final file = File('$userProfile\\Documents\\$storageName.gs');
-      if (!file.existsSync()) continue;
+      if (!await file.exists()) continue;
 
       try {
         final rawStorage =
-            jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+            jsonDecode(await file.readAsString()) as Map<String, dynamic>;
         final keyText =
             'R4PxiU3h8YoIRqVowBXm36ZcCeNeZ4s1${storageName}qVowBXm36ZcCe'
                 .substring(0, 32);
@@ -256,7 +262,10 @@ class SendEmailQueueRepository implements SendEmailRepository {
             encrypter.decrypt(Encrypted.fromBase64(value), iv: iv);
 
         for (final entry in rawStorage.entries) {
-          if (decrypt(entry.key) != SessionKey.listPwdNPIN) continue;
+          if (decrypt(entry.key) !=
+              LegacyStorageMigrator.legacyForgotEmailQueueKey) {
+            continue;
+          }
 
           final decodedQueue = jsonDecode(decrypt(entry.value.toString()));
           if (decodedQueue is! Map) return const [];
@@ -285,7 +294,7 @@ class SendEmailQueueRepository implements SendEmailRepository {
 
     for (final storageName in const ['Debug_CS_ADMIN', 'CS_ADMIN']) {
       final file = File('$userProfile\\Documents\\$storageName.gs');
-      if (!file.existsSync()) continue;
+      if (!await file.exists()) continue;
 
       try {
         final rawStorage =
@@ -299,7 +308,8 @@ class SendEmailQueueRepository implements SendEmailRepository {
 
         String? encryptedQueueKey;
         for (final encryptedKey in rawStorage.keys) {
-          if (decrypt(encryptedKey) == SessionKey.listPwdNPIN) {
+          if (decrypt(encryptedKey) ==
+              LegacyStorageMigrator.legacyForgotEmailQueueKey) {
             encryptedQueueKey = encryptedKey;
             break;
           }
@@ -315,7 +325,9 @@ class SendEmailQueueRepository implements SendEmailRepository {
             if (existing is List) queue.addAll(existing);
           }
         } else {
-          encryptedQueueKey = encrypt(SessionKey.listPwdNPIN);
+          encryptedQueueKey = encrypt(
+            LegacyStorageMigrator.legacyForgotEmailQueueKey,
+          );
         }
 
         final legacyJson = item.toJson();
@@ -336,7 +348,7 @@ class SendEmailQueueRepository implements SendEmailRepository {
         rawStorage[encryptedQueueKey] = encrypt(
           jsonEncode({'ListEmailForgotPINAndPassword': queue}),
         );
-        await file.writeAsString(jsonEncode(rawStorage), flush: true);
+        await _writeFileAtomically(file, jsonEncode(rawStorage));
       } catch (error) {
         throw FileSystemException(
           'Failed to synchronize the queue with the legacy CS Admin: $error',
@@ -352,7 +364,7 @@ class SendEmailQueueRepository implements SendEmailRepository {
 
     for (final storageName in const ['Debug_CS_ADMIN', 'CS_ADMIN']) {
       final file = File('$userProfile\\Documents\\$storageName.gs');
-      if (!file.existsSync()) continue;
+      if (!await file.exists()) continue;
 
       try {
         final rawStorage =
@@ -366,7 +378,8 @@ class SendEmailQueueRepository implements SendEmailRepository {
 
         String? encryptedQueueKey;
         for (final encryptedKey in rawStorage.keys) {
-          if (decrypt(encryptedKey) == SessionKey.listPwdNPIN) {
+          if (decrypt(encryptedKey) ==
+              LegacyStorageMigrator.legacyForgotEmailQueueKey) {
             encryptedQueueKey = encryptedKey;
             break;
           }
@@ -389,13 +402,30 @@ class SendEmailQueueRepository implements SendEmailRepository {
         rawStorage[encryptedQueueKey] = encrypt(
           jsonEncode({'ListEmailForgotPINAndPassword': retainedQueue}),
         );
-        await file.writeAsString(jsonEncode(rawStorage), flush: true);
+        await _writeFileAtomically(file, jsonEncode(rawStorage));
       } catch (error) {
         throw FileSystemException(
           'Failed to clear pending legacy requests: $error',
           file.path,
         );
       }
+    }
+  }
+
+  Future<void> _writeFileAtomically(File target, String content) async {
+    final tmp = File(
+      '${target.path}.${DateTime.now().microsecondsSinceEpoch}.tmp',
+    );
+    try {
+      await tmp.writeAsString(content, flush: true);
+      await tmp.rename(target.path);
+    } catch (_) {
+      if (await tmp.exists()) {
+        try {
+          await tmp.delete();
+        } catch (_) {}
+      }
+      rethrow;
     }
   }
 

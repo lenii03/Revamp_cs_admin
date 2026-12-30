@@ -1,10 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart' show Response;
 
 import '../../features/cs/manage_cs/data/models/cs_user_model.dart';
 import '../../injector.dart';
-import '../local/session_service.dart';
+import '../local/auth_session_store.dart';
 import '../repositories/login_repository.dart';
 import 'dio_exception.dart';
 
@@ -215,7 +216,7 @@ class DioApiBase<T> {
   }
 
   void _handleUnauthorized() {
-    final sessionService = locator<SessionService>();
-    sessionService.remove(SessionKey.token);
+    final authStore = locator<AuthSessionStore>();
+    unawaited(authStore.clearSession());
   }
 }

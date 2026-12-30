@@ -1,4 +1,4 @@
-import '../../data/local/session_service.dart';
+import '../../data/local/auth_session_store.dart';
 import '../../injector.dart';
 
 enum AppPermission {
@@ -20,8 +20,7 @@ enum AppPermission {
 class AppPermissionGate {
   AppPermissionGate._();
 
-  static int get value =>
-      int.tryParse(locator<SessionService>().read(SessionKey.permissions)) ?? 0;
+  static int get value => locator<AuthSessionStore>().permissions;
 
   static bool has(AppPermission permission) =>
       (value & (1 << permission.bit)) != 0;

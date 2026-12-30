@@ -131,13 +131,15 @@ Future<void> _confirmSendEmail(BuildContext context, OnlineUser user) async {
 }
 
 void _showLinkAccountDialog(BuildContext context, OnlineUser user) {
+  final bloc = context.read<OnlineIdBloc>();
   showDialog(
     context: context,
     routeSettings: const RouteSettings(name: LogId.mdiOnlineLinkAccount),
     barrierDismissible: false,
     builder: (ctx) => LinkAccountDialog(
       user: user,
-      onSave: (payload) => context.read<OnlineIdBloc>().add(
+      createdBy: bloc.activeLoginId,
+      onSave: (payload) => bloc.add(
         OnlineIdEvent.linkOnlineIdAccounts(payload),
       ),
     ),

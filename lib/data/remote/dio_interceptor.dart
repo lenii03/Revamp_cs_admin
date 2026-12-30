@@ -3,14 +3,13 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:el_csadmin/core/constants/endpoint.dart';
 import 'package:el_csadmin/core/network/session_expired_handler.dart';
-import 'package:el_csadmin/data/local/session_service.dart';
+import 'package:el_csadmin/data/local/auth_session_store.dart';
 import 'package:el_csadmin/injector.dart';
 
 class DioInterceptor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    final sessionService = locator<SessionService>();
-    final token = sessionService.read(SessionKey.token);
+    final token = locator<AuthSessionStore>().token;
     final isWithoutSession = _isWithoutSession(options.path);
 
     if (isWithoutSession) {

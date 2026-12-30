@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:el_csadmin/core/utils/app_validators.dart';
-import 'package:el_csadmin/data/local/session_service.dart';
+import 'package:el_csadmin/data/local/app_preferences_store.dart';
+import 'package:el_csadmin/data/local/auth_session_store.dart';
 import 'package:el_csadmin/features/online/online_id/data/datasources/online_id_local_data_source.dart';
 import 'package:el_csadmin/features/online/online_id/data/datasources/online_id_remote_data_source.dart';
 import 'package:el_csadmin/features/online/online_id/data/models/account_link_model.dart';
@@ -237,8 +238,11 @@ void main() {
         resetOnlineId: ResetOnlineIdUseCase(repository),
         updateStatus: UpdateOnlineUserStatusUseCase(repository),
         sendOpeningEmail: SendOnlineUserOpeningEmailUseCase(repository),
-        sessionService: SessionService(),
-        queueRepository: SendEmailQueueRepository(SessionService()),
+        authSessionStore: AuthSessionStore(),
+        queueRepository: SendEmailQueueRepository(
+          AppPreferencesStore(),
+          AuthSessionStore(),
+        ),
       );
     });
 

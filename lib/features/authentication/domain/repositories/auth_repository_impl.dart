@@ -1,15 +1,15 @@
 import 'package:dartz/dartz.dart';
-import '../../../../data/local/session_service.dart';
+import '../../../../data/local/auth_session_store.dart';
 import '../../../../data/repositories/login_repository.dart';
 import 'auth_repository.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   final LoginRepository loginRepository;
-  final SessionService sessionService;
+  final AuthSessionStore authSessionStore;
 
   AuthRepositoryImpl({
     required this.loginRepository,
-    required this.sessionService,
+    required this.authSessionStore,
   });
 
   @override
@@ -23,8 +23,9 @@ class AuthRepositoryImpl implements AuthRepository {
     };
     final result = await loginRepository.login(form);
     // Same as the old app: Manage CS sends this password for new CS accounts.
+    // Kept strictly in memory — never persisted to disk.
     if (result.isRight()) {
-      await sessionService.write(SessionKey.password, password);
+      authSessionStore.setActivePassword(password);
     }
     return result;
   }

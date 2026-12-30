@@ -5,7 +5,9 @@ import 'dart:io';
 import 'package:dartz/dartz.dart';
 import 'package:el_csadmin/core/entities/paginated_result.dart';
 import 'package:el_csadmin/core/utils/app_date_formatter.dart';
-import 'package:el_csadmin/data/local/session_service.dart';
+import 'package:el_csadmin/data/local/app_preferences_store.dart';
+import 'package:el_csadmin/data/local/auth_session_store.dart';
+import 'package:el_csadmin/data/local/legacy_storage_migrator.dart';
 import 'package:el_csadmin/features/online/online_id/domain/entities/online_user.dart';
 import 'package:el_csadmin/features/online/online_id/domain/entities/online_user_query.dart';
 import 'package:el_csadmin/features/online/online_id/domain/repositories/online_id_repository.dart';
@@ -28,22 +30,13 @@ import 'package:flutter/material.dart' hide Key;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _FakeSession implements SessionService {
-  _FakeSession({this.loginId = 'cs1'});
-  final String loginId;
-  final store = <String, String>{};
-
-  @override
-  String read(String key) =>
-      key == SessionKey.loginId ? loginId : store[key] ?? '';
-
-  @override
-  Future<void> writeDB(String key, Map<String, dynamic> data) async {
-    store[key] = jsonEncode(data);
+class _FakeSession {
+  _FakeSession({String loginId = 'cs1'}) {
+    authStore.setLoginId(loginId);
   }
 
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+  final AppPreferencesStore preferencesStore = AppPreferencesStore();
+  final AuthSessionStore authStore = AuthSessionStore();
 }
 
 class _FakeRemote implements SendEmailRemoteDataSource {
@@ -162,7 +155,8 @@ void main() {
 
   SendEmailQueueRepository queue(_FakeSession session, [_FakeRemote? remote]) =>
       SendEmailQueueRepository(
-        session,
+        session.preferencesStore,
+        session.authStore,
         remoteDataSource: remote,
         userProfile: profile.path,
       );
@@ -329,7 +323,9 @@ void main() {
         ..createSync(recursive: true)
         ..writeAsStringSync(
           jsonEncode({
-            encrypter.encrypt(SessionKey.listPwdNPIN, iv: iv).base64: encrypter
+            encrypter
+            .encrypt(LegacyStorageMigrator.legacyForgotEmailQueueKey, iv: iv)
+            .base64: encrypter
                 .encrypt(
                   jsonEncode({'ListEmailForgotPINAndPassword': rows}),
                   iv: iv,
@@ -465,7 +461,7 @@ void main() {
       resetOnlineId: ResetOnlineIdUseCase(online),
       updateStatus: UpdateOnlineUserStatusUseCase(online),
       sendOpeningEmail: SendOnlineUserOpeningEmailUseCase(online),
-      sessionService: _FakeSession(),
+      authSessionStore: _FakeSession().authStore,
       queueRepository: repository,
     );
 

@@ -1,7 +1,7 @@
 import 'package:el_csadmin/core/logging/w_log.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:el_csadmin/data/local/session_service.dart';
+import 'package:el_csadmin/data/local/auth_session_store.dart';
 import 'package:el_csadmin/features/online/online_id/domain/usecases/online_id_usecases.dart';
 import 'package:el_csadmin/features/user_communication/send_email/domain/entities/forgot_email_request.dart';
 import 'package:el_csadmin/features/user_communication/send_email/domain/repositories/send_email_repository.dart';
@@ -20,8 +20,10 @@ class OnlineIdBloc extends Bloc<OnlineIdEvent, OnlineIdState> {
   final ResetOnlineIdUseCase _resetOnlineId;
   final UpdateOnlineUserStatusUseCase _updateStatus;
   final SendOnlineUserOpeningEmailUseCase _sendOpeningEmail;
-  final SessionService _sessionService;
+  final AuthSessionStore _authSessionStore;
   int _latestFetch = 0;
+
+  String get activeLoginId => _authSessionStore.loginId;
 
   OnlineIdBloc({
     required GetOnlineIdsUseCase getOnlineIds,
@@ -32,7 +34,7 @@ class OnlineIdBloc extends Bloc<OnlineIdEvent, OnlineIdState> {
     required ResetOnlineIdUseCase resetOnlineId,
     required UpdateOnlineUserStatusUseCase updateStatus,
     required SendOnlineUserOpeningEmailUseCase sendOpeningEmail,
-    required SessionService sessionService,
+    required AuthSessionStore authSessionStore,
     required this.queueRepository,
   }) : _getOnlineIds = getOnlineIds,
        _getSuggestions = getSuggestions,
@@ -42,7 +44,7 @@ class OnlineIdBloc extends Bloc<OnlineIdEvent, OnlineIdState> {
        _resetOnlineId = resetOnlineId,
        _updateStatus = updateStatus,
        _sendOpeningEmail = sendOpeningEmail,
-       _sessionService = sessionService,
+       _authSessionStore = authSessionStore,
        super(const OnlineIdState()) {
     on<FetchOnlineIds>(_onFetchOnlineIds);
     on<LoadOnlineUserSuggestions>(_onLoadSuggestions);
@@ -241,7 +243,7 @@ class OnlineIdBloc extends Bloc<OnlineIdEvent, OnlineIdState> {
     final email = selectedUser?.email ?? '';
     final loginType = selectedUser?.loginType ?? 1;
     final int actionType = isPassword ? 0 : 1;
-    final modifiedBy = _sessionService.read(SessionKey.loginId);
+    final modifiedBy = _authSessionStore.loginId;
     if (modifiedBy.isEmpty) {
       fail('CS LoginId session was not found. Please log in again.');
       return;

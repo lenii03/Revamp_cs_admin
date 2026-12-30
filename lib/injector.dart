@@ -50,7 +50,9 @@ import 'package:el_csadmin/features/user_communication/send_email/data/datasourc
 import 'package:el_csadmin/features/user_communication/send_email/domain/repositories/send_email_repository.dart';
 import 'package:el_csadmin/features/user_communication/send_email/domain/usecases/send_email_usecases.dart';
 import 'package:get_it/get_it.dart';
-import 'data/local/session_service.dart';
+import 'data/local/app_preferences_store.dart';
+import 'data/local/auth_session_store.dart';
+import 'data/local/legacy_storage_migrator.dart';
 import 'data/remote/dio_client.dart';
 import 'data/repositories/login_repository.dart';
 import 'features/authentication/domain/repositories/auth_repository.dart';
@@ -72,9 +74,18 @@ import 'shared/features/api_datafeed/domain/repositories/api_datafeed_repository
 
 final locator = GetIt.instance;
 Future<void> setupLocator() async {
-  final sessionService = SessionService();
-  await sessionService.init("cs_admin_session");
-  locator.registerSingleton<SessionService>(sessionService);
+  final preferencesStore = AppPreferencesStore();
+  await preferencesStore.init();
+  locator.registerSingleton<AppPreferencesStore>(preferencesStore);
+
+  final authSessionStore = AuthSessionStore();
+  await authSessionStore.init();
+  locator.registerSingleton<AuthSessionStore>(authSessionStore);
+
+  await LegacyStorageMigrator.migrateIfNeeded(
+    preferencesStore: preferencesStore,
+    authStore: authSessionStore,
+  );
   final dioClient = DioClient();
   await dioClient.init();
   locator.registerSingleton<DioClient>(dioClient);
@@ -101,7 +112,10 @@ Future<void> setupLocator() async {
   );
 
   locator.registerLazySingleton<ApiDatafeedNetworkDataSource>(
-    () => ApiDatafeedNetworkDataSourceImpl(locator<DioClient>()),
+    () => ApiDatafeedNetworkDataSourceImpl(
+      locator<DioClient>(),
+      locator<AuthSessionStore>(),
+    ),
   );
   locator.registerLazySingleton<ApiDatafeedNetworkDataSourceMockImpl>(
     () => const ApiDatafeedNetworkDataSourceMockImpl(),
@@ -114,7 +128,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(
       loginRepository: locator<LoginRepository>(),
-      sessionService: locator<SessionService>(),
+      authSessionStore: locator<AuthSessionStore>(),
     ),
   );
 
@@ -138,7 +152,8 @@ Future<void> setupLocator() async {
   );
   locator.registerLazySingleton<SendEmailRepository>(
     () => SendEmailQueueRepository(
-      locator<SessionService>(),
+      locator<AppPreferencesStore>(),
+      locator<AuthSessionStore>(),
       remoteDataSource: locator<SendEmailRemoteDataSource>(),
     ),
   );
@@ -147,7 +162,7 @@ Future<void> setupLocator() async {
     () => locator<ManageCsRemoteDataSourceImpl>(),
   );
   locator.registerLazySingleton<ManageCsLocalDataSource>(
-    () => ManageCsLocalDataSourceImpl(locator<SessionService>()),
+    () => ManageCsLocalDataSourceImpl(locator<AuthSessionStore>()),
   );
   locator.registerLazySingleton<ManageCsRepository>(
     () => ManageCsRepositoryImpl(
@@ -210,7 +225,7 @@ Future<void> setupLocator() async {
     ),
   );
   locator.registerLazySingleton<OnlineIdLocalDataSource>(
-    () => OnlineIdLocalDataSourceImpl(locator<SessionService>()),
+    () => OnlineIdLocalDataSourceImpl(locator<AuthSessionStore>()),
   );
   locator.registerLazySingleton<OnlineIdRemoteDataSource>(
     () => locator<OnlineIdRemoteDataSourceImpl>(),
@@ -250,7 +265,7 @@ Future<void> setupLocator() async {
       resetOnlineId: locator<ResetOnlineIdUseCase>(),
       updateStatus: locator<UpdateOnlineUserStatusUseCase>(),
       sendOpeningEmail: locator<SendOnlineUserOpeningEmailUseCase>(),
-      sessionService: locator<SessionService>(),
+      authSessionStore: locator<AuthSessionStore>(),
       queueRepository: locator<SendEmailRepository>(),
     ),
   );
@@ -260,7 +275,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<ApprovalRepository>(
     () => ApprovalRepositoryImpl(
       locator<ApprovalRemoteDataSource>(),
-      locator<SessionService>(),
+      locator<AuthSessionStore>(),
     ),
   );
   locator.registerLazySingleton(
@@ -308,7 +323,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<ApproveOpeningRepository>(
     () => ApproveOpeningRepositoryImpl(
       locator<ApproveOpeningRemoteDataSource>(),
-      locator<SessionService>(),
+      locator<AuthSessionStore>(),
     ),
   );
   locator.registerLazySingleton(
@@ -377,7 +392,7 @@ Future<void> _setupUpdater() async {
 
   locator.registerLazySingleton<AppcastClient>(() => AppcastClientImpl());
   locator.registerLazySingleton<UpdatePreferences>(
-    () => UpdatePreferencesImpl(locator<SessionService>()),
+    () => UpdatePreferencesImpl(locator<AppPreferencesStore>()),
   );
   if (installer != null) {
     locator.registerSingleton<UpdateInstaller>(installer);
@@ -410,8 +425,8 @@ Future<void> _setupUpdater() async {
       installer: installer,
       currentVersion: current,
       quitApp: () async {
-        // Same as closing CS Admin: the saved session password is cleared.
-        await locator<SessionService>().write(SessionKey.password, '');
+        // Same as closing CS Admin: the in-memory session password is cleared.
+        locator<AuthSessionStore>().clearActivePassword();
         if (Platform.isWindows) {
           WindowsUpdateInstaller.terminateApp();
         }

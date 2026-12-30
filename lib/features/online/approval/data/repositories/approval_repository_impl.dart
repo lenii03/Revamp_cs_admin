@@ -1,5 +1,5 @@
 import 'package:dartz/dartz.dart';
-import 'package:el_csadmin/data/local/session_service.dart';
+import 'package:el_csadmin/data/local/auth_session_store.dart';
 
 import '../../../../../core/entities/paginated_result.dart';
 import '../../domain/entities/approval_linked_account.dart';
@@ -10,9 +10,9 @@ import '../../domain/repositories/approval_repository.dart';
 import '../datasources/approval_remote_data_source.dart';
 
 class ApprovalRepositoryImpl implements ApprovalRepository {
-  const ApprovalRepositoryImpl(this._remoteDataSource, this._sessionService);
+  const ApprovalRepositoryImpl(this._remoteDataSource, this._authSessionStore);
   final ApprovalRemoteDataSource _remoteDataSource;
-  final SessionService _sessionService;
+  final AuthSessionStore _authSessionStore;
 
   @override
   Future<Either<String, PaginatedResult<ApprovalRequest>>> fetchApprovals(
@@ -40,7 +40,7 @@ class ApprovalRepositoryImpl implements ApprovalRepository {
     ApprovalRequest request, {
     required bool approve,
   }) async {
-    final approvedBy = _sessionService.read(SessionKey.loginId);
+    final approvedBy = _authSessionStore.loginId;
     if (approvedBy.isEmpty) {
       return const Left(
         'The active CS Login ID was not found. Please log in again.',

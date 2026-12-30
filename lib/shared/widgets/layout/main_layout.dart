@@ -6,7 +6,7 @@ import 'package:el_csadmin/core/network/server_config.dart';
 import 'package:el_csadmin/core/authorization/app_permission.dart';
 import 'package:el_csadmin/core/notifications/dashboard_notification_center.dart';
 import 'package:el_csadmin/core/window_manager/windows_manage_helper.dart';
-import 'package:el_csadmin/data/local/session_service.dart';
+import 'package:el_csadmin/data/local/auth_session_store.dart';
 import 'package:el_csadmin/data/repositories/login_repository.dart';
 import 'package:el_csadmin/features/authentication/presentation/pages/login_page.dart';
 import 'package:el_csadmin/features/updater/presentation/bloc/update_cubit.dart';
@@ -35,7 +35,9 @@ import '../app_window_controls.dart';
 import '../app_window_resize_frame.dart';
 
 class MainLayout extends StatefulWidget {
-  const MainLayout({super.key});
+  const MainLayout({super.key, this.authSessionStore});
+
+  final AuthSessionStore? authSessionStore;
 
   @override
   State<MainLayout> createState() => _MainLayoutState();
@@ -107,7 +109,7 @@ class _MainLayoutState extends State<MainLayout> with WindowListener {
     final confirmed = await confirmCloseWindow(context);
     _isAskingToClose = false;
     if (!confirmed) return;
-    await locator<SessionService>().write(SessionKey.password, '');
+    _authSessionStore.clearActivePassword();
     await windowManager.setPreventClose(false);
     await windowManager.close();
   }
@@ -156,12 +158,15 @@ class _MainLayoutState extends State<MainLayout> with WindowListener {
     if (await confirmLogout(context)) await _logout();
   }
 
+  AuthSessionStore get _authSessionStore =>
+      widget.authSessionStore ?? locator<AuthSessionStore>();
+
   Future<void> _logout() async {
     if (_isLoggingOut) return;
     _isLoggingOut = true;
 
-    final sessionService = locator<SessionService>();
-    final loginId = sessionService.read(SessionKey.loginId);
+    final authStore = _authSessionStore;
+    final loginId = authStore.loginId;
 
     try {
       if (loginId.isNotEmpty) {
@@ -169,10 +174,7 @@ class _MainLayoutState extends State<MainLayout> with WindowListener {
       }
     } catch (_) {
     } finally {
-      await sessionService.remove(SessionKey.token);
-      await sessionService.remove(SessionKey.loginId);
-      await sessionService.remove(SessionKey.permissions);
-      await sessionService.remove(SessionKey.password);
+      await authStore.clearSession();
 
       if (mounted) {
         Navigator.of(context).pushAndRemoveUntil(

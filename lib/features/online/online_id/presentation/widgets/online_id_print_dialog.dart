@@ -2,11 +2,9 @@ import 'package:el_csadmin/core/logging/w_log.dart';
 import 'dart:typed_data';
 
 import 'package:el_csadmin/core/theme/src/app_colors.dart';
-import 'package:el_csadmin/data/local/session_service.dart';
 import 'package:el_csadmin/features/online/online_id/domain/entities/online_user.dart';
 import 'package:el_csadmin/features/online/online_id/domain/entities/online_user_query.dart';
 import 'package:el_csadmin/features/online/online_id/domain/repositories/online_id_repository.dart';
-import 'package:el_csadmin/injector.dart';
 import 'package:el_csadmin/shared/widgets/app_dialog_button.dart';
 import 'package:el_csadmin/shared/widgets/app_palette.dart';
 import 'package:flutter/material.dart';
@@ -16,8 +14,13 @@ import 'package:printing/printing.dart';
 
 class OnlineIdPrintDialog extends StatefulWidget {
   final OnlineIdRepository repository;
+  final String createdBy;
 
-  const OnlineIdPrintDialog({super.key, required this.repository});
+  const OnlineIdPrintDialog({
+    super.key,
+    required this.repository,
+    this.createdBy = '',
+  });
 
   @override
   State<OnlineIdPrintDialog> createState() => _OnlineIdPrintDialogState();
@@ -178,7 +181,7 @@ class _OnlineIdPrintDialogState extends State<OnlineIdPrintDialog> {
     required bool printAll,
   }) async {
     final document = pw.Document();
-    final createdBy = locator<SessionService>().read(SessionKey.loginId);
+    final createdBy = widget.createdBy;
     document.addPage(
       pw.MultiPage(
         pageFormat: pageFormat,

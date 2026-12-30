@@ -5,7 +5,7 @@ import 'package:dio/dio.dart';
 
 import '../../core/constants/endpoint.dart';
 import '../../injector.dart';
-import '../local/session_service.dart';
+import '../local/auth_session_store.dart';
 import '../remote/dio_api_base.dart';
 import '../remote/dio_client.dart';
 
@@ -119,19 +119,19 @@ class LoginRepository extends DioApiBase<LoginUserModel> {
   //!C
   Future<LoginUserModel> proccesLogin(Map<String, dynamic> rawData) async {
     try {
-      final sessionService = locator<SessionService>();
+      final authStore = locator<AuthSessionStore>();
       final Map<String, dynamic> data = rawData['data'] ?? {};
-      String token = data['Token'];
-      await sessionService.write(SessionKey.token, token);
+      final String token = data['Token'];
       if (data.isNotEmpty) {
         final LoginUserModel loginUser = LoginUserModel.fromMap(data);
-        await sessionService.write(SessionKey.loginId, loginUser.loginId);
-        await sessionService.write(
-          SessionKey.permissions,
-          loginUser.permissions.toString(),
+        await authStore.saveLoginSession(
+          token: token,
+          loginId: loginUser.loginId,
+          permissions: loginUser.permissions,
         );
         return loginUser;
       } else {
+        await authStore.setToken(token);
         throw Exception("No data available in response");
       }
     } catch (e) {

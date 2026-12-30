@@ -4,17 +4,14 @@ import 'package:dio/dio.dart';
 import 'package:el_csadmin/core/logging/cs_log_interceptor.dart';
 import 'package:el_csadmin/core/logging/cs_log_navigator_observer.dart';
 import 'package:el_csadmin/core/logging/w_log.dart';
-import 'package:el_csadmin/data/local/session_service.dart';
+import 'package:el_csadmin/data/local/auth_session_store.dart';
 import 'package:el_csadmin/injector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _FakeSession implements SessionService {
+class _FakeAuthStore extends AuthSessionStore {
   @override
-  String read(String key) => 'token-123';
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+  String get token => 'token-123';
 }
 
 void main() {
@@ -100,11 +97,11 @@ void main() {
 
   group('API calls', () {
     setUp(() {
-      locator.registerSingleton<SessionService>(_FakeSession());
+      locator.registerSingleton<AuthSessionStore>(_FakeAuthStore());
     });
 
     tearDown(() async {
-      await locator.unregister<SessionService>();
+      await locator.unregister<AuthSessionStore>();
     });
 
     test('logs the request with token, without the body', () async {

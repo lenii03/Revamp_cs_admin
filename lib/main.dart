@@ -13,7 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:window_manager/window_manager.dart';
 import 'core/navigation/app_navigator.dart';
-import 'data/local/session_service.dart';
+import 'data/local/app_preferences_store.dart';
 import 'features/authentication/presentation/bloc/authentication_bloc.dart';
 import 'injector.dart';
 import 'shared/widgets/app_window_resize_frame.dart';
@@ -64,7 +64,7 @@ class MainApp extends StatelessWidget {
       providers: [
         BlocProvider(create: (context) => locator<AuthenticationBloc>()),
         BlocProvider(
-          create: (context) => ThemeCubit(locator<SessionService>()),
+          create: (context) => ThemeCubit(locator<AppPreferencesStore>()),
         ),
         BlocProvider<UpdateCubit>.value(value: locator<UpdateCubit>()),
       ],

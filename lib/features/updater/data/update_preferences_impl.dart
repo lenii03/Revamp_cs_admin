@@ -1,31 +1,23 @@
 import 'dart:convert';
 
-import 'package:el_csadmin/data/local/session_service.dart';
+import 'package:el_csadmin/data/local/app_preferences_store.dart';
 import 'package:el_csadmin/features/updater/domain/repositories/update_preferences.dart';
 
 class UpdatePreferencesImpl implements UpdatePreferences {
-  final SessionService _session;
+  final AppPreferencesStore _preferences;
 
-  const UpdatePreferencesImpl(this._session);
-
-  @override
-  Future<String?> skippedVersion() async {
-    final value = _session.read(SessionKey.updaterSkippedVersion);
-    return value.isEmpty ? null : value;
-  }
+  const UpdatePreferencesImpl(this._preferences);
 
   @override
-  Future<void> saveSkippedVersion(String? version) async {
-    if (version == null || version.isEmpty) {
-      await _session.remove(SessionKey.updaterSkippedVersion);
-    } else {
-      await _session.write(SessionKey.updaterSkippedVersion, version);
-    }
-  }
+  Future<String?> skippedVersion() async => _preferences.updaterSkippedVersion;
+
+  @override
+  Future<void> saveSkippedVersion(String? version) =>
+      _preferences.setUpdaterSkippedVersion(version);
 
   @override
   Future<UpdateReminder?> reminder() async {
-    final value = _session.read(SessionKey.updaterReminder);
+    final value = _preferences.updaterReminderRaw;
     if (value.isEmpty) return null;
     try {
       final map = jsonDecode(value);
@@ -42,11 +34,10 @@ class UpdatePreferencesImpl implements UpdatePreferences {
   @override
   Future<void> saveReminder(UpdateReminder? reminder) async {
     if (reminder == null) {
-      await _session.remove(SessionKey.updaterReminder);
+      await _preferences.setUpdaterReminderRaw(null);
       return;
     }
-    await _session.write(
-      SessionKey.updaterReminder,
+    await _preferences.setUpdaterReminderRaw(
       jsonEncode({
         'version': reminder.version,
         'at': reminder.at.toUtc().toIso8601String(),

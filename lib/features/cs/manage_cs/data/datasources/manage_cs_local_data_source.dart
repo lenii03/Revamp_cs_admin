@@ -1,4 +1,4 @@
-import 'package:el_csadmin/data/local/session_service.dart';
+import 'package:el_csadmin/data/local/auth_session_store.dart';
 
 abstract class ManageCsLocalDataSource {
   String get activeLoginId;
@@ -6,13 +6,13 @@ abstract class ManageCsLocalDataSource {
 }
 
 class ManageCsLocalDataSourceImpl implements ManageCsLocalDataSource {
-  const ManageCsLocalDataSourceImpl(this._sessionService);
+  const ManageCsLocalDataSourceImpl(this._authSessionStore);
 
-  final SessionService _sessionService;
-
-  @override
-  String get activeLoginId => _sessionService.read(SessionKey.loginId);
+  final AuthSessionStore _authSessionStore;
 
   @override
-  String get activePassword => _sessionService.read(SessionKey.password);
+  String get activeLoginId => _authSessionStore.loginId;
+
+  @override
+  String get activePassword => _authSessionStore.activePassword;
 }

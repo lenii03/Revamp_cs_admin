@@ -1,5 +1,5 @@
 import 'package:dartz/dartz.dart';
-import 'package:el_csadmin/data/local/session_service.dart';
+import 'package:el_csadmin/data/local/auth_session_store.dart';
 
 import '../../../../../core/entities/paginated_result.dart';
 import '../../domain/entities/opening_account.dart';
@@ -11,10 +11,10 @@ import '../datasources/approve_opening_remote_data_source.dart';
 class ApproveOpeningRepositoryImpl implements ApproveOpeningRepository {
   const ApproveOpeningRepositoryImpl(
     this._remoteDataSource,
-    this._sessionService,
+    this._authSessionStore,
   );
   final ApproveOpeningRemoteDataSource _remoteDataSource;
-  final SessionService _sessionService;
+  final AuthSessionStore _authSessionStore;
 
   @override
   Future<Either<String, PaginatedResult<OpeningAccount>>> fetchAccounts(
@@ -39,7 +39,7 @@ class ApproveOpeningRepositoryImpl implements ApproveOpeningRepository {
 
   @override
   Future<Either<String, Unit>> sendEmail(OpeningAccount account) async {
-    final csLoginId = _sessionService.read(SessionKey.loginId);
+    final csLoginId = _authSessionStore.loginId;
     if (csLoginId.isEmpty) {
       return const Left(
         'The active CS Login ID was not found. Please log in again.',

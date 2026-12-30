@@ -5,8 +5,7 @@ import 'package:el_csadmin/features/online/approval/data/models/link_account_mod
 import 'package:el_csadmin/features/online/online_id/data/models/online_id_model.dart';
 import 'package:el_csadmin/features/online/online_id/data/models/account_link_model.dart';
 import 'package:el_csadmin/features/user_communication/send_email/data/models/send_email_forgot_model.dart';
-import 'package:el_csadmin/data/local/session_service.dart';
-import 'package:el_csadmin/injector.dart';
+import 'package:el_csadmin/data/local/auth_session_store.dart';
 import '../../../../../core/constants/endpoint.dart';
 import '../../../../../features/online/approval/data/models/approval_screen_model.dart';
 import '../../../../../features/cs/manage_cs/data/models/cs_user_model.dart';
@@ -71,7 +70,8 @@ class CsUserModel {}
 
 class ApiDatafeedNetworkDataSourceImpl implements ApiDatafeedNetworkDataSource {
   final DioClient _client;
-  const ApiDatafeedNetworkDataSourceImpl(this._client);
+  final AuthSessionStore _authSessionStore;
+  const ApiDatafeedNetworkDataSourceImpl(this._client, this._authSessionStore);
 
   @override
   Future<List<ManageCsUsersModel>> fetchCsList() async {
@@ -232,7 +232,7 @@ class ApiDatafeedNetworkDataSourceImpl implements ApiDatafeedNetworkDataSource {
 
   @override
   Future<void> deleteCsUser(String loginId) async {
-    final deletedBy = locator<SessionService>().read(SessionKey.loginId);
+    final deletedBy = _authSessionStore.loginId;
     if (deletedBy.isEmpty) {
       throw Exception(
         'The active CS Login ID was not found. Please log in again.',

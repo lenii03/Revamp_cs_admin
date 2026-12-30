@@ -12,7 +12,7 @@ import 'package:lottie/lottie.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../../core/network/server_config.dart';
-import '../../../../data/local/session_service.dart';
+import '../../../../data/local/app_preferences_store.dart';
 import '../../../../core/theme/src/app_colors.dart';
 import '../../../../core/window_manager/windows_manage_helper.dart';
 import '../../../../shared/widgets/app_dialog_button.dart';
@@ -29,7 +29,9 @@ import '../bloc/authentication_event.dart';
 import '../bloc/authentication_state.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
+  const LoginPage({super.key, this.preferencesStore});
+
+  final AppPreferencesStore? preferencesStore;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -57,10 +59,11 @@ class _LoginPageState extends State<LoginPage> {
     });
   }
 
+  AppPreferencesStore get _preferencesStore =>
+      widget.preferencesStore ?? locator<AppPreferencesStore>();
+
   void _loadRememberedLoginId() {
-    final loginId = locator<SessionService>().read(
-      SessionKey.rememberedLoginId,
-    );
+    final loginId = _preferencesStore.rememberedLoginId;
     if (loginId.isEmpty) return;
     _rememberMe = true;
     _usernameController.text = loginId;
@@ -70,14 +73,12 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _saveRememberedLoginId() async {
-    final sessionService = locator<SessionService>();
     if (_rememberMe) {
-      await sessionService.write(
-        SessionKey.rememberedLoginId,
+      await _preferencesStore.setRememberedLoginId(
         _usernameController.text.trim(),
       );
     } else {
-      await sessionService.remove(SessionKey.rememberedLoginId);
+      await _preferencesStore.clearRememberedLoginId();
     }
   }
 

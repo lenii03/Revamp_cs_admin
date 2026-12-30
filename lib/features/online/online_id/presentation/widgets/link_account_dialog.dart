@@ -1,5 +1,4 @@
 import 'package:el_csadmin/core/logging/w_log.dart';
-import 'package:el_csadmin/data/local/session_service.dart';
 import 'package:el_csadmin/features/online/online_id/data/models/account_link_model.dart';
 import '../../domain/entities/online_user.dart';
 import 'package:el_csadmin/features/online/online_id/domain/repositories/online_id_repository.dart';
@@ -14,10 +13,12 @@ class LinkAccountDialog extends StatefulWidget {
   const LinkAccountDialog({
     super.key,
     required this.user,
+    required this.createdBy,
     required this.onSave,
   });
 
   final OnlineUser user;
+  final String createdBy;
   final ValueChanged<Map<String, dynamic>> onSave;
 
   @override
@@ -132,7 +133,7 @@ class _LinkAccountDialogState extends State<LinkAccountDialog> {
       'Permissions': widget.user.permissions,
       'SalesId': widget.user.salesId,
       'Email': widget.user.email,
-      'CreatedBy': locator<SessionService>().read(SessionKey.loginId),
+      'CreatedBy': widget.createdBy,
       'LoginStatus': widget.user.status,
       'AccountExpired': expired == '-' || expired == 'Never Expired'
           ? ''

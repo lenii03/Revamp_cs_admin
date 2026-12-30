@@ -1,7 +1,8 @@
 import 'package:dartz/dartz.dart';
 import 'package:el_csadmin/core/entities/paginated_result.dart';
 import 'package:el_csadmin/core/utils/app_date_formatter.dart';
-import 'package:el_csadmin/data/local/session_service.dart';
+import 'package:el_csadmin/data/local/app_preferences_store.dart';
+import 'package:el_csadmin/data/local/auth_session_store.dart';
 import 'package:el_csadmin/features/online/online_id/data/models/online_id_model.dart';
 import 'package:el_csadmin/features/online/online_id/domain/entities/online_user.dart';
 import 'package:el_csadmin/features/online/online_id/domain/entities/online_user_query.dart';
@@ -63,8 +64,11 @@ OnlineIdBloc _bloc(_FakeRepository repository) => OnlineIdBloc(
   resetOnlineId: ResetOnlineIdUseCase(repository),
   updateStatus: UpdateOnlineUserStatusUseCase(repository),
   sendOpeningEmail: SendOnlineUserOpeningEmailUseCase(repository),
-  sessionService: SessionService(),
-  queueRepository: SendEmailQueueRepository(SessionService()),
+  authSessionStore: AuthSessionStore(),
+  queueRepository: SendEmailQueueRepository(
+    AppPreferencesStore(),
+    AuthSessionStore(),
+  ),
 );
 
 Future<void> _settle() =>

@@ -158,6 +158,7 @@ class OnlineIdTopBarWidget extends StatelessWidget {
                     ),
                     builder: (_) => OnlineIdPrintDialog(
                       repository: locator<OnlineIdRepository>(),
+                      createdBy: context.read<OnlineIdBloc>().activeLoginId,
                     ),
                   ),
                   style: OutlinedButton.styleFrom(

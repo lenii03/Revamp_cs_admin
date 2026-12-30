@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:el_csadmin/core/entities/paginated_result.dart';
-import 'package:el_csadmin/data/local/session_service.dart';
+import 'package:el_csadmin/data/local/auth_session_store.dart';
 import 'package:el_csadmin/data/remote/dio_client.dart';
 import 'package:el_csadmin/data/remote/dio_exception.dart';
 import 'package:el_csadmin/features/user_communication/approve_opening/data/datasources/approve_opening_remote_data_source.dart';
@@ -115,15 +115,10 @@ class _FakeDataSource implements ApproveOpeningRemoteDataSource {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _FakeSession implements SessionService {
-  _FakeSession(this.loginId);
-  final String loginId;
-
-  @override
-  String read(String key) => loginId;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+class _FakeSession extends AuthSessionStore {
+  _FakeSession(String loginId) {
+    setLoginId(loginId);
+  }
 }
 
 DioExceptions _serverError(int statusCode, String message) =>

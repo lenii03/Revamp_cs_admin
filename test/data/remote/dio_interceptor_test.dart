@@ -1,21 +1,18 @@
 import 'package:dio/dio.dart';
 import 'package:el_csadmin/core/constants/endpoint.dart';
-import 'package:el_csadmin/data/local/session_service.dart';
+import 'package:el_csadmin/data/local/auth_session_store.dart';
 import 'package:el_csadmin/data/remote/dio_interceptor.dart';
 import 'package:el_csadmin/injector.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _FakeSession implements SessionService {
+class _FakeAuthStore extends AuthSessionStore {
   @override
-  String read(String key) => 'token-123';
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+  String get token => 'token-123';
 }
 
 void main() {
-  setUp(() => locator.registerSingleton<SessionService>(_FakeSession()));
-  tearDown(() => locator.unregister<SessionService>());
+  setUp(() => locator.registerSingleton<AuthSessionStore>(_FakeAuthStore()));
+  tearDown(() => locator.unregister<AuthSessionStore>());
 
   Map<String, dynamic> headersFor(String path) {
     final options = RequestOptions(

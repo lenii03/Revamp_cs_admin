@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:el_csadmin/core/logging/w_log.dart';
-import 'package:el_csadmin/data/local/session_service.dart';
+import 'package:el_csadmin/data/local/auth_session_store.dart';
 import 'package:el_csadmin/injector.dart';
 
 /// Logs every API call to csLog.csv with the same rows as the old CS Admin,
@@ -8,7 +8,7 @@ import 'package:el_csadmin/injector.dart';
 class CsLogInterceptor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    final token = locator<SessionService>().read(SessionKey.token);
+    final token = locator<AuthSessionStore>().token;
     WLog.info(
       name: LogId.dio,
       description:

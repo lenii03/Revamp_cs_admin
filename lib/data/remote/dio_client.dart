@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import '../../injector.dart';
-import '../local/session_service.dart';
+import '../local/auth_session_store.dart';
 import '../../core/logging/cs_log_interceptor.dart';
 import '../../core/logging/w_log.dart';
 import '../../core/network/server_config.dart';
@@ -33,8 +33,7 @@ class DioClient {
   final bool _usesSavedBaseUrl;
 
   Future<DioClient> init() async {
-    final sessionService = locator<SessionService>();
-    final String token = sessionService.read(SessionKey.token);
+    final String token = locator<AuthSessionStore>().token;
 
     final savedBaseUrl = await ServerConfig.getBaseUrl();
     if (savedBaseUrl.isNotEmpty) {

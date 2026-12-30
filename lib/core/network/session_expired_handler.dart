@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../data/local/session_service.dart';
+import '../../data/local/auth_session_store.dart';
 import '../../features/authentication/presentation/pages/login_page.dart';
 import '../../injector.dart';
 import '../../shared/widgets/app_dialog_button.dart';
@@ -15,17 +15,12 @@ class SessionExpiredHandler {
   static Future<void> handle() async {
     if (_isHandling) return;
 
-    final sessionService = locator<SessionService>();
-    if (sessionService.read(SessionKey.token).isEmpty) return;
+    final authStore = locator<AuthSessionStore>();
+    if (!authStore.isAuthenticated) return;
 
     _isHandling = true;
     try {
-      await Future.wait([
-        sessionService.remove(SessionKey.token),
-        sessionService.remove(SessionKey.loginId),
-        sessionService.remove(SessionKey.permissions),
-        sessionService.remove(SessionKey.password),
-      ]);
+      await authStore.clearSession();
 
       final navigator = AppNavigator.navigatorKey.currentState;
       final dialogContext = navigator?.overlay?.context;
